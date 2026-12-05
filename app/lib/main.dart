@@ -9,6 +9,7 @@ import 'application/category_theme_provider.dart';
 import 'application/locale_provider.dart';
 import 'core/supabase_config.dart';
 import 'core/l10n_ext.dart';
+import 'core/font_licenses.dart';
 import 'core/theme/app_spacing.dart';
 import 'core/theme/app_theme.dart';
 import 'presentation/screens/login/login_screen.dart';
@@ -18,6 +19,7 @@ import 'presentation/shell/app_shell.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerFontLicenses();
   // Restores any persisted auth session before the first frame.
   await Supabase.initialize(
     url: SupabaseConfig.url,
@@ -61,7 +63,6 @@ class _CeylonReviewAppState extends ConsumerState<CeylonReviewApp> {
   @override
   Widget build(BuildContext context) {
     final category = ref.watch(activeCategoryProvider);
-    final themeMode = ref.watch(themeModeProvider);
     final locale = ref.watch(localeProvider);
     final signedIn = ref.watch(authProvider) != null;
 
@@ -80,9 +81,9 @@ class _CeylonReviewAppState extends ConsumerState<CeylonReviewApp> {
       supportedLocales: AppLocalizations.supportedLocales,
       locale: locale,
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.of(category, Brightness.light),
-      darkTheme: AppTheme.of(category, Brightness.dark),
-      themeMode: themeMode,
+      // Dark-only: the active category is the single theme input.
+      theme: AppTheme.of(category),
+      themeMode: ThemeMode.dark,
       // 360ms category cross-fade — the signature interaction.
       themeAnimationDuration: AppMotion.slow,
       themeAnimationCurve: Curves.easeInOut,
