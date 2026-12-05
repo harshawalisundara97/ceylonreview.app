@@ -29,6 +29,7 @@ import 'package:ceylon_review/presentation/widgets/section_header.dart';
 import 'package:ceylon_review/presentation/widgets/user_avatar.dart';
 import 'package:ceylon_review/presentation/widgets/ui/category_glow.dart';
 import 'package:ceylon_review/presentation/widgets/ui/cinematic_image.dart';
+import 'package:ceylon_review/presentation/widgets/ui/cinematic_place_card.dart';
 import 'package:ceylon_review/presentation/widgets/ui/depth_card.dart';
 import 'package:ceylon_review/presentation/widgets/ui/floating_nav_bar.dart';
 import 'package:ceylon_review/presentation/widgets/ui/perspective_carousel.dart';
@@ -475,6 +476,19 @@ void main() {
                     PlaceCard(place: _place, width: 220, onTap: () {}),
                   ],
                 ),
+              ));
+    });
+
+    testWidgets('CinematicPlaceCard inside PerspectiveCarousel',
+        (tester) async {
+      await check(
+          tester,
+          'CinematicPlaceCard',
+          () => PerspectiveCarousel(
+                height: 440,
+                itemCount: 2,
+                itemBuilder: (_, i) => CinematicPlaceCard(
+                    place: _place, distanceKm: 12.4, onTap: () {}),
               ));
     });
 

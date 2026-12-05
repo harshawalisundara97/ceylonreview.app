@@ -116,8 +116,8 @@ class _DepthCardState extends State<DepthCard>
   Offset _normalized(Offset local, Size size) {
     if (size.isEmpty) return Offset.zero;
     return Offset(
-        ((local.dx / size.width) * 2 - 1).clamp(-1.0, 1.0),
-        ((local.dy / size.height) * 2 - 1).clamp(-1.0, 1.0),
+      ((local.dx / size.width) * 2 - 1).clamp(-1.0, 1.0),
+      ((local.dy / size.height) * 2 - 1).clamp(-1.0, 1.0),
     );
   }
 
@@ -168,10 +168,8 @@ class _DepthCardState extends State<DepthCard>
         // with an enclosing scroll view in the gesture arena; once a scroll
         // wins, onTapCancel releases the card.
         return Listener(
-          onPointerDown:
-              reduced ? null : (e) => _down(e.localPosition, size()),
-          onPointerMove:
-              reduced ? null : (e) => _move(e.localPosition, size()),
+          onPointerDown: reduced ? null : (e) => _down(e.localPosition, size()),
+          onPointerMove: reduced ? null : (e) => _move(e.localPosition, size()),
           onPointerUp: reduced ? null : (_) => _release(),
           onPointerCancel: reduced ? null : (_) => _release(),
           child: GestureDetector(

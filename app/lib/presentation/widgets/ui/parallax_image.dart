@@ -60,11 +60,9 @@ class _ParallaxDelegate extends FlowDelegate {
     final grow = 1 + factor * 2;
     return axis == Axis.vertical
         ? BoxConstraints.tightFor(
-            width: constraints.maxWidth,
-            height: constraints.maxHeight * grow)
+            width: constraints.maxWidth, height: constraints.maxHeight * grow)
         : BoxConstraints.tightFor(
-            width: constraints.maxWidth * grow,
-            height: constraints.maxHeight);
+            width: constraints.maxWidth * grow, height: constraints.maxHeight);
   }
 
   @override
@@ -85,8 +83,8 @@ class _ParallaxDelegate extends FlowDelegate {
 
     if (axis == Axis.vertical) {
       // -1 (frame at top of viewport) … 1 (at bottom).
-      final t = ((frameOffset.dy / viewport.size.height) * 2 - 1)
-          .clamp(-1.5, 1.5);
+      final t =
+          ((frameOffset.dy / viewport.size.height) * 2 - 1).clamp(-1.5, 1.5);
       final travel = child.height - context.size.height;
       final dy = -travel / 2 - t * travel / 2;
       context.paintChild(0, transform: Matrix4.translationValues(0, dy, 0));
