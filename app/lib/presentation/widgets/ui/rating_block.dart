@@ -11,6 +11,8 @@ import '../rating_stars.dart';
 /// review count — optionally beside 5→1 distribution bars computed from
 /// real reviews ([summary]). Bars grow in once; static under reduced motion.
 class RatingBlock extends StatelessWidget {
+  static const _minBarsWidth = 140.0;
+
   const RatingBlock({
     super.key,
     required this.ratingLabel,
@@ -29,34 +31,64 @@ class RatingBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final tokens = context.tokens;
+    final numeralStyle = AppTypography.numeral(52, theme.colorScheme.onSurface);
+    final countStyle =
+        theme.textTheme.bodySmall?.copyWith(color: tokens.textSecondary);
+    final countLabel = context.l10n.nReviews(reviewCountLabel);
     final headline = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(ratingLabel,
-            style: AppTypography.numeral(52, theme.colorScheme.onSurface)),
+        Text(ratingLabel, style: numeralStyle),
         const SizedBox(height: AppSpacing.sm),
         RatingStars(rating: rating, size: 16),
         const SizedBox(height: AppSpacing.xs),
-        Text(context.l10n.nReviews(reviewCountLabel),
-            style: theme.textTheme.bodySmall
-                ?.copyWith(color: tokens.textSecondary)),
+        Text(countLabel, style: countStyle),
       ],
     );
 
     final s = summary;
     if (s == null || s.total == 0) return headline;
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        headline,
-        const SizedBox(width: AppSpacing.xl),
-        Container(width: 1, height: 96, color: tokens.hairline),
-        const SizedBox(width: AppSpacing.xl),
-        Expanded(child: RatingBars(summary: s)),
-      ],
-    );
+    // Side by side when the measured headline leaves the bars at least
+    // [_minBarsWidth]; otherwise stacked (narrow screens, large text,
+    // long localized counts).
+    return LayoutBuilder(builder: (context, constraints) {
+      final scaler = MediaQuery.textScalerOf(context);
+      double widthOf(String text, TextStyle? style) => (TextPainter(
+            text: TextSpan(text: text, style: style),
+            textScaler: scaler,
+            textDirection: Directionality.of(context),
+            maxLines: 1,
+          )..layout())
+              .width;
+      final headlineWidth = [
+        widthOf(ratingLabel, numeralStyle),
+        widthOf(countLabel, countStyle),
+        5 * 16.0,
+      ].reduce((a, b) => a > b ? a : b);
+      const gutters = AppSpacing.xl * 2 + 1;
+      if (constraints.maxWidth < headlineWidth + gutters + _minBarsWidth) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            headline,
+            const SizedBox(height: AppSpacing.lg),
+            RatingBars(summary: s),
+          ],
+        );
+      }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          headline,
+          const SizedBox(width: AppSpacing.xl),
+          Container(width: 1, height: 96, color: tokens.hairline),
+          const SizedBox(width: AppSpacing.xl),
+          Expanded(child: RatingBars(summary: s)),
+        ],
+      );
+    });
   }
 }
 
@@ -74,8 +106,7 @@ class RatingBars extends StatelessWidget {
 
     return Semantics(
       label: [
-        for (var star = 5; star >= 1; star--)
-          '$star: ${summary.countOf(star)}',
+        for (var star = 5; star >= 1; star--) '$star: ${summary.countOf(star)}',
       ].join(', '),
       child: ExcludeSemantics(
         child: Column(
@@ -102,12 +133,11 @@ class RatingBars extends StatelessWidget {
                             Positioned.fill(
                                 child: ColoredBox(color: tokens.starEmpty)),
                             TweenAnimationBuilder<double>(
-                              tween: Tween(
-                                  begin: 0, end: summary.shareOf(star)),
+                              tween:
+                                  Tween(begin: 0, end: summary.shareOf(star)),
                               duration: duration,
                               curve: AppMotion.decelerate,
-                              builder: (context, v, _) =>
-                                  FractionallySizedBox(
+                              builder: (context, v, _) => FractionallySizedBox(
                                 widthFactor: v,
                                 heightFactor: 1,
                                 child: ColoredBox(color: tokens.star),

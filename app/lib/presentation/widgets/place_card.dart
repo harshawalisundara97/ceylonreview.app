@@ -47,8 +47,7 @@ class PlaceCard extends ConsumerWidget {
     final tokens = context.tokens;
     final color = AppColors.categoryColor(place.category);
     final isFavorite =
-        (ref.watch(myFavoriteIdsProvider).value ?? const {})
-            .contains(place.id);
+        (ref.watch(myFavoriteIdsProvider).value ?? const {}).contains(place.id);
     final myRating = ref.watch(myReviewRatingsProvider)[place.id];
     final compact = width != null;
 
@@ -56,155 +55,163 @@ class PlaceCard extends ConsumerWidget {
       onTap: onTap,
       glowColor: color,
       semanticLabel: place.name,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AspectRatio(
-            aspectRatio: compact ? 4 / 3 : 16 / 9,
-            child: CinematicImage(
-              url: place.imageUrl,
-              scrim: Scrim.soft,
-              hairline: color,
-              glowColor: color,
-              overlay: Stack(
-                children: [
-                  if (myRating != null)
-                    Positioned(
-                      top: AppSpacing.sm,
-                      left: AppSpacing.sm,
-                      child: _PhotoBadge(
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
+      child: LayoutBuilder(builder: (context, constraints) {
+        // In a fixed-height carousel the photo absorbs whatever the text
+        // block needs (large text / long translations), so the card never
+        // overflows; elsewhere the photo keeps its aspect ratio.
+        final fillHeight = compact && constraints.hasBoundedHeight;
+        Widget photoFrame(Widget photo) => fillHeight
+            ? Expanded(child: photo)
+            : AspectRatio(aspectRatio: compact ? 4 / 3 : 16 / 9, child: photo);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            photoFrame(
+              CinematicImage(
+                url: place.imageUrl,
+                scrim: Scrim.soft,
+                hairline: color,
+                glowColor: color,
+                overlay: Stack(
+                  children: [
+                    if (myRating != null)
+                      Positioned(
+                        top: AppSpacing.sm,
+                        left: AppSpacing.sm,
+                        child: _PhotoBadge(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.star_rounded,
+                                  size: 12, color: tokens.star),
+                              const SizedBox(width: 4),
+                              Text(
+                                l10n.youRated('$myRating'),
+                                style: AppTypography.overline(
+                                    AppColors.textPrimary),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    // Bottom-left badges: community attribution and, on
+                    // compact cards (no room below), the open/closed state.
+                    if (place.addedBy != null ||
+                        (compact && place.isOpenNow != null))
+                      Positioned(
+                        left: AppSpacing.sm,
+                        bottom: AppSpacing.sm,
+                        right: AppSpacing.sm,
+                        child: Wrap(
+                          spacing: AppSpacing.xs,
+                          runSpacing: AppSpacing.xs,
                           children: [
-                            Icon(Icons.star_rounded,
-                                size: 12, color: tokens.star),
-                            const SizedBox(width: 4),
-                            Text(
-                              l10n.youRated('$myRating'),
-                              style: AppTypography.overline(
-                                  AppColors.textPrimary),
-                            ),
+                            if (place.addedBy != null)
+                              _PhotoBadge(
+                                child: Text(l10n.community,
+                                    style: AppTypography.overline(
+                                        AppColors.textPrimary)),
+                              ),
+                            if (compact && place.isOpenNow != null)
+                              _PhotoBadge(
+                                  child:
+                                      _OpenNowChip(isOpen: place.isOpenNow!)),
                           ],
                         ),
                       ),
-                    ),
-                  // Bottom-left badges: community attribution and, on
-                  // compact cards (no room below), the open/closed state.
-                  if (place.addedBy != null ||
-                      (compact && place.isOpenNow != null))
                     Positioned(
-                      left: AppSpacing.sm,
-                      bottom: AppSpacing.sm,
-                      right: AppSpacing.sm,
-                      child: Wrap(
-                        spacing: AppSpacing.xs,
-                        runSpacing: AppSpacing.xs,
-                        children: [
-                          if (place.addedBy != null)
-                            _PhotoBadge(
-                              child: Text(l10n.community,
-                                  style: AppTypography.overline(
-                                      AppColors.textPrimary)),
-                            ),
-                          if (compact && place.isOpenNow != null)
-                            _PhotoBadge(
-                                child: _OpenNowChip(isOpen: place.isOpenNow!)),
-                        ],
-                      ),
-                    ),
-                  Positioned(
-                    top: AppSpacing.xs,
-                    right: AppSpacing.xs,
-                    child: IconButton(
-                      tooltip: l10n.navSaved,
-                      onPressed: () => ref
-                          .read(myFavoriteIdsProvider.notifier)
-                          .toggle(place.id),
-                      style: IconButton.styleFrom(
-                        backgroundColor:
-                            tokens.bgDeep.withValues(alpha: 0.45),
-                        side: BorderSide(
-                            color: Colors.white.withValues(alpha: 0.12)),
-                      ),
-                      icon: AnimatedSwitcher(
-                        duration: Motion.of(context, AppMotion.micro),
-                        transitionBuilder: (child, a) =>
-                            ScaleTransition(scale: a, child: child),
-                        child: Icon(
-                          isFavorite
-                              ? Icons.favorite_rounded
-                              : Icons.favorite_border_rounded,
-                          key: ValueKey(isFavorite),
-                          size: 20,
-                          color: isFavorite ? color : AppColors.textPrimary,
+                      top: AppSpacing.xs,
+                      right: AppSpacing.xs,
+                      child: IconButton(
+                        tooltip: l10n.navSaved,
+                        onPressed: () => ref
+                            .read(myFavoriteIdsProvider.notifier)
+                            .toggle(place.id),
+                        style: IconButton.styleFrom(
+                          backgroundColor:
+                              tokens.bgDeep.withValues(alpha: 0.45),
+                          side: BorderSide(
+                              color: Colors.white.withValues(alpha: 0.12)),
                         ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-                AppSpacing.md, AppSpacing.md, AppSpacing.md,
-                compact ? AppSpacing.sm : AppSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Kicker(place.category.localizedLabel(l10n),
-                    color: color, dot: true),
-                SizedBox(height: compact ? 4 : 6),
-                Text(
-                  place.name,
-                  style: compact
-                      ? theme.textTheme.titleMedium
-                      : theme.textTheme.titleLarge,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                SizedBox(height: compact ? 4 : 6),
-                Row(
-                  children: [
-                    Icon(Icons.star_rounded, size: 15, color: tokens.star),
-                    const SizedBox(width: 3),
-                    Text(place.ratingLabel,
-                        style: theme.textTheme.labelMedium),
-                    Flexible(
-                      child: Text(
-                        ' · ${l10n.nReviews(place.reviewCountLabel)}',
-                        style: theme.textTheme.labelSmall,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    const Spacer(),
-                    Icon(Icons.near_me_rounded,
-                        size: 12, color: tokens.textMuted),
-                    const SizedBox(width: 3),
-                    Flexible(
-                      child: Text(
-                        distanceKm != null
-                            ? '${distanceKm!.toStringAsFixed(1)} km'
-                            : place.district,
-                        style: theme.textTheme.labelSmall,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        icon: AnimatedSwitcher(
+                          duration: Motion.of(context, AppMotion.micro),
+                          transitionBuilder: (child, a) =>
+                              ScaleTransition(scale: a, child: child),
+                          child: Icon(
+                            isFavorite
+                                ? Icons.favorite_rounded
+                                : Icons.favorite_border_rounded,
+                            key: ValueKey(isFavorite),
+                            size: 20,
+                            color: isFavorite ? color : AppColors.textPrimary,
+                          ),
+                        ),
                       ),
                     ),
                   ],
                 ),
-                if (!compact && place.isOpenNow != null) ...[
-                  const SizedBox(height: 6),
-                  _OpenNowChip(isOpen: place.isOpenNow!),
-                ],
-              ],
+              ),
             ),
-          ),
-        ],
-      ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md,
+                  AppSpacing.md, compact ? AppSpacing.sm : AppSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Kicker(place.category.localizedLabel(l10n),
+                      color: color, dot: true),
+                  SizedBox(height: compact ? 4 : 6),
+                  Text(
+                    place.name,
+                    style: compact
+                        ? theme.textTheme.titleMedium
+                        : theme.textTheme.titleLarge,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  SizedBox(height: compact ? 4 : 6),
+                  Row(
+                    children: [
+                      Icon(Icons.star_rounded, size: 15, color: tokens.star),
+                      const SizedBox(width: 3),
+                      Text(place.ratingLabel,
+                          style: theme.textTheme.labelMedium),
+                      Flexible(
+                        child: Text(
+                          ' · ${l10n.nReviews(place.reviewCountLabel)}',
+                          style: theme.textTheme.labelSmall,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      const Spacer(),
+                      Icon(Icons.near_me_rounded,
+                          size: 12, color: tokens.textMuted),
+                      const SizedBox(width: 3),
+                      Flexible(
+                        child: Text(
+                          distanceKm != null
+                              ? '${distanceKm!.toStringAsFixed(1)} km'
+                              : place.district,
+                          style: theme.textTheme.labelSmall,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (!compact && place.isOpenNow != null) ...[
+                    const SizedBox(height: 6),
+                    _OpenNowChip(isOpen: place.isOpenNow!),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        );
+      }),
     );
 
     return width != null ? SizedBox(width: width, child: card) : card;
@@ -249,9 +256,13 @@ class _OpenNowChip extends StatelessWidget {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 6),
-        Text(
-          isOpen ? context.l10n.openNow : context.l10n.closed,
-          style: theme.textTheme.labelSmall?.copyWith(color: color),
+        Flexible(
+          child: Text(
+            isOpen ? context.l10n.openNow : context.l10n.closed,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelSmall?.copyWith(color: color),
+          ),
         ),
       ],
     );

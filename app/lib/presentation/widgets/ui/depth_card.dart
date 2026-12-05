@@ -156,11 +156,13 @@ class _DepthCardState extends State<DepthCard>
       child: Builder(builder: (context) {
         Size size() => context.size ?? Size.zero;
         final maxTilt = widget.maxTiltDegrees * 3.1415926535 / 180;
-        final transform = Matrix4.identity()
-          ..setEntry(3, 2, 0.0012)
-          ..rotateX(reduced ? 0 : -_tilt.dy * maxTilt)
-          ..rotateY(reduced ? 0 : _tilt.dx * maxTilt)
-          ..scaleByDouble(1 - 0.03 * _press, 1 - 0.03 * _press, 1, 1);
+        final transform = reduced
+            ? Matrix4.identity()
+            : (Matrix4.identity()
+              ..setEntry(3, 2, 0.0012)
+              ..rotateX(-_tilt.dy * maxTilt)
+              ..rotateY(_tilt.dx * maxTilt)
+              ..scaleByDouble(1 - 0.03 * _press, 1 - 0.03 * _press, 1, 1));
 
         // Raw pointer events drive the tilt so this card never competes
         // with an enclosing scroll view in the gesture arena; once a scroll

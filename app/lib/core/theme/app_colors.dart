@@ -54,11 +54,11 @@ abstract final class AppColors {
   // ---- Text (warm white) ----
   static const textPrimary = Color(0xFFF2EFEA);
 
-  /// 64% warm white — ≥ 7:1 on [bg].
-  static const textSecondary = Color(0xA3F2EFEA);
+  /// 68% warm white — ≥ 7:1 on [bg].
+  static const textSecondary = Color(0xADF2EFEA);
 
-  /// 48% warm white — meta only, ≥ 4.5:1 on [bg].
-  static const textMuted = Color(0x7AF2EFEA);
+  /// 52% warm white — meta only, ≥ 4.5:1 on [bg].
+  static const textMuted = Color(0x85F2EFEA);
 
   // ---- Interface accent (Nocturne blurple) ----
   /// Borders on primary actions, focus rings, progress fills.
