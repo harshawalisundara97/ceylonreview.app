@@ -379,9 +379,6 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
-  String get darkMode => 'இருண்ட பயன்முறை';
-
-  @override
   String get language => 'மொழி';
 
   @override

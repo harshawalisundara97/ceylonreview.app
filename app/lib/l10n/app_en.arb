@@ -122,7 +122,6 @@
   "@nPts": {"placeholders": {"points": {"type": "String"}}},
   "ptsToReach": "{points} pts to reach #{rank}",
   "@ptsToReach": {"placeholders": {"points": {"type": "String"}, "rank": {"type": "String"}}},
-  "darkMode": "Dark Mode",
   "language": "Language",
   "systemDefault": "System default",
   "yourReviews": "Your Reviews",
