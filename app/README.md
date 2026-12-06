@@ -109,4 +109,4 @@ When adding a feature or fixing a bug, add or update the relevant group above �
 
 ## Continuous Integration
 
-GitHub Actions (`.github/workflows/flutter-ci.yml`) runs `flutter analyze` and `flutter test` on every push to `main` and every pull request targeting `main`. A PR cannot be merged with a red CI run — check the "Checks" tab on the PR before merging.
+GitHub Actions (`.github/workflows/ci.yml`) runs `flutter analyze` and `flutter test` on every push to `main` and every pull request targeting `main`. A PR cannot be merged with a red CI run — check the "Checks" tab on the PR before merging.
