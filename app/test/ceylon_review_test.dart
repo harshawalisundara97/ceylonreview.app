@@ -3,6 +3,8 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show MethodChannel;
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -42,6 +44,7 @@ import 'package:ceylon_review/presentation/screens/home/home_screen.dart';
 import 'package:ceylon_review/presentation/screens/leaderboard/leaderboard_screen.dart';
 import 'package:ceylon_review/presentation/screens/category/category_screen.dart';
 import 'package:ceylon_review/presentation/screens/login/login_screen.dart';
+import 'package:ceylon_review/presentation/screens/map/map_screen.dart';
 import 'package:ceylon_review/presentation/screens/moderation/moderation_screen.dart';
 import 'package:ceylon_review/presentation/screens/place_detail/place_detail_screen.dart';
 import 'package:ceylon_review/presentation/screens/profile/profile_screen.dart';
@@ -53,6 +56,7 @@ import 'package:ceylon_review/presentation/widgets/rating_stars.dart';
 import 'package:ceylon_review/presentation/widgets/review_tile.dart';
 import 'package:ceylon_review/presentation/widgets/star_picker.dart';
 import 'package:ceylon_review/presentation/widgets/language_picker.dart';
+import 'package:ceylon_review/presentation/widgets/osm_attribution.dart';
 import 'package:latlong2/latlong.dart';
 
 class _TestHttpOverrides extends HttpOverrides {
@@ -1683,6 +1687,189 @@ void main() {
       ]);
       addTearDown(container.dispose);
       expect(await container.read(isAdminProvider.future), isFalse);
+    });
+  });
+
+  group('Safe areas and map attribution', () {
+    // A notched phone: 390x844 logical, 59 px status-bar/Dynamic-Island
+    // inset on top, 34 px home-indicator inset at the bottom.
+    const topInset = 59.0;
+    const bottomInset = 34.0;
+    const navBarHeight = 92.0;
+    const navKey = Key('test-nav-bar');
+
+    void useNotchedPhone(WidgetTester tester, {double width = 390}) {
+      tester.view.devicePixelRatio = 3;
+      tester.view.physicalSize = Size(width * 3, 844 * 3);
+      const padding =
+          FakeViewPadding(top: topInset * 3, bottom: bottomInset * 3);
+      tester.view.padding = padding;
+      tester.view.viewPadding = padding;
+      addTearDown(tester.view.reset);
+    }
+
+    // Mirrors AppShell: the tab sits in a Scaffold with `extendBody: true`
+    // and a floating bottom nav bar that includes the device inset.
+    Widget inShell(Widget tab, {required List<Override> overrides}) =>
+        ProviderScope(
+          overrides: overrides,
+          child: MaterialApp(
+            theme: AppTheme.of(PlaceCategory.home, Brightness.light),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              extendBody: true,
+              body: tab,
+              bottomNavigationBar: const SafeArea(
+                top: false,
+                child: SizedBox(key: navKey, height: navBarHeight),
+              ),
+            ),
+          ),
+        );
+
+    List<Override> mapOverrides(AppUser? user) => [
+          placesRepositoryProvider.overrideWithValue(SamplePlacesRepository()),
+          authProvider.overrideWith(() => _FakeAuthNotifier(user)),
+        ];
+
+    Finder attributionBox() => find
+        .ancestor(
+          of: find.text('© OpenStreetMap contributors'),
+          matching: find.byType(Material),
+        )
+        .first;
+
+    testWidgets(
+        'MapScreen shows a "© OpenStreetMap contributors" credit above the '
+        'floating nav bar', (tester) async {
+      useNotchedPhone(tester);
+      await tester.pumpWidget(
+          inShell(const MapScreen(), overrides: mapOverrides(null)));
+      await tester.pump();
+
+      expect(find.byType(OsmAttribution), findsOneWidget);
+      expect(find.text('© OpenStreetMap contributors'), findsOneWidget);
+
+      final navTop = tester.getRect(find.byKey(navKey)).top;
+      final credit = tester.getRect(attributionBox());
+      expect(credit.bottom, lessThanOrEqualTo(navTop),
+          reason: 'the credit must not sit behind the nav bar');
+      expect(credit.height, greaterThan(0));
+    });
+
+    testWidgets('MapScreen OSM credit opens the copyright page',
+        (tester) async {
+      useNotchedPhone(tester);
+      final launched = <Object?>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('plugins.flutter.io/url_launcher'),
+        (call) async {
+          launched.add(call.arguments is Map
+              ? (call.arguments as Map)['url']
+              : call.arguments);
+          return true;
+        },
+      );
+      addTearDown(() => tester.binding.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+              const MethodChannel('plugins.flutter.io/url_launcher'), null));
+
+      await tester.pumpWidget(
+          inShell(const MapScreen(), overrides: mapOverrides(null)));
+      await tester.pump();
+
+      await tester.tap(find.text('© OpenStreetMap contributors'));
+      await tester.pump();
+
+      expect(launched, ['https://www.openstreetmap.org/copyright']);
+      expect(osmCopyrightUri.toString(),
+          'https://www.openstreetmap.org/copyright');
+    });
+
+    testWidgets('MapScreen add-place button clears the floating nav bar',
+        (tester) async {
+      useNotchedPhone(tester);
+      await tester.pumpWidget(inShell(
+        const MapScreen(),
+        overrides: mapOverrides(
+            const AppUser(id: 'user-1', name: 'Test', email: 't@example.com')),
+      ));
+      await tester.pump();
+
+      final fab = tester.getRect(find.byType(FloatingActionButton));
+      final navTop = tester.getRect(find.byKey(navKey)).top;
+      expect(fab.bottom, lessThanOrEqualTo(navTop),
+          reason: 'the FAB must not peek out from behind the nav bar');
+      // ...and it still keeps the usual 16 px FAB margin above the bar.
+      expect(navTop - fab.bottom, closeTo(16, 0.5));
+    });
+
+    testWidgets('AddPlaceScreen location map shows the OSM credit',
+        (tester) async {
+      await tester.binding.setSurfaceSize(const Size(400, 2400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          authProvider.overrideWith(() => _FakeAuthNotifier(const AppUser(
+              id: 'user-1', name: 'Test', email: 't@example.com'))),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.of(PlaceCategory.home, Brightness.light),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const AddPlaceScreen(),
+        ),
+      ));
+      await tester.pump();
+
+      expect(find.text('© OpenStreetMap contributors'), findsOneWidget);
+      // The inline map is not at a screen edge, so the credit hugs the
+      // map's own corner (4 px inset) rather than being pushed up by
+      // device insets.
+      final map = tester.getRect(find.byType(FlutterMap));
+      final credit = tester.getRect(attributionBox());
+      expect(map.contains(credit.topLeft), isTrue);
+      expect(map.bottom - credit.bottom, closeTo(4, 0.5));
+      expect(map.right - credit.right, closeTo(4, 0.5));
+    });
+
+    testWidgets(
+        'PlaceDetailScreen hero buttons sit below a 59 px top safe-area inset',
+        (tester) async {
+      // Default test width: the test font's square glyphs overflow the
+      // rating row at phone widths. Only the top inset matters here.
+      useNotchedPhone(tester, width: 800);
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          placesRepositoryProvider.overrideWithValue(SamplePlacesRepository()),
+          reviewsRepositoryProvider
+              .overrideWithValue(SampleReviewsRepository()),
+          favoritesRepositoryProvider
+              .overrideWithValue(SampleFavoritesRepository()),
+          authProvider.overrideWith(() => _FakeAuthNotifier(null)),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.of(PlaceCategory.home, Brightness.light),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const PlaceDetailScreen(placeId: 'ministry-of-crab'),
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      for (final icon in [
+        Icons.arrow_back_rounded,
+        Icons.bookmark_border_rounded,
+        Icons.ios_share_rounded,
+      ]) {
+        final button = find
+            .ancestor(of: find.byIcon(icon), matching: find.byType(Material))
+            .first;
+        expect(tester.getRect(button).top, greaterThanOrEqualTo(topInset),
+            reason: '$icon must not sit under the status bar');
+      }
     });
   });
 }

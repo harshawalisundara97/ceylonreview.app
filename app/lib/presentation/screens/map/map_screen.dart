@@ -12,6 +12,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../domain/models/place.dart';
 import '../../widgets/category_pill_row.dart';
+import '../../widgets/osm_attribution.dart';
 import '../../widgets/rating_stars.dart';
 import '../add_place/add_place_screen.dart';
 import '../place_detail/place_detail_screen.dart';
@@ -40,16 +41,25 @@ class MapScreen extends ConsumerWidget {
     final placesAsync = ref.watch(placesByCategoryProvider(category));
     final user = ref.watch(authProvider);
     final l10n = context.l10n;
+    // Scaffold lifts its FAB by the device inset (viewPadding) only. In the
+    // app shell (`Scaffold.extendBody`) `padding` also holds the floating nav
+    // bar's height; lift the FAB by that difference so it clears the bar.
+    final navBarClearance = (MediaQuery.paddingOf(context).bottom -
+            MediaQuery.viewPaddingOf(context).bottom)
+        .clamp(0.0, double.infinity);
 
     return Scaffold(
       floatingActionButton: user == null
           ? null
-          : FloatingActionButton(
-              tooltip: l10n.addAPlace,
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const AddPlaceScreen()),
+          : Padding(
+              padding: EdgeInsets.only(bottom: navBarClearance),
+              child: FloatingActionButton(
+                tooltip: l10n.addAPlace,
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const AddPlaceScreen()),
+                ),
+                child: const Icon(Icons.add_location_alt_rounded),
               ),
-              child: const Icon(Icons.add_location_alt_rounded),
             ),
       body: placesAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -63,7 +73,7 @@ class MapScreen extends ConsumerWidget {
               ),
               children: [
                 TileLayer(
-                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  urlTemplate: osmTileUrlTemplate,
                   userAgentPackageName: 'com.ceylonreview.ceylon_review',
                 ),
                 MarkerLayer(
@@ -87,6 +97,8 @@ class MapScreen extends ConsumerWidget {
                       ),
                   ],
                 ),
+                // Sits inside the safe area, which here includes the nav bar.
+                const OsmAttribution(),
               ],
             ),
             // Category filter floating over the map.
