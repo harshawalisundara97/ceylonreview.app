@@ -187,9 +187,16 @@ def hero():
     text(d, (252, 1260), "the island.", f, INK)
     body = font("Inter-Regular.ttf", 50)
     for i, line in enumerate(["A trilingual travel-review app for Sri Lanka —",
-                              "discover places, read real reviews, write your own.",
-                              "Flutter · Supabase · English, සිංහල, தமிழ்"]):
+                              "discover places, read real reviews, write your own."]):
         text(d, (260, 1440 + i * 78), line, body, MUTED)
+    # Inter has no Sinhala/Tamil glyphs: draw each script in its own font.
+    x, y = 260, 1440 + 2 * 78 + body.getmetrics()[0]   # shared baseline
+    for seg, fn in (("Flutter · Supabase · English, ", "Inter-Regular.ttf"),
+                    ("සිංහල", "NotoSansSinhala-Regular.ttf"), (", ", "Inter-Regular.ttf"),
+                    ("தமிழ்", "NotoSansTamil-Regular.ttf")):
+        f2 = font(fn, 50 if fn.startswith("Inter") else 44)
+        d.text((x, y), seg, font=f2, fill=MUTED, anchor="ls")
+        x += d.textlength(seg, font=f2)
     phones = [("03-place-ministry-of-crab", 2050, 2020, 330),
               ("04-place-mirissa-beach", 3240, 2020, 330),
               ("01-home", 2600, 2300, 150)]
@@ -253,7 +260,7 @@ def cross_platform():
 
 def overview():
     keys = list(SCREENS)
-    W, H = 5200, 3400
+    W, H = 5200, 3500
     bg = canvas(W, H, glows=((0.5, 0.55, ACCENT, 0.24), (0.1, 0.1, TEAL, 0.08), (0.9, 0.95, (232, 140, 110), 0.08)))
     d = ImageDraw.Draw(bg)
     text(d, (W / 2, 220), "Ceylon Review — every screen", font("Fraunces-SemiBold.ttf", 110), INK, anchor="ms")

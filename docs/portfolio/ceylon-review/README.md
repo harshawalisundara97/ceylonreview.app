@@ -133,6 +133,10 @@ the browser had already downloaded, so any photo not in the cache shows the app'
   - Ella Rock Lookout: its image file is missing from storage.
   - Ravana Falls: Wikimedia refused automated requests during capture. Its request was not retried
     and the bot policy was not worked around.
+- **Expected request failures during capture**, which don't affect the screens shown:
+  - `place_images` returns 404, because the photo branch's table is not in production.
+  - Ella Rock Lookout's image returns 400.
+  - Wikimedia requests are blocked on purpose.
 - **Place names and descriptions** stay in English in the Sinhala and Tamil captures, because the
   place data is not translated (only the UI is).
 
