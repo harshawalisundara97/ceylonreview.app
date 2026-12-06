@@ -11,6 +11,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_typography.dart';
 import '../../domain/models/place.dart';
 import '../l10n/category_labels.dart';
+import 'place_photo.dart';
 
 /// Place card: full-bleed photo with bottom scrim, name, category overline,
 /// rating and review count. Two layouts: carousel (fixed width) and list.
@@ -56,16 +57,7 @@ class PlaceCard extends ConsumerWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.network(
-                    place.imageUrl,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
-                      color: tokens.categoryTintStrong,
-                      alignment: Alignment.center,
-                      child: Icon(Icons.photo_rounded,
-                          color: theme.colorScheme.outline, size: 36),
-                    ),
-                  ),
+                  PlacePhoto(place: place),
                   // Bottom scrim for text legibility over photography.
                   const DecoratedBox(
                     decoration: BoxDecoration(

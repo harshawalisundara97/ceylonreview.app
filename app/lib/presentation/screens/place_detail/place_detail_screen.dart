@@ -9,11 +9,11 @@ import '../../../application/reviews_provider.dart';
 import '../../../core/l10n_ext.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../domain/models/place.dart';
 import '../../l10n/category_labels.dart';
 import '../../widgets/photo_viewer.dart';
+import '../../widgets/place_photo.dart';
 import '../../widgets/rating_stars.dart';
 import '../../widgets/review_tile.dart';
 import '../write_review/write_review_screen.dart';
@@ -57,7 +57,6 @@ class _PlaceDetailBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final tokens = theme.extension<CeylonTokens>()!;
     final reviews = ref.watch(reviewsForPlaceProvider(place.id));
     final isFavorite =
         (ref.watch(myFavoriteIdsProvider).value ?? const {})
@@ -77,12 +76,7 @@ class _PlaceDetailBody extends ConsumerWidget {
               background: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.network(
-                    place.imageUrl,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) =>
-                        Container(color: tokens.categoryTintStrong),
-                  ),
+                  PlacePhoto(place: place, showPlaceholderLabel: true),
                   const DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
@@ -201,6 +195,8 @@ class _PlaceDetailBody extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   Text(place.description, style: theme.textTheme.bodyMedium),
+                  const SizedBox(height: AppSpacing.sm),
+                  PhotoCreditLine(place: place),
                   const SizedBox(height: AppSpacing.xl),
                   Row(
                     children: [

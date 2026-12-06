@@ -172,5 +172,15 @@
   "deleteReview": "සමාලෝචනය මකන්න",
   "dismiss": "ඉවත් කරන්න",
   "reviewIdLabel": "සමාලෝචනය {id}",
-  "@reviewIdLabel": {"placeholders": {"id": {"type": "String"}}}
+  "@reviewIdLabel": {"placeholders": {"id": {"type": "String"}}},
+  "photoComingSoon": "ඡායාරූපය ඉක්මනින්",
+  "photoBy": "ඡායාරූපය: {author}",
+  "@photoBy": {"placeholders": {"author": {"type": "String"}}},
+  "photoCredits": "ඡායාරූප කර්තෘත්වය",
+  "photoCreditsIntro": "ස්ථාන ඡායාරූප ඒවායේ බලපත්‍ර යටතේ භාවිත කෙරේ. මූලාශ්‍රය සහ බලපත්‍රය බැලීමට ඡායාරූපයක් තට්ටු කරන්න.",
+  "photoLicence": "බලපත්‍රය",
+  "photoSource": "මූලාශ්‍රය",
+  "copyCredit": "කර්තෘත්වය පිටපත් කරන්න",
+  "creditCopied": "පිටපත් කළා",
+  "noPhotoCredits": "තවම ඡායාරූප නැත."
 }

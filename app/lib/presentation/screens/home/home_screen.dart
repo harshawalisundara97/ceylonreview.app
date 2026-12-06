@@ -20,6 +20,7 @@ import '../../l10n/category_labels.dart';
 import '../../widgets/category_pill_row.dart';
 import '../../widgets/filters_bottom_sheet.dart';
 import '../../widgets/place_card.dart';
+import '../../widgets/place_photo.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/user_avatar.dart';
 import '../add_place/add_place_screen.dart';
@@ -295,16 +296,7 @@ class _MosaicTile extends StatelessWidget {
                 SizedBox(
                   height: imageHeight,
                   width: double.infinity,
-                  child: Image.network(
-                    place.imageUrl,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
-                      color: theme.colorScheme.surfaceContainerHigh,
-                      alignment: Alignment.center,
-                      child: Icon(Icons.photo_rounded,
-                          color: theme.colorScheme.outline, size: 28),
-                    ),
-                  ),
+                  child: PlacePhoto(place: place),
                 ),
                 Positioned(
                   left: 0,

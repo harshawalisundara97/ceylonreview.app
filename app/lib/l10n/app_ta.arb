@@ -172,5 +172,15 @@
   "deleteReview": "விமர்சனத்தை நீக்கு",
   "dismiss": "நிராகரி",
   "reviewIdLabel": "விமர்சனம் {id}",
-  "@reviewIdLabel": {"placeholders": {"id": {"type": "String"}}}
+  "@reviewIdLabel": {"placeholders": {"id": {"type": "String"}}},
+  "photoComingSoon": "புகைப்படம் விரைவில்",
+  "photoBy": "புகைப்படம்: {author}",
+  "@photoBy": {"placeholders": {"author": {"type": "String"}}},
+  "photoCredits": "புகைப்பட நன்றி",
+  "photoCreditsIntro": "இடங்களின் புகைப்படங்கள் அவற்றின் உரிமங்களின் கீழ் பயன்படுத்தப்படுகின்றன. மூலத்தையும் உரிமத்தையும் காண ஒரு புகைப்படத்தைத் தட்டவும்.",
+  "photoLicence": "உரிமம்",
+  "photoSource": "மூலம்",
+  "copyCredit": "நன்றிக் குறிப்பை நகலெடு",
+  "creditCopied": "நகலெடுக்கப்பட்டது",
+  "noPhotoCredits": "இன்னும் புகைப்படங்கள் இல்லை."
 }

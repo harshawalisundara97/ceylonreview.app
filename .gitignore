@@ -53,3 +53,4 @@ app/macos/**/GeneratedPluginRegistrant.swift
 app/linux/flutter/ephemeral/
 app/windows/flutter/ephemeral/
 tools/place_images/build/
+__pycache__/

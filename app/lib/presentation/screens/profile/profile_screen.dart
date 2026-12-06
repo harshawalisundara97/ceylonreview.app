@@ -14,6 +14,7 @@ import '../../widgets/user_avatar.dart';
 import '../../widgets/language_picker.dart';
 import '../../../core/l10n_ext.dart';
 import '../leaderboard/leaderboard_screen.dart';
+import '../photo_credits/photo_credits_screen.dart';
 import '../moderation/moderation_screen.dart';
 import '../place_detail/place_detail_screen.dart';
 
@@ -83,6 +84,14 @@ class ProfileScreen extends ConsumerWidget {
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const LeaderboardScreen()),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: Text(context.l10n.photoCredits),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const PhotoCreditsScreen()),
               ),
             ),
             if (isAdmin)

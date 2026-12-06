@@ -183,5 +183,15 @@
   "deleteReview": "Delete review",
   "dismiss": "Dismiss",
   "reviewIdLabel": "Review {id}",
-  "@reviewIdLabel": {"placeholders": {"id": {"type": "String"}}}
+  "@reviewIdLabel": {"placeholders": {"id": {"type": "String"}}},
+  "photoComingSoon": "Photo coming soon",
+  "photoBy": "Photo: {author}",
+  "@photoBy": {"placeholders": {"author": {"type": "String"}}},
+  "photoCredits": "Photo credits",
+  "photoCreditsIntro": "Place photos are used under their licences. Tap one for its source and licence.",
+  "photoLicence": "Licence",
+  "photoSource": "Source",
+  "copyCredit": "Copy credit",
+  "creditCopied": "Credit copied",
+  "noPhotoCredits": "No credited photos yet."
 }

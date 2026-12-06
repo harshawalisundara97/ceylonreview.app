@@ -577,4 +577,34 @@ class AppLocalizationsTa extends AppLocalizations {
   String reviewIdLabel(String id) {
     return 'விமர்சனம் $id';
   }
+
+  @override
+  String get photoComingSoon => 'புகைப்படம் விரைவில்';
+
+  @override
+  String photoBy(String author) {
+    return 'புகைப்படம்: $author';
+  }
+
+  @override
+  String get photoCredits => 'புகைப்பட நன்றி';
+
+  @override
+  String get photoCreditsIntro =>
+      'இடங்களின் புகைப்படங்கள் அவற்றின் உரிமங்களின் கீழ் பயன்படுத்தப்படுகின்றன. மூலத்தையும் உரிமத்தையும் காண ஒரு புகைப்படத்தைத் தட்டவும்.';
+
+  @override
+  String get photoLicence => 'உரிமம்';
+
+  @override
+  String get photoSource => 'மூலம்';
+
+  @override
+  String get copyCredit => 'நன்றிக் குறிப்பை நகலெடு';
+
+  @override
+  String get creditCopied => 'நகலெடுக்கப்பட்டது';
+
+  @override
+  String get noPhotoCredits => 'இன்னும் புகைப்படங்கள் இல்லை.';
 }

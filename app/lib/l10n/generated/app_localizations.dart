@@ -79,8 +79,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -88,9 +87,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -1119,6 +1116,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Review {id}'**
   String reviewIdLabel(String id);
+
+  /// No description provided for @photoComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo coming soon'**
+  String get photoComingSoon;
+
+  /// No description provided for @photoBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo: {author}'**
+  String photoBy(String author);
+
+  /// No description provided for @photoCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo credits'**
+  String get photoCredits;
+
+  /// No description provided for @photoCreditsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Place photos are used under their licences. Tap one for its source and licence.'**
+  String get photoCreditsIntro;
+
+  /// No description provided for @photoLicence.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence'**
+  String get photoLicence;
+
+  /// No description provided for @photoSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get photoSource;
+
+  /// No description provided for @copyCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy credit'**
+  String get copyCredit;
+
+  /// No description provided for @creditCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit copied'**
+  String get creditCopied;
+
+  /// No description provided for @noPhotoCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'No credited photos yet.'**
+  String get noPhotoCredits;
 }
 
 class _AppLocalizationsDelegate
