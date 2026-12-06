@@ -1,0 +1,207 @@
+[
+ {
+  "place_id": "beach-wadiya",
+  "action": "placeholder",
+  "expected_current_image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Wellawatte.jpg/1280px-Wellawatte.jpg",
+  "note": "no licensed photo of the venue; awaiting official photography and written permission"
+ },
+ {
+  "place_id": "ministry-of-crab",
+  "action": "placeholder",
+  "expected_current_image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Colombo_restaurant_visit_to_enjoy_crab_curry_-_Oct_2022.jpg/1280px-Colombo_restaurant_visit_to_enjoy_crab_curry_-_Oct_2022.jpg",
+  "note": "no licensed photo of the venue; awaiting official photography and written permission"
+ },
+ {
+  "place_id": "nuga-gama",
+  "action": "placeholder",
+  "expected_current_image_url": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Sri_Lankan_Rice_and_Curry.jpg",
+  "note": "no licensed photo of the venue; awaiting official photography and written permission"
+ },
+ {
+  "place_id": "25c66d97-f897-4a42-9f2e-4e2b679948ec",
+  "action": "replace",
+  "file": "File:Top of Ella Rock.jpg",
+  "expected_current_image_url": "https://jrepeqykdgsckrlvujnt.supabase.co/storage/v1/object/public/place-photos/e054ef70-bda8-4807-aa70-db2e0464e13b/25c66d97-f897-4a42-9f2e-4e2b679948ec.jpg",
+  "alt_text": "View from the top of Ella Rock across green mountain ridges and valleys",
+  "focal_x": 0.55,
+  "focal_y": 0.55,
+  "preserve_user_content": true,
+  "note": "community place; original upload URL kept in place_image_history"
+ },
+ {
+  "place_id": "horton-plains",
+  "action": "replace",
+  "file": "File:Horton Plains mountains.jpg",
+  "expected_current_image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Sri_Lanka%2C_World%27s_End_at_Horton_Plains.jpg/1280px-Sri_Lanka%2C_World%27s_End_at_Horton_Plains.jpg",
+  "alt_text": "Golden grassland valley of Horton Plains beneath forested mountains",
+  "focal_x": 0.55,
+  "focal_y": 0.55
+ },
+ {
+  "place_id": "ravana-falls",
+  "action": "replace",
+  "file": "File:SL Ella asv2020-01 img02 Ravana Falls.jpg",
+  "expected_current_image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Ravana_Falls_%28Ella%29.jpg/1280px-Ravana_Falls_%28Ella%29.jpg",
+  "alt_text": "Ravana Falls cascading over layered rock into a pool",
+  "focal_x": 0.52,
+  "focal_y": 0.45
+ },
+ {
+  "place_id": "sinharaja-forest",
+  "action": "replace",
+  "file": "File:Tree canopy coverd in morning mist Singharaja- Deniyaya.jpg",
+  "expected_current_image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/20160128_Sri_Lanka_4132_Sinharaja_Forest_Preserve_sRGB_%2825674474901%29.jpg/1280px-20160128_Sri_Lanka_4132_Sinharaja_Forest_Preserve_sRGB_%2825674474901%29.jpg",
+  "alt_text": "Sinharaja rainforest canopy covered in morning mist",
+  "focal_x": 0.5,
+  "focal_y": 0.5
+ },
+ {
+  "place_id": "arugam-bay",
+  "action": "rehost",
+  "file": "File:Beach of Arugam Bay.jpg",
+  "expected_current_image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Beach_of_Arugam_Bay.jpg/1280px-Beach_of_Arugam_Bay.jpg",
+  "alt_text": "Aerial view of Arugam Bay's curving beach with fishing boats on the sand",
+  "focal_x": 0.6,
+  "focal_y": 0.6
+ },
+ {
+  "place_id": "hiriketiya-beach",
+  "action": "rehost",
+  "file": "File:Baydickwella.jpg",
+  "expected_current_image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Baydickwella.jpg/1280px-Baydickwella.jpg",
+  "alt_text": "Hiriketiya's sheltered bay with a fishing boat's bow in the foreground",
+  "focal_x": 0.6,
+  "focal_y": 0.55
+ },
+ {
+  "place_id": "mirissa-beach",
+  "action": "replace",
+  "file": "File:Aerial view of Mirissa beach, Srilanka.jpg",
+  "expected_current_image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Mirissa-Plage_%283%29.jpg/1280px-Mirissa-Plage_%283%29.jpg",
+  "alt_text": "Aerial view of Mirissa's turquoise bay and palm-lined beach",
+  "focal_x": 0.5,
+  "focal_y": 0.55
+ },
+ {
+  "place_id": "unawatuna-beach",
+  "action": "replace",
+  "file": "File:UnawatunaJuly2010.JPG",
+  "expected_current_image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Unawatuna.jpg/1280px-Unawatuna.jpg",
+  "alt_text": "Unawatuna's crescent beach with calm water and palm trees",
+  "focal_x": 0.6,
+  "focal_y": 0.55
+ },
+ {
+  "place_id": "cinnamon-grand",
+  "action": "replace",
+  "file": "File:Cinnamon Grand Hotel interior.jpg",
+  "expected_current_image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Cinnamon_Grand%2C_Colombo%2C_Reception.jpg/1280px-Cinnamon_Grand%2C_Colombo%2C_Reception.jpg",
+  "alt_text": "Atrium lobby of Cinnamon Grand Colombo with tiers of balconies and hanging lanterns",
+  "focal_x": 0.5,
+  "focal_y": 0.45
+ },
+ {
+  "place_id": "heritance-kandalama",
+  "action": "replace",
+  "file": "File:Pool-over-Kandalama(js).jpg",
+  "expected_current_image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/KandalamaReservoir-June2008-2.jpg/1280px-KandalamaReservoir-June2008-2.jpg",
+  "alt_text": "Heritance Kandalama's infinity pool overlooking Kandalama Lake",
+  "focal_x": 0.45,
+  "focal_y": 0.65
+ },
+ {
+  "place_id": "a00992e2-a8b3-4975-95ba-82e3389993fb",
+  "action": "keep_user_content",
+  "expected_current_image_url": "https://jrepeqykdgsckrlvujnt.supabase.co/storage/v1/object/public/place-photos/4ec371e3-8ad3-4980-9c94-d2ae79b0eef4/a00992e2-a8b3-4975-95ba-82e3389993fb.jpg",
+  "note": "user-owned upload in place-photos; unchanged"
+ },
+ {
+  "place_id": "tri-hotel",
+  "action": "placeholder",
+  "expected_current_image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Lake_Koggala.jpg/1280px-Lake_Koggala.jpg",
+  "note": "no licensed photo of the venue; awaiting official photography and written permission"
+ },
+ {
+  "place_id": "dambulla-cave-temple",
+  "action": "replace",
+  "file": "File:Dambulla Cave 1.jpg",
+  "expected_current_image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Dambulla-buddhastupa.jpg/1280px-Dambulla-buddhastupa.jpg",
+  "alt_text": "White colonnaded entrance of the Dambulla cave temple beneath an overhanging rock",
+  "focal_x": 0.6,
+  "focal_y": 0.45
+ },
+ {
+  "place_id": "kelaniya-temple",
+  "action": "replace",
+  "file": "File:Kelaniya Temple (Kelaniya Raja Maha Vihara) (5440491376).jpg",
+  "expected_current_image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Colombo._Kelaniya_Raja_Maha_Vihara_temple_%284%29.jpg/1280px-Colombo._Kelaniya_Raja_Maha_Vihara_temple_%284%29.jpg",
+  "alt_text": "Kelaniya Raja Maha Vihara's image house beside its white stupa",
+  "focal_x": 0.38,
+  "focal_y": 0.6
+ },
+ {
+  "place_id": "temple-of-the-tooth",
+  "action": "rehost",
+  "file": "File:SL Kandy asv2020-01 img33 Sacred Tooth Temple.jpg",
+  "expected_current_image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/SL_Kandy_asv2020-01_img33_Sacred_Tooth_Temple.jpg/1280px-SL_Kandy_asv2020-01_img33_Sacred_Tooth_Temple.jpg",
+  "alt_text": "Temple of the Sacred Tooth Relic in Kandy with its octagonal pavilion",
+  "focal_x": 0.45,
+  "focal_y": 0.5
+ },
+ {
+  "place_id": "dutch-hospital",
+  "action": "rehost",
+  "file": "File:Dutch Hospital.jpg",
+  "expected_current_image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Dutch_Hospital.jpg/1280px-Dutch_Hospital.jpg",
+  "alt_text": "Colonnaded courtyard of the restored Dutch Hospital in Colombo Fort",
+  "focal_x": 0.5,
+  "focal_y": 0.55
+ },
+ {
+  "place_id": "odel",
+  "action": "placeholder",
+  "expected_current_image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/One_Galle_Face%2C_Colombo.jpg/1280px-One_Galle_Face%2C_Colombo.jpg",
+  "note": "no licensed photo of the venue; awaiting official photography and written permission"
+ },
+ {
+  "place_id": "pettah-market",
+  "action": "replace",
+  "file": "File:SL Colombo asv2020-01 img29 street market.jpg",
+  "expected_current_image_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Colombo_02.jpg/1280px-Colombo_02.jpg",
+  "alt_text": "Busy street market near Colombo Fort railway station in Pettah",
+  "focal_x": 0.55,
+  "focal_y": 0.6
+ },
+ {
+  "place_id": "sigiriya",
+  "action": "new_place",
+  "file": "File:Sigiriya Rock Fortress View from Pidurangala Rock.jpg",
+  "alt_text": "Sigiriya rock fortress rising above the forest, seen from Pidurangala",
+  "focal_x": 0.25,
+  "focal_y": 0.55,
+  "place": {
+   "name": "Sigiriya Rock Fortress",
+   "category": "nature",
+   "district": "Matale",
+   "latitude": 7.9569444444444,
+   "longitude": 80.759722222222,
+   "description": "Ancient rock fortress rising about 180 m above the forest near Dambulla — a UNESCO World Heritage Site known for its water gardens, the Lion Gate's carved paws and frescoes on the rock face."
+  }
+ },
+ {
+  "place_id": "nine-arch-bridge",
+  "action": "new_place",
+  "file": "File:Nine Arch Bridge, Demodara Ella.jpg",
+  "alt_text": "Nine Arch Bridge curving across a forested valley at Demodara near Ella",
+  "focal_x": 0.55,
+  "focal_y": 0.4,
+  "place": {
+   "name": "Nine Arch Bridge",
+   "category": "nature",
+   "district": "Badulla",
+   "latitude": 6.876666666666667,
+   "longitude": 81.06111111111112,
+   "description": "Railway viaduct at Demodara near Ella, built in 1921 — nine stone arches, about 91 m long and 24 m high, curving across a jungle-and-tea valley."
+  }
+ }
+]

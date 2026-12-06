@@ -52,3 +52,4 @@ app/macos/**/GeneratedPluginRegistrant.swift
 # Linux / Windows
 app/linux/flutter/ephemeral/
 app/windows/flutter/ephemeral/
+tools/place_images/build/
