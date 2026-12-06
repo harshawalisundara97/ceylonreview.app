@@ -7,6 +7,7 @@
 // real data through the same Supabase repositories as the app; no sign-in.
 // Optional URL query (web): ?page=type|colour|featured|cards|rating|controls
 //                           &cat=beach|food|…  &locale=en|si|ta  &reduced=1
+// Real screens (signed out, live data): ?screen=home|category|search
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -18,6 +19,7 @@ import 'core/supabase_config.dart';
 import 'core/theme/app_spacing.dart';
 import 'core/theme/app_theme.dart';
 import 'presentation/dev/component_gallery.dart';
+import 'presentation/dev/screen_preview.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -64,7 +66,9 @@ class _GalleryAppState extends ConsumerState<_GalleryApp> {
               data: MediaQuery.of(context).copyWith(disableAnimations: true),
               child: child!)
           : child!,
-      home: ComponentGallery(page: _q['page'] ?? 'all'),
+      home: ScreenPreview.screens.contains(_q['screen'])
+          ? ScreenPreview(screen: _q['screen']!)
+          : ComponentGallery(page: _q['page'] ?? 'all'),
     );
   }
 }
