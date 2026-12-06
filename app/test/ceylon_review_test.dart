@@ -1698,6 +1698,10 @@ void main() {
     const navBarHeight = 92.0;
     const navKey = Key('test-nav-bar');
 
+    // One call site, so PR #50's AppTheme.of(category) signature is a
+    // one-line change here.
+    ThemeData testTheme() => AppTheme.of(PlaceCategory.home, Brightness.light);
+
     void useNotchedPhone(WidgetTester tester, {double width = 390}) {
       tester.view.devicePixelRatio = 3;
       tester.view.physicalSize = Size(width * 3, 844 * 3);
@@ -1714,7 +1718,7 @@ void main() {
         ProviderScope(
           overrides: overrides,
           child: MaterialApp(
-            theme: AppTheme.of(PlaceCategory.home, Brightness.light),
+            theme: testTheme(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
@@ -1816,7 +1820,7 @@ void main() {
               id: 'user-1', name: 'Test', email: 't@example.com'))),
         ],
         child: MaterialApp(
-          theme: AppTheme.of(PlaceCategory.home, Brightness.light),
+          theme: testTheme(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const AddPlaceScreen(),
@@ -1851,7 +1855,7 @@ void main() {
           authProvider.overrideWith(() => _FakeAuthNotifier(null)),
         ],
         child: MaterialApp(
-          theme: AppTheme.of(PlaceCategory.home, Brightness.light),
+          theme: testTheme(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const PlaceDetailScreen(placeId: 'ministry-of-crab'),
