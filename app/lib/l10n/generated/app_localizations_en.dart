@@ -786,7 +786,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couldNotLoadSaved => 'Couldn\'t load your saved places.';
 
   @override
-  String nSavedPlaces(int count) {
+  String placeCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -847,5 +847,75 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String rankNumber(int rank) {
     return 'Rank $rank';
+  }
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get register => 'Register';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get resetPasswordBody =>
+      'Enter the email you signed up with and we\'ll send you a reset link.';
+
+  @override
+  String get setNewPasswordBody =>
+      'Choose a new password with at least 6 characters.';
+
+  @override
+  String get mapIsland => 'Island';
+
+  @override
+  String get mapStreets => 'Streets';
+
+  @override
+  String get showWholeIsland => 'Show the whole island';
+
+  @override
+  String get myLocation => 'My location';
+
+  @override
+  String get noPlacesInCategory => 'No places here yet.';
+
+  @override
+  String get placeBasics => 'The basics';
+
+  @override
+  String get moderationEmptyBody =>
+      'Reports from the community will appear here.';
+
+  @override
+  String get deleteReviewConfirmTitle => 'Delete this review?';
+
+  @override
+  String get deleteReviewConfirmBody =>
+      'The review and its photos are removed for everyone. This can\'t be undone.';
+
+  @override
+  String get couldNotResolveReport =>
+      'Could not update the report. Please try again.';
+
+  @override
+  String get reportedReview => 'Reported review';
+
+  @override
+  String get reviewNoLongerAvailable => 'This review is no longer available.';
+
+  @override
+  String nOpenReports(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count open reports',
+      one: '1 open report',
+    );
+    return '$_temp0';
   }
 }

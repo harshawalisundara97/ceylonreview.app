@@ -51,6 +51,7 @@ import 'package:ceylon_review/presentation/screens/write_review/write_review_scr
 import 'package:ceylon_review/presentation/widgets/photo_viewer.dart';
 import 'package:ceylon_review/presentation/widgets/ui/cinematic_image.dart';
 import 'package:ceylon_review/presentation/widgets/ui/cinematic_place_card.dart';
+import 'package:ceylon_review/presentation/widgets/ui/dark_map.dart';
 import 'package:ceylon_review/presentation/widgets/category_pill_row.dart';
 import 'package:ceylon_review/presentation/widgets/place_card.dart';
 import 'package:ceylon_review/presentation/widgets/rating_stars.dart';
@@ -1087,7 +1088,7 @@ void main() {
           find.byKey(const Key('locationSearchField')), 'Ella');
       await tester.tap(find.byKey(const Key('locationSearchButton')));
       await tester.pump();
-      expect(find.byIcon(Icons.location_pin), findsOneWidget);
+      expect(find.byType(PlacePin), findsOneWidget);
       expect(find.textContaining('No results found'), findsNothing);
 
       await tester.enterText(
@@ -1520,6 +1521,10 @@ void main() {
 
       await tester.tap(find.text('Delete review'));
       await tester.pumpAndSettle();
+      // A confirmation dialog guards the destructive action.
+      expect(find.text('Delete this review?'), findsOneWidget);
+      await tester.tap(find.text('Delete review').last);
+      await tester.pumpAndSettle();
 
       expect(find.text('No open reports.'), findsOneWidget);
       expect(await reviewsRepo.fetchForPlace('odel'), isEmpty);
@@ -1618,6 +1623,7 @@ void main() {
             authProvider.overrideWith(() => _FakeAuthNotifier(null)),
           ],
           child: MaterialApp(
+            theme: AppTheme.of(PlaceCategory.home),
             locale: locale,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,

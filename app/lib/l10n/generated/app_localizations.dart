@@ -1483,11 +1483,11 @@ abstract class AppLocalizations {
   /// **'Couldn\'t load your saved places.'**
   String get couldNotLoadSaved;
 
-  /// No description provided for @nSavedPlaces.
+  /// No description provided for @placeCount.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 place} other{{count} places}}'**
-  String nSavedPlaces(int count);
+  String placeCount(int count);
 
   /// No description provided for @rank.
   ///
@@ -1560,6 +1560,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rank {rank}'**
   String rankNumber(int rank);
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
+
+  /// No description provided for @register.
+  ///
+  /// In en, this message translates to:
+  /// **'Register'**
+  String get register;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
+  /// No description provided for @resetPasswordBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the email you signed up with and we\'ll send you a reset link.'**
+  String get resetPasswordBody;
+
+  /// No description provided for @setNewPasswordBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new password with at least 6 characters.'**
+  String get setNewPasswordBody;
+
+  /// No description provided for @mapIsland.
+  ///
+  /// In en, this message translates to:
+  /// **'Island'**
+  String get mapIsland;
+
+  /// No description provided for @mapStreets.
+  ///
+  /// In en, this message translates to:
+  /// **'Streets'**
+  String get mapStreets;
+
+  /// No description provided for @showWholeIsland.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the whole island'**
+  String get showWholeIsland;
+
+  /// No description provided for @myLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'My location'**
+  String get myLocation;
+
+  /// No description provided for @noPlacesInCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'No places here yet.'**
+  String get noPlacesInCategory;
+
+  /// No description provided for @placeBasics.
+  ///
+  /// In en, this message translates to:
+  /// **'The basics'**
+  String get placeBasics;
+
+  /// No description provided for @moderationEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports from the community will appear here.'**
+  String get moderationEmptyBody;
+
+  /// No description provided for @deleteReviewConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this review?'**
+  String get deleteReviewConfirmTitle;
+
+  /// No description provided for @deleteReviewConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The review and its photos are removed for everyone. This can\'t be undone.'**
+  String get deleteReviewConfirmBody;
+
+  /// No description provided for @couldNotResolveReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update the report. Please try again.'**
+  String get couldNotResolveReport;
+
+  /// No description provided for @reportedReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported review'**
+  String get reportedReview;
+
+  /// No description provided for @reviewNoLongerAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This review is no longer available.'**
+  String get reviewNoLongerAvailable;
+
+  /// No description provided for @nOpenReports.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 open report} other{{count} open reports}}'**
+  String nOpenReports(int count);
 }
 
 class _AppLocalizationsDelegate

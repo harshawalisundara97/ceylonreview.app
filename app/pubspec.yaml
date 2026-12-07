@@ -69,10 +69,10 @@ flutter_launcher_icons:
   image_path: assets/branding/app_icon.png
 
 flutter_native_splash:
-  color: "#0F6E56"
+  color: "#161826"
   image: assets/branding/splash_logo.png
   android_12:
-    color: "#0F6E56"
+    color: "#161826"
     image: assets/branding/splash_logo.png
 
 # For information on the generic Dart part of this file, see the

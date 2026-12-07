@@ -137,7 +137,7 @@ class _SavedList extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Kicker(l10n.nSavedPlaces(saved.length), dot: true),
+                  Kicker(l10n.placeCount(saved.length), dot: true),
                   const SizedBox(height: AppSpacing.sm),
                   Semantics(
                     header: true,
@@ -185,7 +185,7 @@ class _SavedList extends StatelessWidget {
         SliverToBoxAdapter(
           child: SectionHeader(
             title: c.localizedLabel(l10n),
-            kicker: l10n.nSavedPlaces(
+            kicker: l10n.placeCount(
                 saved.where((p) => p.category == c).length),
           ),
         ),

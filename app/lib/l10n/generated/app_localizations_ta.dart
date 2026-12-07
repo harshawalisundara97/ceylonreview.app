@@ -801,7 +801,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get couldNotLoadSaved => 'நீங்கள் சேமித்த இடங்களை ஏற்ற முடியவில்லை.';
 
   @override
-  String nSavedPlaces(int count) {
+  String placeCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -862,5 +862,74 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String rankNumber(int rank) {
     return 'தரவரிசை $rank';
+  }
+
+  @override
+  String get signIn => 'உள்நுழை';
+
+  @override
+  String get register => 'பதிவு செய்';
+
+  @override
+  String get showPassword => 'கடவுச்சொல்லைக் காட்டு';
+
+  @override
+  String get hidePassword => 'கடவுச்சொல்லை மறை';
+
+  @override
+  String get resetPasswordBody =>
+      'நீங்கள் பதிவுசெய்த மின்னஞ்சலை உள்ளிடுங்கள்; மீட்டமைப்பு இணைப்பை அனுப்புகிறோம்.';
+
+  @override
+  String get setNewPasswordBody =>
+      'குறைந்தது 6 எழுத்துகள் கொண்ட புதிய கடவுச்சொல்லைத் தேர்ந்தெடுக்கவும்.';
+
+  @override
+  String get mapIsland => 'தீவு';
+
+  @override
+  String get mapStreets => 'தெருக்கள்';
+
+  @override
+  String get showWholeIsland => 'முழுத் தீவையும் காட்டு';
+
+  @override
+  String get myLocation => 'என் இருப்பிடம்';
+
+  @override
+  String get noPlacesInCategory => 'இங்கு இன்னும் இடங்கள் இல்லை.';
+
+  @override
+  String get placeBasics => 'அடிப்படை விவரங்கள்';
+
+  @override
+  String get moderationEmptyBody => 'சமூகத்தின் புகார்கள் இங்கே தோன்றும்.';
+
+  @override
+  String get deleteReviewConfirmTitle => 'இந்த மதிப்புரையை நீக்கவா?';
+
+  @override
+  String get deleteReviewConfirmBody =>
+      'மதிப்புரையும் அதன் படங்களும் அனைவருக்கும் நீக்கப்படும். இதை மீட்க முடியாது.';
+
+  @override
+  String get couldNotResolveReport =>
+      'புகாரைப் புதுப்பிக்க முடியவில்லை. மீண்டும் முயலவும்.';
+
+  @override
+  String get reportedReview => 'புகாரளிக்கப்பட்ட மதிப்புரை';
+
+  @override
+  String get reviewNoLongerAvailable => 'இந்த மதிப்புரை இனி கிடைக்காது.';
+
+  @override
+  String nOpenReports(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count திறந்த புகார்கள்',
+      one: '1 திறந்த புகார்',
+    );
+    return '$_temp0';
   }
 }

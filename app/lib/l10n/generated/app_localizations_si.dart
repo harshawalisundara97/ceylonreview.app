@@ -787,7 +787,7 @@ class AppLocalizationsSi extends AppLocalizations {
   String get couldNotLoadSaved => 'ඔබ සුරැකි ස්ථාන පූරණය කළ නොහැකි විය.';
 
   @override
-  String nSavedPlaces(int count) {
+  String placeCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -848,5 +848,73 @@ class AppLocalizationsSi extends AppLocalizations {
   @override
   String rankNumber(int rank) {
     return 'ශ්‍රේණිය $rank';
+  }
+
+  @override
+  String get signIn => 'පුරනය වන්න';
+
+  @override
+  String get register => 'ලියාපදිංචි වන්න';
+
+  @override
+  String get showPassword => 'මුරපදය පෙන්වන්න';
+
+  @override
+  String get hidePassword => 'මුරපදය සඟවන්න';
+
+  @override
+  String get resetPasswordBody =>
+      'ඔබ ලියාපදිංචි වූ ඊමේල් ලිපිනය ඇතුළත් කරන්න, අපි යළි පිහිටුවීමේ සබැඳියක් එවන්නෙමු.';
+
+  @override
+  String get setNewPasswordBody => 'අවම වශයෙන් අකුරු 6 ක නව මුරපදයක් තෝරන්න.';
+
+  @override
+  String get mapIsland => 'දිවයින';
+
+  @override
+  String get mapStreets => 'වීදි';
+
+  @override
+  String get showWholeIsland => 'මුළු දිවයිනම පෙන්වන්න';
+
+  @override
+  String get myLocation => 'මගේ ස්ථානය';
+
+  @override
+  String get noPlacesInCategory => 'මෙහි තවම ස්ථාන නැත.';
+
+  @override
+  String get placeBasics => 'මූලික තොරතුරු';
+
+  @override
+  String get moderationEmptyBody => 'ප්‍රජාවේ වාර්තා මෙහි දිස් වේ.';
+
+  @override
+  String get deleteReviewConfirmTitle => 'මෙම සමාලෝචනය මකන්නද?';
+
+  @override
+  String get deleteReviewConfirmBody =>
+      'සමාලෝචනය සහ එහි ඡායාරූප සියලු දෙනාටම ඉවත් වේ. මෙය අහෝසි කළ නොහැක.';
+
+  @override
+  String get couldNotResolveReport =>
+      'වාර්තාව යාවත්කාලීන කළ නොහැකි විය. නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get reportedReview => 'වාර්තා කළ සමාලෝචනය';
+
+  @override
+  String get reviewNoLongerAvailable => 'මෙම සමාලෝචනය තවදුරටත් නොමැත.';
+
+  @override
+  String nOpenReports(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'විවෘත වාර්තා $count',
+      one: 'විවෘත වාර්තා 1',
+    );
+    return '$_temp0';
   }
 }
