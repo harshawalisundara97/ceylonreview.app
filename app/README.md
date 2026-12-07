@@ -80,15 +80,19 @@ flutter run -t lib/main_gallery.dart
 
 On web, URL parameters pick a section and state: `?page=type|colour|featured|cards|rating|controls&cat=beach&locale=si&reduced=1`.
 
+The same entry point also previews whole screens as a guest, for review captures: `?screen=home|category|search` (with the same `cat`, `locale` and `reduced` parameters, e.g. `?screen=category&cat=temples&locale=ta`).
+
 ## Testing
 
-Tests live in `app/test/ceylon_review_test.dart` (features and business logic) and `app/test/design_system_test.dart` (theme, shared UI components, and the en/si/ta × width × text-scale overflow matrix). Run them with:
+Tests live in `app/test/ceylon_review_test.dart` (features and business logic), `app/test/design_system_test.dart` (theme, shared UI components, and the en/si/ta × width × text-scale overflow matrix) and `app/test/discover_screens_test.dart` (the redesigned Home, Category and Search screens and their helpers). Run them with:
 
 ```bash
 cd app
 flutter analyze
 flutter test
 ```
+
+With Flutter 3.50 or later, `flutter pub get` (and every command that runs it) rewrites `app/analysis_options.yaml` to add build and platform excludes. Don't commit that change; restore the file afterwards with `git checkout -- app/analysis_options.yaml`.
 
 Test groups, by area:
 
@@ -120,6 +124,12 @@ Test groups, by area:
 | `RatingSummary` *(design_system_test)* | Star distribution computed from real review rows |
 | `Components` *(design_system_test)* | RatingBlock, DepthCard, Reveal, PerspectiveCarousel, CinematicImage, CategoryGlow, FloatingNavBar, UserAvatar, DepthTransition, incl. reduced-motion behaviour |
 | `Overflow matrix` *(design_system_test)* | PlaceCard, CinematicPlaceCard, CategoryPillRow, FloatingNavBar, SectionHeader + RatingBlock, category switch — en/si/ta × 320/390/430 px × text scale 1.0/1.3 |
+| `Discover helpers` *(discover_screens_test)* | `applyPlaceFilters` (price, open now, rating/price/distance sort), distance and count formatting, localized sort labels, search-match highlighting, the Category feature/pair rhythm, recent searches |
+| `Home` *(discover_screens_test)* | Greeting and sections, ranked top five, Near you with and without location, mood tile → Category, Show all, search bar → Search, filter sheet, reduced motion |
+| `Category` *(discover_screens_test)* | Hero counts, rail switching and active-pill reveal, sort chips (Price only where priced), Nearest without location, feature/pair layout, hero text fade, empty filters + reset |
+| `PlaceCard meta row` *(discover_screens_test)* | Compact count and distance, and the count giving way on narrow cards |
+| `Search` *(discover_screens_test)* | Popular chips, recent searches, debounced typing with highlighting, inline filters + reset, no results (Add Place only when signed in), search failure |
+| `Overflow matrix (Discover screens)` *(discover_screens_test)* | Home, Category and Search — en/si/ta × 320/390/430 px × text scale 1.0/1.3 |
 
 When adding a feature or fixing a bug, add or update the relevant group above — this table should stay in sync with the actual `group(...)` blocks in the test files.
 

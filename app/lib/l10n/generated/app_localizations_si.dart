@@ -561,4 +561,66 @@ class AppLocalizationsSi extends AppLocalizations {
   String reviewIdLabel(String id) {
     return 'සමාලෝචනය $id';
   }
+
+  @override
+  String homeKickerNear(String weekday, String district) {
+    return '$weekday · $district';
+  }
+
+  @override
+  String get exploreByMood => 'මනෝභාවය අනුව ගවේෂණය කරන්න';
+
+  @override
+  String get topRatedOnTheIsland => 'දිවයිනේ ඉහළම ශ්‍රේණිගත';
+
+  @override
+  String get nearYou => 'ඔබ අසල';
+
+  @override
+  String get nearYouLocationTitle => 'ඔබ අසල ඇති දේ බලන්න';
+
+  @override
+  String get nearYouLocationBody =>
+      'සැබෑ දුර සහ ඔබට ආසන්නම ස්ථාන බැලීමට ස්ථානය සක්‍රිය කරන්න.';
+
+  @override
+  String get turnOnLocation => 'ස්ථානය සක්‍රිය කරන්න';
+
+  @override
+  String get recentSearches => 'මෑත සෙවීම්';
+
+  @override
+  String get popularRightNow => 'දැන් ජනප්‍රිය';
+
+  @override
+  String get clearRecentSearches => 'මකන්න';
+
+  @override
+  String nMatches(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ගැළපීම් $count',
+      one: 'ගැළපීම් 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noPlacesMatchFilters => 'මෙම පෙරහන්වලට ගැළපෙන ස්ථාන නැත.';
+
+  @override
+  String get resetFilters => 'පෙරහන් යළි සකසන්න';
+
+  @override
+  String get sortRating => 'ශ්‍රේණිගත කිරීම';
+
+  @override
+  String get sortNearest => 'ආසන්නම';
+
+  @override
+  String get showAllCategories => 'සියලු ප්‍රවර්ග පෙන්වන්න';
+
+  @override
+  String get oneReview => 'සමාලෝචන 1';
 }

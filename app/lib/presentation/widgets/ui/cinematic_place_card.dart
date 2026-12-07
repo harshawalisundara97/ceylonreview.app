@@ -6,6 +6,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../domain/models/place.dart';
 import '../../l10n/category_labels.dart';
+import '../../l10n/display_format.dart';
 import '../section_header.dart';
 import 'cinematic_image.dart';
 import 'depth_card.dart';
@@ -51,7 +52,7 @@ class CinematicPlaceCard extends StatelessWidget {
     if (heroTag != null) photo = Hero(tag: heroTag!, child: photo);
 
     final meta = [
-      if (distanceKm != null) '${distanceKm!.toStringAsFixed(1)} km',
+      if (distanceKm != null) formatDistanceKm(distanceKm!),
       place.district,
     ].join(' · ');
 
@@ -116,7 +117,7 @@ class CinematicPlaceCard extends StatelessWidget {
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        '${l10n.nReviews(place.reviewCountLabel)}'
+                        '${reviewsLabel(l10n, place.reviewCount)}'
                         '${meta.isEmpty ? '' : ' · $meta'}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

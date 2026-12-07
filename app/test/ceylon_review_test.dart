@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:geolocator/geolocator.dart' show Position;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:ceylon_review/core/l10n_ext.dart';
@@ -14,6 +15,7 @@ import 'package:ceylon_review/application/auth_provider.dart';
 import 'package:ceylon_review/application/favorites_provider.dart';
 import 'package:ceylon_review/application/leaderboard_provider.dart';
 import 'package:ceylon_review/application/locale_provider.dart';
+import 'package:ceylon_review/application/location_provider.dart';
 import 'package:ceylon_review/application/places_provider.dart';
 import 'package:ceylon_review/application/repository_providers.dart';
 import 'package:ceylon_review/application/reports_provider.dart';
@@ -48,6 +50,7 @@ import 'package:ceylon_review/presentation/screens/profile/profile_screen.dart';
 import 'package:ceylon_review/presentation/screens/write_review/write_review_screen.dart';
 import 'package:ceylon_review/presentation/widgets/photo_viewer.dart';
 import 'package:ceylon_review/presentation/widgets/ui/cinematic_image.dart';
+import 'package:ceylon_review/presentation/widgets/ui/cinematic_place_card.dart';
 import 'package:ceylon_review/presentation/widgets/category_pill_row.dart';
 import 'package:ceylon_review/presentation/widgets/place_card.dart';
 import 'package:ceylon_review/presentation/widgets/rating_stars.dart';
@@ -861,8 +864,8 @@ void main() {
     });
 
     testWidgets(
-        'HomeScreen shows the greeting, trending carousel '
-        'and a two-column mosaic grid of places', (tester) async {
+        'HomeScreen shows the greeting, featured carousel, mood tiles '
+        'and the mosaic grid of places', (tester) async {
       await tester.pumpWidget(themed(
         const HomeScreen(),
         overrides: [
@@ -872,24 +875,41 @@ void main() {
           reviewsRepositoryProvider
               .overrideWithValue(SampleReviewsRepository()),
           authProvider.overrideWith(() => _FakeAuthNotifier(null)),
+          locationProvider.overrideWith(_NoLocationNotifier.new),
         ],
       ));
       await tester.pumpAndSettle();
 
       expect(find.text('Where to, then?'), findsOneWidget);
-      expect(find.byType(CategoryPillRow), findsOneWidget);
-      // Trending rail cards use PlaceCard; the mosaic grid uses its own
-      // simpler tile, so this only counts the trending rail.
-      expect(find.byType(PlaceCard), findsWidgets);
+      // Phase 2: categories are mood tiles on Home (the pill row lives on
+      // the Category screen), and the featured carousel uses cinematic cards.
+      expect(find.byType(CategoryPillRow), findsNothing);
+      expect(find.byType(CinematicPlaceCard), findsWidgets);
+      final homeScroll = find
+          .descendant(
+              of: find.byKey(const Key('home-scroll')),
+              matching: find.byType(Scrollable))
+          .first;
+      await tester.scrollUntilVisible(find.byKey(const Key('home-moods')), 200,
+          scrollable: homeScroll);
+      expect(find.byKey(const Key('home-moods')), findsOneWidget);
 
       // Scroll to reach a place further down the mosaic grid.
-      await tester.drag(
-          find.byKey(const Key('home-scroll')), const Offset(0, -600));
-      await tester.pumpAndSettle();
-      expect(find.text('Odel'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.descendant(
+            of: find.byKey(const Key('home-mosaic')),
+            matching: find.text('Odel')),
+        400,
+        scrollable: homeScroll,
+      );
+      expect(
+          find.descendant(
+              of: find.byKey(const Key('home-mosaic')),
+              matching: find.text('Odel')),
+          findsOneWidget);
     });
 
-    testWidgets('HomeScreen tapping a category pill opens CategoryScreen',
+    testWidgets('HomeScreen tapping a mood tile opens CategoryScreen',
         (tester) async {
       await tester.pumpWidget(themed(
         const HomeScreen(),
@@ -900,20 +920,31 @@ void main() {
           reviewsRepositoryProvider
               .overrideWithValue(SampleReviewsRepository()),
           authProvider.overrideWith(() => _FakeAuthNotifier(null)),
+          locationProvider.overrideWith(_NoLocationNotifier.new),
         ],
       ));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.descendant(
-          of: find.byType(CategoryPillRow), matching: find.text('BEACHES')));
+      await tester.scrollUntilVisible(find.byKey(const Key('mood-beach')), 200,
+          scrollable: find
+              .descendant(
+                  of: find.byKey(const Key('home-scroll')),
+                  matching: find.byType(Scrollable))
+              .first);
+      await tester.ensureVisible(find.byKey(const Key('mood-beach')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('mood-beach')));
       await tester.pumpAndSettle();
 
       expect(find.byType(CategoryScreen), findsOneWidget);
       expect(find.text('Golden coastlines, surf breaks and quiet coves.'),
           findsOneWidget);
-      expect(find.textContaining(RegExp(r'^\d+ places · \d+ reviews$')),
+      // The hero kicker is set in capitals with compact counts.
+      expect(
+          find.textContaining(
+              RegExp(r'^\d+ places · [\d.]+k? reviews$', caseSensitive: false)),
           findsOneWidget);
-      expect(find.byType(PlaceCard), findsWidgets);
+      expect(find.byType(CinematicPlaceCard), findsWidgets);
 
       await tester.tap(find.byIcon(Icons.chevron_left_rounded));
       await tester.pumpAndSettle();
@@ -931,6 +962,7 @@ void main() {
           reviewsRepositoryProvider
               .overrideWithValue(SampleReviewsRepository()),
           authProvider.overrideWith(() => _FakeAuthNotifier(null)),
+          locationProvider.overrideWith(_NoLocationNotifier.new),
         ],
       ));
       await tester.pumpAndSettle();
@@ -1746,6 +1778,12 @@ class _EmptyLeaderboardRepository implements LeaderboardRepository {
 
   @override
   Future<LeaderboardEntry?> fetchMyRank(String userId) async => null;
+}
+
+/// Location unavailable (services off or permission denied).
+class _NoLocationNotifier extends LocationNotifier {
+  @override
+  Future<Position?> build() async => null;
 }
 
 class _FakeAuthNotifier extends AuthNotifier {

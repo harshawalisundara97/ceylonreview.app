@@ -1110,6 +1110,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Review {id}'**
   String reviewIdLabel(String id);
+
+  /// No description provided for @homeKickerNear.
+  ///
+  /// In en, this message translates to:
+  /// **'{weekday} · {district}'**
+  String homeKickerNear(String weekday, String district);
+
+  /// No description provided for @exploreByMood.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore by mood'**
+  String get exploreByMood;
+
+  /// No description provided for @topRatedOnTheIsland.
+  ///
+  /// In en, this message translates to:
+  /// **'Top rated on the island'**
+  String get topRatedOnTheIsland;
+
+  /// No description provided for @nearYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Near you'**
+  String get nearYou;
+
+  /// No description provided for @nearYouLocationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'See what\'s near you'**
+  String get nearYouLocationTitle;
+
+  /// No description provided for @nearYouLocationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location to see real distances and the places closest to you.'**
+  String get nearYouLocationBody;
+
+  /// No description provided for @turnOnLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location'**
+  String get turnOnLocation;
+
+  /// No description provided for @recentSearches.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent searches'**
+  String get recentSearches;
+
+  /// No description provided for @popularRightNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular right now'**
+  String get popularRightNow;
+
+  /// No description provided for @clearRecentSearches.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clearRecentSearches;
+
+  /// No description provided for @nMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 match} other{{count} matches}}'**
+  String nMatches(int count);
+
+  /// No description provided for @noPlacesMatchFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'No places match these filters.'**
+  String get noPlacesMatchFilters;
+
+  /// No description provided for @resetFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset filters'**
+  String get resetFilters;
+
+  /// No description provided for @sortRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get sortRating;
+
+  /// No description provided for @sortNearest.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest'**
+  String get sortNearest;
+
+  /// No description provided for @showAllCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all categories'**
+  String get showAllCategories;
+
+  /// No description provided for @oneReview.
+  ///
+  /// In en, this message translates to:
+  /// **'1 review'**
+  String get oneReview;
 }
 
 class _AppLocalizationsDelegate

@@ -563,4 +563,66 @@ class AppLocalizationsEn extends AppLocalizations {
   String reviewIdLabel(String id) {
     return 'Review $id';
   }
+
+  @override
+  String homeKickerNear(String weekday, String district) {
+    return '$weekday · $district';
+  }
+
+  @override
+  String get exploreByMood => 'Explore by mood';
+
+  @override
+  String get topRatedOnTheIsland => 'Top rated on the island';
+
+  @override
+  String get nearYou => 'Near you';
+
+  @override
+  String get nearYouLocationTitle => 'See what\'s near you';
+
+  @override
+  String get nearYouLocationBody =>
+      'Turn on location to see real distances and the places closest to you.';
+
+  @override
+  String get turnOnLocation => 'Turn on location';
+
+  @override
+  String get recentSearches => 'Recent searches';
+
+  @override
+  String get popularRightNow => 'Popular right now';
+
+  @override
+  String get clearRecentSearches => 'Clear';
+
+  @override
+  String nMatches(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count matches',
+      one: '1 match',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noPlacesMatchFilters => 'No places match these filters.';
+
+  @override
+  String get resetFilters => 'Reset filters';
+
+  @override
+  String get sortRating => 'Rating';
+
+  @override
+  String get sortNearest => 'Nearest';
+
+  @override
+  String get showAllCategories => 'Show all categories';
+
+  @override
+  String get oneReview => '1 review';
 }

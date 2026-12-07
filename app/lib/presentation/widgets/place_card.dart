@@ -11,6 +11,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_typography.dart';
 import '../../domain/models/place.dart';
 import '../l10n/category_labels.dart';
+import '../l10n/display_format.dart';
 import 'section_header.dart';
 import 'ui/cinematic_image.dart';
 import 'ui/depth_card.dart';
@@ -171,36 +172,16 @@ class PlaceCard extends ConsumerWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   SizedBox(height: compact ? 4 : 6),
-                  Row(
-                    children: [
-                      Icon(Icons.star_rounded, size: 15, color: tokens.star),
-                      const SizedBox(width: 3),
-                      Text(place.ratingLabel,
-                          style: theme.textTheme.labelMedium),
-                      Flexible(
-                        child: Text(
-                          ' · ${l10n.nReviews(place.reviewCountLabel)}',
-                          style: theme.textTheme.labelSmall,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      const Spacer(),
-                      Icon(Icons.near_me_rounded,
-                          size: 12, color: tokens.textMuted),
-                      const SizedBox(width: 3),
-                      Flexible(
-                        child: Text(
-                          distanceKm != null
-                              ? '${distanceKm!.toStringAsFixed(1)} km'
-                              : place.district,
-                          style: theme.textTheme.labelSmall,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
+                  _MetaRow(
+                    rating: place.ratingLabel,
+                    // Compact cards are as narrow as half a phone screen:
+                    // the count alone there, so the distance keeps its room.
+                    count: compact
+                        ? ' (${place.reviewCountLabel})'
+                        : ' · ${reviewsLabel(l10n, place.reviewCount)}',
+                    where: distanceKm != null
+                        ? formatDistanceKm(distanceKm!)
+                        : place.district,
                   ),
                   if (!compact && place.isOpenNow != null) ...[
                     const SizedBox(height: 6),
@@ -266,5 +247,88 @@ class _OpenNowChip extends StatelessWidget {
         ),
       ],
     );
+  }
+}
+
+/// ★ rating · count on the left, ↗ distance (or district) on the right.
+///
+/// When the card is too narrow for both, the count gives way (the distance
+/// is the more useful of the two), then the glyph, then the text is cut.
+class _MetaRow extends StatelessWidget {
+  const _MetaRow({
+    required this.rating,
+    required this.count,
+    required this.where,
+  });
+
+  final String rating;
+  final String count;
+  final String where;
+
+  static const _star = 15.0 + 3;
+  static const _gap = AppSpacing.sm;
+  static const _glyph = 12.0 + 3;
+
+  static double _width(BuildContext context, String text, TextStyle? style) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textScaler: MediaQuery.textScalerOf(context),
+      textDirection: Directionality.of(context),
+      maxLines: 1,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final tokens = context.tokens;
+    final style = theme.textTheme.labelSmall;
+    final ratingStyle = theme.textTheme.labelMedium;
+
+    return LayoutBuilder(builder: (context, constraints) {
+      final free = constraints.maxWidth -
+          _star -
+          _width(context, rating, ratingStyle).ceilToDouble();
+      final whereWidth = _gap + _glyph + _width(context, where, style);
+      final showCount = _width(context, count, style) + whereWidth <= free - 1;
+      final showGlyph = free >= _gap + _glyph + 24;
+
+      final whereText = Text(where,
+          style: style, maxLines: 1, overflow: TextOverflow.ellipsis);
+      final glyph = [
+        const SizedBox(width: _gap),
+        Icon(Icons.near_me_rounded, size: 12, color: tokens.textMuted),
+        const SizedBox(width: 3),
+      ];
+
+      return Row(
+        children: [
+          Icon(Icons.star_rounded, size: 15, color: tokens.star),
+          const SizedBox(width: 3),
+          Text(rating, style: ratingStyle),
+          if (showCount) ...[
+            // Both fit: the count takes the slack, the distance sits right.
+            Expanded(
+              child: Text(count,
+                  style: style, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
+            ...glyph,
+            whereText,
+          ] else
+            Expanded(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  if (showGlyph) ...glyph,
+                  Flexible(child: whereText),
+                ],
+              ),
+            ),
+        ],
+      );
+    });
   }
 }

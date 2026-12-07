@@ -574,4 +574,67 @@ class AppLocalizationsTa extends AppLocalizations {
   String reviewIdLabel(String id) {
     return 'விமர்சனம் $id';
   }
+
+  @override
+  String homeKickerNear(String weekday, String district) {
+    return '$weekday · $district';
+  }
+
+  @override
+  String get exploreByMood => 'மனநிலைக்கேற்ப ஆராயுங்கள்';
+
+  @override
+  String get topRatedOnTheIsland => 'தீவில் அதிக மதிப்பீடு பெற்றவை';
+
+  @override
+  String get nearYou => 'உங்களுக்கு அருகில்';
+
+  @override
+  String get nearYouLocationTitle => 'உங்களுக்கு அருகில் உள்ளவற்றைப் பாருங்கள்';
+
+  @override
+  String get nearYouLocationBody =>
+      'உண்மையான தூரங்களையும் உங்களுக்கு அருகிலுள்ள இடங்களையும் காண இருப்பிடத்தை இயக்கவும்.';
+
+  @override
+  String get turnOnLocation => 'இருப்பிடத்தை இயக்கவும்';
+
+  @override
+  String get recentSearches => 'சமீபத்திய தேடல்கள்';
+
+  @override
+  String get popularRightNow => 'இப்போது பிரபலமானவை';
+
+  @override
+  String get clearRecentSearches => 'அழி';
+
+  @override
+  String nMatches(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count பொருத்தங்கள்',
+      one: '1 பொருத்தம்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noPlacesMatchFilters =>
+      'இந்த வடிப்பான்களுக்குப் பொருந்தும் இடங்கள் இல்லை.';
+
+  @override
+  String get resetFilters => 'வடிப்பான்களை மீட்டமை';
+
+  @override
+  String get sortRating => 'மதிப்பீடு';
+
+  @override
+  String get sortNearest => 'அருகிலுள்ளவை';
+
+  @override
+  String get showAllCategories => 'அனைத்து வகைகளையும் காட்டு';
+
+  @override
+  String get oneReview => '1 விமர்சனம்';
 }

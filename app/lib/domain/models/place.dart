@@ -70,7 +70,10 @@ class Place {
   /// `1.2k` instead of `1,200`, per the design system.
   String get reviewCountLabel {
     if (reviewCount < 1000) return '$reviewCount';
-    final k = reviewCount / 1000;
-    return '${k.toStringAsFixed(k < 10 ? 1 : 0)}k';
+    // Round first, so 9,960 reads `10k`, not `10.0k`.
+    final hundreds = (reviewCount / 100).round();
+    return hundreds < 100
+        ? '${(hundreds / 10).toStringAsFixed(1)}k'
+        : '${(reviewCount / 1000).round()}k';
   }
 }
