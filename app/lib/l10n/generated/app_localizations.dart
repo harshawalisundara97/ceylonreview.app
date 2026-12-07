@@ -1212,6 +1212,354 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'1 review'**
   String get oneReview;
+
+  /// No description provided for @readMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Read more'**
+  String get readMore;
+
+  /// No description provided for @showLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get showLess;
+
+  /// No description provided for @reportSheetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what\'s wrong. A moderator reviews every report.'**
+  String get reportSheetBody;
+
+  /// No description provided for @photoNofM.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo {index} of {count}'**
+  String photoNofM(int index, int count);
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
+  /// No description provided for @goBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get goBack;
+
+  /// No description provided for @signInToSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to save places.'**
+  String get signInToSave;
+
+  /// No description provided for @couldNotUpdateSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update Saved. Try again.'**
+  String get couldNotUpdateSaved;
+
+  /// No description provided for @savePlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Save place'**
+  String get savePlace;
+
+  /// No description provided for @removeFromSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from Saved'**
+  String get removeFromSaved;
+
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get about;
+
+  /// No description provided for @details.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get details;
+
+  /// No description provided for @location.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get location;
+
+  /// No description provided for @openInMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Maps'**
+  String get openInMaps;
+
+  /// No description provided for @couldNotOpenMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open a maps app.'**
+  String get couldNotOpenMaps;
+
+  /// No description provided for @addedByCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by a traveller'**
+  String get addedByCommunity;
+
+  /// No description provided for @directions.
+  ///
+  /// In en, this message translates to:
+  /// **'Directions'**
+  String get directions;
+
+  /// No description provided for @ratingWord1.
+  ///
+  /// In en, this message translates to:
+  /// **'Poor'**
+  String get ratingWord1;
+
+  /// No description provided for @ratingWord2.
+  ///
+  /// In en, this message translates to:
+  /// **'Fair'**
+  String get ratingWord2;
+
+  /// No description provided for @ratingWord3.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get ratingWord3;
+
+  /// No description provided for @ratingWord4.
+  ///
+  /// In en, this message translates to:
+  /// **'Very good'**
+  String get ratingWord4;
+
+  /// No description provided for @ratingWord5.
+  ///
+  /// In en, this message translates to:
+  /// **'Excellent'**
+  String get ratingWord5;
+
+  /// No description provided for @nStars.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 star} other{{count} stars}}'**
+  String nStars(int count);
+
+  /// No description provided for @howWasIt.
+  ///
+  /// In en, this message translates to:
+  /// **'How was it?'**
+  String get howWasIt;
+
+  /// No description provided for @change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get change;
+
+  /// No description provided for @addPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photos'**
+  String get addPhotos;
+
+  /// No description provided for @signInToAddPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to add photos to your review.'**
+  String get signInToAddPhotos;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get removePhoto;
+
+  /// No description provided for @nMoreCharacters.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more character to go} other{{count} more characters to go}}'**
+  String nMoreCharacters(int count);
+
+  /// No description provided for @readyToPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to post.'**
+  String get readyToPost;
+
+  /// No description provided for @couldNotPostReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t post your review. Check your connection and try again.'**
+  String get couldNotPostReview;
+
+  /// No description provided for @writeAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Write another'**
+  String get writeAnother;
+
+  /// No description provided for @yourPointsAndRank.
+  ///
+  /// In en, this message translates to:
+  /// **'You have {points} points and rank #{rank}.'**
+  String yourPointsAndRank(int points, int rank);
+
+  /// No description provided for @points.
+  ///
+  /// In en, this message translates to:
+  /// **'Points'**
+  String get points;
+
+  /// No description provided for @yourRank.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rank'**
+  String get yourRank;
+
+  /// No description provided for @searchPlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Search places'**
+  String get searchPlaces;
+
+  /// No description provided for @stepNofM.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {index} of {count}'**
+  String stepNofM(int index, int count);
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skip;
+
+  /// No description provided for @savedEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing saved yet'**
+  String get savedEmptyTitle;
+
+  /// No description provided for @savedEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the bookmark on any place to keep it here.'**
+  String get savedEmptyBody;
+
+  /// No description provided for @explorePlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore places'**
+  String get explorePlaces;
+
+  /// No description provided for @couldNotLoadSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your saved places.'**
+  String get couldNotLoadSaved;
+
+  /// No description provided for @nSavedPlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 place} other{{count} places}}'**
+  String nSavedPlaces(int count);
+
+  /// No description provided for @rank.
+  ///
+  /// In en, this message translates to:
+  /// **'Rank'**
+  String get rank;
+
+  /// No description provided for @explored.
+  ///
+  /// In en, this message translates to:
+  /// **'Explored'**
+  String get explored;
+
+  /// No description provided for @categoriesExplored.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total} categories'**
+  String categoriesExplored(int count, int total);
+
+  /// No description provided for @notYetExplored.
+  ///
+  /// In en, this message translates to:
+  /// **'not yet explored'**
+  String get notYetExplored;
+
+  /// No description provided for @nReviewsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 review} other{{count} reviews}}'**
+  String nReviewsCount(int count);
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @signOutConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out?'**
+  String get signOutConfirmTitle;
+
+  /// No description provided for @signOutConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can sign back in any time with your email and password.'**
+  String get signOutConfirmBody;
+
+  /// No description provided for @topReviewers.
+  ///
+  /// In en, this message translates to:
+  /// **'Top reviewers'**
+  String get topReviewers;
+
+  /// No description provided for @movedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Up {count} since yesterday'**
+  String movedUp(int count);
+
+  /// No description provided for @movedDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Down {count} since yesterday'**
+  String movedDown(int count);
+
+  /// No description provided for @rankNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Rank {rank}'**
+  String rankNumber(int rank);
 }
 
 class _AppLocalizationsDelegate

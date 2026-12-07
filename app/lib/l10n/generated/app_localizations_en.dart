@@ -625,4 +625,227 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get oneReview => '1 review';
+
+  @override
+  String get readMore => 'Read more';
+
+  @override
+  String get showLess => 'Show less';
+
+  @override
+  String get reportSheetBody =>
+      'Tell us what\'s wrong. A moderator reviews every report.';
+
+  @override
+  String photoNofM(int index, int count) {
+    return 'Photo $index of $count';
+  }
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get goBack => 'Go back';
+
+  @override
+  String get signInToSave => 'Sign in to save places.';
+
+  @override
+  String get couldNotUpdateSaved => 'Couldn\'t update Saved. Try again.';
+
+  @override
+  String get savePlace => 'Save place';
+
+  @override
+  String get removeFromSaved => 'Remove from Saved';
+
+  @override
+  String get about => 'About';
+
+  @override
+  String get details => 'Details';
+
+  @override
+  String get location => 'Location';
+
+  @override
+  String get openInMaps => 'Open in Maps';
+
+  @override
+  String get couldNotOpenMaps => 'Couldn\'t open a maps app.';
+
+  @override
+  String get addedByCommunity => 'Added by a traveller';
+
+  @override
+  String get directions => 'Directions';
+
+  @override
+  String get ratingWord1 => 'Poor';
+
+  @override
+  String get ratingWord2 => 'Fair';
+
+  @override
+  String get ratingWord3 => 'Good';
+
+  @override
+  String get ratingWord4 => 'Very good';
+
+  @override
+  String get ratingWord5 => 'Excellent';
+
+  @override
+  String nStars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stars',
+      one: '1 star',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get howWasIt => 'How was it?';
+
+  @override
+  String get change => 'Change';
+
+  @override
+  String get addPhotos => 'Add photos';
+
+  @override
+  String get signInToAddPhotos => 'Sign in to add photos to your review.';
+
+  @override
+  String get removePhoto => 'Remove photo';
+
+  @override
+  String nMoreCharacters(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more characters to go',
+      one: '1 more character to go',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get readyToPost => 'Ready to post.';
+
+  @override
+  String get couldNotPostReview =>
+      'Couldn\'t post your review. Check your connection and try again.';
+
+  @override
+  String get writeAnother => 'Write another';
+
+  @override
+  String yourPointsAndRank(int points, int rank) {
+    return 'You have $points points and rank #$rank.';
+  }
+
+  @override
+  String get points => 'Points';
+
+  @override
+  String get yourRank => 'Your rank';
+
+  @override
+  String get searchPlaces => 'Search places';
+
+  @override
+  String stepNofM(int index, int count) {
+    return 'Step $index of $count';
+  }
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get savedEmptyTitle => 'Nothing saved yet';
+
+  @override
+  String get savedEmptyBody => 'Tap the bookmark on any place to keep it here.';
+
+  @override
+  String get explorePlaces => 'Explore places';
+
+  @override
+  String get couldNotLoadSaved => 'Couldn\'t load your saved places.';
+
+  @override
+  String nSavedPlaces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places',
+      one: '1 place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rank => 'Rank';
+
+  @override
+  String get explored => 'Explored';
+
+  @override
+  String categoriesExplored(int count, int total) {
+    return '$count of $total categories';
+  }
+
+  @override
+  String get notYetExplored => 'not yet explored';
+
+  @override
+  String nReviewsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reviews',
+      one: '1 review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get signOutConfirmTitle => 'Sign out?';
+
+  @override
+  String get signOutConfirmBody =>
+      'You can sign back in any time with your email and password.';
+
+  @override
+  String get topReviewers => 'Top reviewers';
+
+  @override
+  String movedUp(int count) {
+    return 'Up $count since yesterday';
+  }
+
+  @override
+  String movedDown(int count) {
+    return 'Down $count since yesterday';
+  }
+
+  @override
+  String rankNumber(int rank) {
+    return 'Rank $rank';
+  }
 }

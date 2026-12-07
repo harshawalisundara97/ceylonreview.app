@@ -12,6 +12,7 @@ import '../../core/theme/app_typography.dart';
 import '../../domain/models/place.dart';
 import '../l10n/category_labels.dart';
 import '../l10n/display_format.dart';
+import 'save_toggle.dart';
 import 'section_header.dart';
 import 'ui/cinematic_image.dart';
 import 'ui/depth_card.dart';
@@ -124,10 +125,11 @@ class PlaceCard extends ConsumerWidget {
                       top: AppSpacing.xs,
                       right: AppSpacing.xs,
                       child: IconButton(
-                        tooltip: l10n.navSaved,
-                        onPressed: () => ref
-                            .read(myFavoriteIdsProvider.notifier)
-                            .toggle(place.id),
+                        tooltip: isFavorite
+                            ? l10n.removeFromSaved
+                            : l10n.savePlace,
+                        onPressed: () =>
+                            toggleSavedPlace(context, ref, place.id),
                         style: IconButton.styleFrom(
                           backgroundColor:
                               tokens.bgDeep.withValues(alpha: 0.45),
@@ -140,8 +142,8 @@ class PlaceCard extends ConsumerWidget {
                               ScaleTransition(scale: a, child: child),
                           child: Icon(
                             isFavorite
-                                ? Icons.favorite_rounded
-                                : Icons.favorite_border_rounded,
+                                ? Icons.bookmark_rounded
+                                : Icons.bookmark_border_rounded,
                             key: ValueKey(isFavorite),
                             size: 20,
                             color: isFavorite ? color : AppColors.textPrimary,

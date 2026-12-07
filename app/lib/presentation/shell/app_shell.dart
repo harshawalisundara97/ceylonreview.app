@@ -23,21 +23,20 @@ class _AppShellState extends State<AppShell> {
 
   static const _reviewIndex = 2;
 
-  static const _tabs = [
-    HomeScreen(),
-    MapScreen(),
-    WriteReviewScreen(),
-    SavedScreen(),
-    ProfileScreen(),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final tabs = [
+      const HomeScreen(),
+      const MapScreen(),
+      const WriteReviewScreen(inTab: true),
+      SavedScreen(onExplore: () => setState(() => _index = 0)),
+      const ProfileScreen(),
+    ];
 
     return Scaffold(
       extendBody: true,
-      body: IndexedStack(index: _index, children: _tabs),
+      body: IndexedStack(index: _index, children: tabs),
       bottomNavigationBar: FloatingNavBar(
         selectedIndex: _index,
         centerIndex: _reviewIndex,

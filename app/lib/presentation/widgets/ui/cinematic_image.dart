@@ -58,6 +58,10 @@ class CinematicImage extends StatelessWidget {
   static ImageProvider Function(String url) providerFor =
       (url) => CachedNetworkImageProvider(url);
 
+  /// The cached provider for [url], for widgets that draw a photo
+  /// differently (e.g. the full-screen viewer's `BoxFit.contain`).
+  static ImageProvider providerOf(String url) => providerFor(url);
+
   static const _scrims = <Scrim, Gradient?>{
     Scrim.none: null,
     Scrim.soft: LinearGradient(

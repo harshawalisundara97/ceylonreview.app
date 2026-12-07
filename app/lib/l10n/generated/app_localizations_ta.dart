@@ -637,4 +637,230 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get oneReview => '1 விமர்சனம்';
+
+  @override
+  String get readMore => 'மேலும் படிக்க';
+
+  @override
+  String get showLess => 'குறைவாகக் காட்டு';
+
+  @override
+  String get reportSheetBody =>
+      'என்ன தவறு என்று சொல்லுங்கள். ஒவ்வொரு புகாரையும் ஒரு மதிப்பீட்டாளர் பார்க்கிறார்.';
+
+  @override
+  String photoNofM(int index, int count) {
+    return '$count இல் $indexவது புகைப்படம்';
+  }
+
+  @override
+  String get close => 'மூடு';
+
+  @override
+  String get tryAgain => 'மீண்டும் முயலவும்';
+
+  @override
+  String get goBack => 'பின் செல்';
+
+  @override
+  String get signInToSave => 'இடங்களைச் சேமிக்க உள்நுழையவும்.';
+
+  @override
+  String get couldNotUpdateSaved =>
+      'சேமித்தவற்றைப் புதுப்பிக்க முடியவில்லை. மீண்டும் முயலவும்.';
+
+  @override
+  String get savePlace => 'இடத்தைச் சேமி';
+
+  @override
+  String get removeFromSaved => 'சேமித்தவற்றிலிருந்து நீக்கு';
+
+  @override
+  String get about => 'பற்றி';
+
+  @override
+  String get details => 'விவரங்கள்';
+
+  @override
+  String get location => 'இருப்பிடம்';
+
+  @override
+  String get openInMaps => 'வரைபடத்தில் திற';
+
+  @override
+  String get couldNotOpenMaps => 'வரைபடச் செயலியைத் திறக்க முடியவில்லை.';
+
+  @override
+  String get addedByCommunity => 'ஒரு பயணியால் சேர்க்கப்பட்டது';
+
+  @override
+  String get directions => 'வழிகள்';
+
+  @override
+  String get ratingWord1 => 'மோசம்';
+
+  @override
+  String get ratingWord2 => 'பரவாயில்லை';
+
+  @override
+  String get ratingWord3 => 'நன்று';
+
+  @override
+  String get ratingWord4 => 'மிக நன்று';
+
+  @override
+  String get ratingWord5 => 'அருமை';
+
+  @override
+  String nStars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count நட்சத்திரங்கள்',
+      one: '1 நட்சத்திரம்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get howWasIt => 'எப்படி இருந்தது?';
+
+  @override
+  String get change => 'மாற்று';
+
+  @override
+  String get addPhotos => 'புகைப்படங்களைச் சேர்';
+
+  @override
+  String get signInToAddPhotos =>
+      'உங்கள் மதிப்புரையில் புகைப்படங்களைச் சேர்க்க உள்நுழையவும்.';
+
+  @override
+  String get removePhoto => 'புகைப்படத்தை நீக்கு';
+
+  @override
+  String nMoreCharacters(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'இன்னும் $count எழுத்துகள் தேவை',
+      one: 'இன்னும் 1 எழுத்து தேவை',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get readyToPost => 'வெளியிடத் தயார்.';
+
+  @override
+  String get couldNotPostReview =>
+      'உங்கள் மதிப்புரையை வெளியிட முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.';
+
+  @override
+  String get writeAnother => 'இன்னொன்றை எழுது';
+
+  @override
+  String yourPointsAndRank(int points, int rank) {
+    return 'உங்களிடம் $points புள்ளிகள் உள்ளன, தரவரிசை #$rank.';
+  }
+
+  @override
+  String get points => 'புள்ளிகள்';
+
+  @override
+  String get yourRank => 'உங்கள் தரவரிசை';
+
+  @override
+  String get searchPlaces => 'இடங்களைத் தேடு';
+
+  @override
+  String stepNofM(int index, int count) {
+    return '$count இல் படி $index';
+  }
+
+  @override
+  String get next => 'அடுத்து';
+
+  @override
+  String get back => 'பின்';
+
+  @override
+  String get skip => 'தவிர்';
+
+  @override
+  String get savedEmptyTitle => 'இன்னும் எதுவும் சேமிக்கப்படவில்லை';
+
+  @override
+  String get savedEmptyBody =>
+      'எந்த இடத்திலும் உள்ள புத்தகக்குறியைத் தட்டி இங்கே வைத்திருங்கள்.';
+
+  @override
+  String get explorePlaces => 'இடங்களை ஆராயுங்கள்';
+
+  @override
+  String get couldNotLoadSaved => 'நீங்கள் சேமித்த இடங்களை ஏற்ற முடியவில்லை.';
+
+  @override
+  String nSavedPlaces(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count இடங்கள்',
+      one: '1 இடம்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rank => 'தரவரிசை';
+
+  @override
+  String get explored => 'ஆராய்ந்தவை';
+
+  @override
+  String categoriesExplored(int count, int total) {
+    return '$total வகைகளில் $count';
+  }
+
+  @override
+  String get notYetExplored => 'இன்னும் ஆராயப்படவில்லை';
+
+  @override
+  String nReviewsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count மதிப்புரைகள்',
+      one: '1 மதிப்புரை',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings => 'அமைப்புகள்';
+
+  @override
+  String get signOutConfirmTitle => 'வெளியேறவா?';
+
+  @override
+  String get signOutConfirmBody =>
+      'உங்கள் மின்னஞ்சல் மற்றும் கடவுச்சொல்லுடன் எப்போது வேண்டுமானாலும் மீண்டும் உள்நுழையலாம்.';
+
+  @override
+  String get topReviewers => 'சிறந்த மதிப்பாய்வாளர்கள்';
+
+  @override
+  String movedUp(int count) {
+    return 'நேற்றிலிருந்து $count மேலே';
+  }
+
+  @override
+  String movedDown(int count) {
+    return 'நேற்றிலிருந்து $count கீழே';
+  }
+
+  @override
+  String rankNumber(int rank) {
+    return 'தரவரிசை $rank';
+  }
 }

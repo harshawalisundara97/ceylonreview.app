@@ -814,12 +814,12 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.favorite_border_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.bookmark_border_rounded), findsOneWidget);
 
-      await tester.tap(find.byIcon(Icons.favorite_border_rounded));
+      await tester.tap(find.byIcon(Icons.bookmark_border_rounded));
       await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.bookmark_rounded), findsOneWidget);
       expect(await repo.fetchMyFavoriteIds(), {'odel'});
     });
 
@@ -1237,14 +1237,24 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
+      // Step 1: the place is preselected; rate it.
+      expect(find.text('Ministry of Crab'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.star_outline_rounded).at(4));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+
+      // Step 2: photos are optional.
       expect(find.text('Add photos (optional, up to 3)'), findsOneWidget);
       expect(find.text('Camera'), findsOneWidget);
       expect(find.text('Gallery'), findsOneWidget);
+      await tester.tap(find.text('Skip'));
+      await tester.pumpAndSettle();
 
-      await tester.tap(find.byType(IconButton).at(4));
+      // Step 3: the words, then post.
       await tester.enterText(find.byType(TextField),
           'Wonderful crab curry and warm service all evening.');
-      await tester.ensureVisible(find.text('Post Review'));
+      await tester.pump();
       await tester.tap(find.text('Post Review'));
       await tester.pumpAndSettle();
 
@@ -1314,6 +1324,10 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
+      // The gallery sits below the rating, About, Details and Location
+      // sections, so scroll to it.
+      await tester.scrollUntilVisible(find.text('Traveller photos'), 300,
+          scrollable: find.byType(Scrollable).first);
       expect(find.text('Traveller photos'), findsOneWidget);
     });
 
@@ -1465,6 +1479,9 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
+      // Settings sit below the header, stats and Explored grid.
+      await tester.ensureVisible(find.text('Leaderboard'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Leaderboard'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
@@ -1571,6 +1588,7 @@ void main() {
       await tester.pumpWidget(UncontrolledProviderScope(
         container: container,
         child: MaterialApp(
+          theme: AppTheme.of(PlaceCategory.home),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Builder(

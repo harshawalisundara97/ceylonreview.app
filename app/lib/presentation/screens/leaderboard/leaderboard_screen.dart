@@ -3,89 +3,109 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../application/leaderboard_provider.dart';
 import '../../../core/l10n_ext.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_typography.dart';
 import '../../../domain/models/leaderboard_entry.dart';
+import '../../widgets/section_header.dart';
+import '../../widgets/ui/category_glow.dart';
+import '../../widgets/ui/reveal.dart';
+import '../../widgets/ui/skeleton.dart';
 import '../../widgets/user_avatar.dart';
 
-/// Leaderboard: an animated podium for the top 3, the signed-in user's own
-/// rank (if outside the top 3), and an animated list for everyone else.
+/// Leaderboard: the top three on lit pedestals, the signed-in user's own
+/// rank (if outside the top three) with the gap to the next place, then
+/// everyone else. Points and ranks come straight from the backend.
 class LeaderboardScreen extends ConsumerWidget {
   const LeaderboardScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final leaderboard = ref.watch(leaderboardProvider);
     final myRank = ref.watch(myRankProvider);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.leaderboard)),
-      body: leaderboard.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, __) =>
-            Center(child: Text(context.l10n.couldNotLoadLeaderboard)),
-        data: (entries) {
-          if (entries.isEmpty) {
-            return const _EmptyLeaderboard();
-          }
-          final top = entries.take(3).toList();
-          final rest = entries.skip(3).toList();
-          final myEntry = myRank.value;
-          final showMyRankCard = myEntry != null && myEntry.rank > 3;
+    final Widget body = leaderboard.when(
+      loading: () => const _LoadingList(),
+      error: (_, __) => _Message(
+        icon: Icons.cloud_off_rounded,
+        text: l10n.couldNotLoadLeaderboard,
+        actionLabel: l10n.tryAgain,
+        onAction: () => ref.invalidate(leaderboardProvider),
+      ),
+      data: (entries) {
+        if (entries.isEmpty) {
+          return _Message(
+            icon: Icons.emoji_events_outlined,
+            text: l10n.leaderboardEmptyState,
+          );
+        }
+        final top = entries.take(3).toList();
+        final rest = entries.skip(3).toList();
+        final myEntry = myRank.value;
+        final showMyRankCard = myEntry != null && myEntry.rank > 3;
 
-          return ListView(
-            padding: const EdgeInsets.all(AppSpacing.gutter),
-            children: [
-              _Podium(top: top),
-              const SizedBox(height: AppSpacing.lg),
-              if (showMyRankCard) ...[
-                _YourRankCard(
+        return ListView(
+          padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.lg,
+              AppSpacing.gutter, AppSpacing.xxl + MediaQuery.paddingOf(context).bottom),
+          children: [
+            _Podium(top: top),
+            if (showMyRankCard) ...[
+              const SizedBox(height: AppSpacing.xl),
+              Reveal(
+                index: 1,
+                child: _YourRankCard(
                   entry: myEntry,
-                  pointsToNext: _pointsToNextRank(entries, myEntry),
+                  next: _nextAbove(entries, myEntry),
                 ),
-                const SizedBox(height: AppSpacing.lg),
-              ],
+              ),
+            ],
+            if (rest.isNotEmpty) ...[
+              SectionHeader(
+                title: l10n.topReviewers,
+                padding: const EdgeInsets.only(
+                    top: AppSpacing.section, bottom: AppSpacing.md),
+              ),
               for (var i = 0; i < rest.length; i++)
-                _LeaderboardRow(
-                  entry: rest[i],
-                  isMe: myEntry?.userId == rest[i].userId,
-                  staggerIndex: i,
+                Reveal(
+                  index: 2 + i,
+                  child: _LeaderboardRow(
+                    entry: rest[i],
+                    isMe: myEntry?.userId == rest[i].userId,
+                  ),
                 ),
             ],
-          );
-        },
+          ],
+        );
+      },
+    );
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.leaderboard),
+        backgroundColor: Colors.transparent,
+      ),
+      extendBodyBehindAppBar: false,
+      body: CategoryGlow(
+        alignment: const Alignment(0, -1.1),
+        color: context.tokens.star,
+        intensity: 0.5,
+        child: body,
       ),
     );
   }
 
-  /// Points needed to overtake the next-higher entry, or null if [mine] is
-  /// already rank 1 or not found in [entries].
-  int? _pointsToNextRank(List<LeaderboardEntry> entries, LeaderboardEntry mine) {
+  /// The entry directly above [mine], or null if [mine] is first or absent.
+  static LeaderboardEntry? _nextAbove(
+      List<LeaderboardEntry> entries, LeaderboardEntry mine) {
     final index = entries.indexWhere((e) => e.userId == mine.userId);
     if (index <= 0) return null;
-    return entries[index - 1].points - mine.points + 1;
+    return entries[index - 1];
   }
 }
 
-class _EmptyLeaderboard extends StatelessWidget {
-  const _EmptyLeaderboard();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Text(
-          context.l10n.leaderboardEmptyState,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.titleMedium,
-        ),
-      ),
-    );
-  }
-}
-
+/// 2 · 1 · 3 on pedestals of gold, silver and bronze light.
 class _Podium extends StatelessWidget {
   const _Podium({required this.top});
 
@@ -108,28 +128,32 @@ class _Podium extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.end,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        if (second != null)
-          Expanded(child: _PodiumSlot(entry: second, delayMs: 150)),
-        if (first != null)
-          Expanded(
-              flex: 1, child: _PodiumSlot(entry: first, delayMs: 0, isFirst: true)),
-        if (third != null)
-          Expanded(child: _PodiumSlot(entry: third, delayMs: 300)),
+        Expanded(
+            child: second == null
+                ? const SizedBox()
+                : _PodiumSlot(entry: second, order: 1)),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+            child: first == null
+                ? const SizedBox()
+                : _PodiumSlot(entry: first, order: 0)),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+            child: third == null
+                ? const SizedBox()
+                : _PodiumSlot(entry: third, order: 2)),
       ],
     );
   }
 }
 
 class _PodiumSlot extends StatefulWidget {
-  const _PodiumSlot({
-    required this.entry,
-    required this.delayMs,
-    this.isFirst = false,
-  });
+  const _PodiumSlot({required this.entry, required this.order});
 
   final LeaderboardEntry entry;
-  final int delayMs;
-  final bool isFirst;
+
+  /// Entrance order: 0 rises first.
+  final int order;
 
   @override
   State<_PodiumSlot> createState() => _PodiumSlotState();
@@ -137,87 +161,92 @@ class _PodiumSlot extends StatefulWidget {
 
 class _PodiumSlotState extends State<_PodiumSlot>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _riseController;
-  late final Animation<double> _rise;
+  late final AnimationController _rise = AnimationController(
+    vsync: this,
+    duration: AppMotion.shared + AppMotion.medium,
+  );
 
   @override
-  void initState() {
-    super.initState();
-    _riseController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 450),
-    );
-    _rise = CurvedAnimation(parent: _riseController, curve: Curves.easeOut);
-    Future.delayed(Duration(milliseconds: widget.delayMs), () {
-      if (mounted) _riseController.forward();
-    });
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_rise.isAnimating || _rise.isCompleted) return;
+    if (Motion.reduced(context)) {
+      _rise.value = 1;
+    } else {
+      Future.delayed(AppMotion.stagger * 3 * widget.order, () {
+        if (mounted) _rise.forward();
+      });
+    }
   }
 
   @override
   void dispose() {
-    _riseController.dispose();
+    _rise.dispose();
     super.dispose();
   }
 
-  Color _barColor(BuildContext context) {
-    final tokens = Theme.of(context).extension<CeylonTokens>()!;
-    return switch (widget.entry.rank) {
-      1 => tokens.star,
-      2 => const Color(0xFF9AA3AB),
-      _ => const Color(0xFFCD8A4D),
-    };
-  }
-
-  double _barHeight() => switch (widget.entry.rank) {
-        1 => 92,
-        2 => 66,
-        _ => 46,
+  static Color medal(int rank, CeylonTokens tokens) => switch (rank) {
+        1 => tokens.star,
+        2 => const Color(0xFFC9D0DA),
+        _ => const Color(0xFFD9925A),
       };
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final avatarRadius = widget.isFirst ? 42.0 : 32.0;
+    final tokens = context.tokens;
+    final l10n = context.l10n;
+    final entry = widget.entry;
+    final isFirst = entry.rank == 1;
+    final color = medal(entry.rank, tokens);
+    final pedestal = switch (entry.rank) { 1 => 112.0, 2 => 82.0, _ => 62.0 };
+    final rise = CurvedAnimation(parent: _rise, curve: AppMotion.emphasized);
 
-    return AnimatedBuilder(
-      animation: _rise,
-      builder: (context, child) => Opacity(
-        opacity: _rise.value,
-        child: Transform.translate(
-          offset: Offset(0, (1 - _rise.value) * 24),
-          child: child,
-        ),
-      ),
+    return Semantics(
+      label: '${l10n.rankNumber(entry.rank)}, ${entry.name}, '
+          '${l10n.nPts('${entry.points}')}',
+      excludeSemantics: true,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (widget.isFirst)
-            const _BobbingCrown(),
-          UserAvatar(name: widget.entry.name, radius: avatarRadius),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            widget.entry.name,
-            style: theme.textTheme.titleSmall,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          FadeTransition(
+            opacity: rise,
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              if (isFirst) const _Crown(),
+              Container(
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                        color: color.withValues(alpha: 0.45),
+                        blurRadius: 22,
+                        spreadRadius: -2),
+                  ],
+                ),
+                child:
+                    UserAvatar(name: entry.name, radius: isFirst ? 40 : 30),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                entry.name,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleSmall,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              _CountUpPoints(target: entry.points, color: color),
+              const SizedBox(height: AppSpacing.sm),
+            ]),
           ),
-          _CountUpPoints(target: widget.entry.points),
-          Container(
-            margin: const EdgeInsets.only(top: AppSpacing.sm),
-            height: _barHeight(),
-            width: 72,
-            decoration: BoxDecoration(
-              color: _barColor(context),
-              borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(AppSpacing.md)),
+          // The pedestal grows up from the floor.
+          AnimatedBuilder(
+            animation: rise,
+            builder: (context, child) => SizedBox(
+              height: pedestal * (0.15 + 0.85 * rise.value),
+              child: child,
             ),
-            alignment: Alignment.topCenter,
-            padding: const EdgeInsets.only(top: AppSpacing.xs),
-            child: Text(
-              '${widget.entry.rank}',
-              style: theme.textTheme.titleLarge
-                  ?.copyWith(color: theme.colorScheme.surface),
-            ),
+            child: _Pedestal(color: color, rank: entry.rank),
           ),
         ],
       ),
@@ -225,207 +254,356 @@ class _PodiumSlotState extends State<_PodiumSlot>
   }
 }
 
-class _BobbingCrown extends StatefulWidget {
-  const _BobbingCrown();
+/// A block with a lit top face and a front face that fades into the
+/// ground, so the three read as solid steps.
+class _Pedestal extends StatelessWidget {
+  const _Pedestal({required this.color, required this.rank});
+
+  final Color color;
+  final int rank;
 
   @override
-  State<_BobbingCrown> createState() => _BobbingCrownState();
+  Widget build(BuildContext context) {
+    return Stack(clipBehavior: Clip.none, children: [
+      Positioned.fill(
+        child: ClipRRect(
+          borderRadius:
+              const BorderRadius.vertical(top: Radius.circular(AppRadius.sm)),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  color.withValues(alpha: 0.42),
+                  color.withValues(alpha: 0.10),
+                  AppColors.bg.withValues(alpha: 0),
+                ],
+                stops: const [0, 0.6, 1],
+              ),
+            ),
+            // The lit top edge.
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: SizedBox(
+                height: 2,
+                width: double.infinity,
+                child: ColoredBox(color: color),
+              ),
+            ),
+          ),
+        ),
+      ),
+      Positioned.fill(
+        child: Align(
+          alignment: const Alignment(0, -0.55),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text('$rank',
+                style: AppTypography.numeral(34, color)),
+          ),
+        ),
+      ),
+    ]);
+  }
 }
 
-class _BobbingCrownState extends State<_BobbingCrown>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
+/// The #1 crown drops in and settles: a few bobs, then still (no motion at
+/// all under reduced motion).
+class _Crown extends StatefulWidget {
+  const _Crown();
+
+  @override
+  State<_Crown> createState() => _CrownState();
+}
+
+class _CrownState extends State<_Crown> with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 600));
+  int _bobs = 0;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1100),
-    )..repeat(reverse: true);
+    _c.addStatusListener((s) {
+      if (!mounted) return;
+      if (s == AnimationStatus.completed && _bobs < 2) {
+        _c.reverse();
+      } else if (s == AnimationStatus.dismissed && _bobs < 2) {
+        _bobs++;
+        _c.forward();
+      }
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!Motion.reduced(context) && _bobs == 0 && !_c.isAnimating) {
+      _c.forward();
+    }
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _c.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.tokens;
     return AnimatedBuilder(
-      animation: _controller,
+      animation: _c,
       builder: (context, child) => Transform.translate(
-        offset: Offset(0, -4 * _controller.value),
+        offset: Offset(0, -5 * Curves.easeInOut.transform(_c.value)),
         child: child,
       ),
-      child: const Text('👑', style: TextStyle(fontSize: 26)),
+      child: Icon(Icons.workspace_premium_rounded,
+          size: 30,
+          color: tokens.star,
+          shadows: [
+            Shadow(color: tokens.star.withValues(alpha: 0.6), blurRadius: 14)
+          ]),
     );
   }
 }
 
 class _CountUpPoints extends StatelessWidget {
-  const _CountUpPoints({required this.target});
+  const _CountUpPoints({required this.target, required this.color});
 
   final int target;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final tokens = theme.extension<CeylonTokens>()!;
+    final style =
+        Theme.of(context).textTheme.labelMedium?.copyWith(color: color);
+    if (Motion.reduced(context)) {
+      return Text(context.l10n.nPts('$target'), style: style);
+    }
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: target.toDouble()),
       duration: const Duration(milliseconds: 900),
       curve: Curves.easeOutCubic,
-      builder: (context, value, _) => Text(
-        context.l10n.nPts('${value.round()}'),
-        style: theme.textTheme.labelMedium?.copyWith(color: tokens.star),
-      ),
+      builder: (context, value, _) =>
+          Text(context.l10n.nPts('${value.round()}'), style: style),
     );
   }
 }
 
 class _YourRankCard extends StatelessWidget {
-  const _YourRankCard({required this.entry, required this.pointsToNext});
+  const _YourRankCard({required this.entry, required this.next});
 
   final LeaderboardEntry entry;
-  final int? pointsToNext;
+  final LeaderboardEntry? next;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final tokens = theme.extension<CeylonTokens>()!;
+    final tokens = context.tokens;
+    final l10n = context.l10n;
+    final gap = next == null ? null : next!.points - entry.points + 1;
+    final progress = next == null || next!.points == 0
+        ? 1.0
+        : (entry.points / (next!.points + 1)).clamp(0.0, 1.0);
+
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: theme.colorScheme.primaryContainer.withValues(alpha: 0.4),
-        borderRadius: BorderRadius.circular(AppSpacing.md),
-        border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.4)),
+        color: tokens.accent.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: tokens.accentBright.withValues(alpha: 0.6)),
+        boxShadow: [
+          BoxShadow(
+              color: tokens.accent.withValues(alpha: 0.25),
+              blurRadius: 24,
+              spreadRadius: -6),
+        ],
       ),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 32,
-            child: Text('#${entry.rank}',
-                style: theme.textTheme.titleMedium
-                    ?.copyWith(color: theme.colorScheme.primary)),
-          ),
+      child: Column(children: [
+        Row(children: [
+          Text('#${entry.rank}',
+              style: AppTypography.numeral(30, tokens.accentBright)),
+          const SizedBox(width: AppSpacing.lg),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(context.l10n.you, style: theme.textTheme.titleSmall),
-                if (pointsToNext != null)
-                  Text(context.l10n.ptsToReach('$pointsToNext', '${entry.rank - 1}'),
-                      style: theme.textTheme.bodySmall),
+                Text(l10n.you, style: theme.textTheme.titleMedium),
+                if (gap != null)
+                  Text(l10n.ptsToReach('$gap', '${entry.rank - 1}'),
+                      style: theme.textTheme.bodySmall
+                          ?.copyWith(color: tokens.textSecondary)),
               ],
             ),
           ),
-          Text(context.l10n.nPts('${entry.points}'),
+          Text(l10n.nPts('${entry.points}'),
               style: theme.textTheme.titleSmall?.copyWith(color: tokens.star)),
+        ]),
+        if (gap != null) ...[
+          const SizedBox(height: AppSpacing.md),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(3),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 6,
+              color: tokens.accentBright,
+              backgroundColor: tokens.hairline,
+            ),
+          ),
+        ],
+      ]),
+    );
+  }
+}
+
+class _LeaderboardRow extends StatelessWidget {
+  const _LeaderboardRow({required this.entry, required this.isMe});
+
+  final LeaderboardEntry entry;
+  final bool isMe;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final tokens = context.tokens;
+    final l10n = context.l10n;
+    final change = entry.rankChange;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md, vertical: AppSpacing.md),
+      decoration: BoxDecoration(
+        color: isMe ? tokens.accent.withValues(alpha: 0.14) : tokens.surfaceRaised,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(
+            color: isMe
+                ? tokens.accentBright.withValues(alpha: 0.6)
+                : tokens.hairline.withValues(alpha: 0.5)),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 36,
+            child: Text('${entry.rank}',
+                textAlign: TextAlign.center,
+                style: AppTypography.numeral(20, tokens.textSecondary)),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          UserAvatar(name: entry.name, radius: 20),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Text(
+              isMe ? l10n.you : entry.name,
+              style: theme.textTheme.titleSmall,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Text(l10n.nPts('${entry.points}'),
+              style: theme.textTheme.labelMedium?.copyWith(color: tokens.star)),
+          SizedBox(
+            width: 40,
+            child: change == null || change == 0
+                ? null
+                : Semantics(
+                    label: change > 0
+                        ? l10n.movedUp(change)
+                        : l10n.movedDown(-change),
+                    excludeSemantics: true,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Icon(
+                          change > 0
+                              ? Icons.arrow_drop_up_rounded
+                              : Icons.arrow_drop_down_rounded,
+                          size: 20,
+                          color: change > 0
+                              ? AppColors.positive
+                              : AppColors.negative,
+                        ),
+                        Text('${change.abs()}',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                                color: change > 0
+                                    ? AppColors.positive
+                                    : AppColors.negative)),
+                      ],
+                    ),
+                  ),
+          ),
         ],
       ),
     );
   }
 }
 
-class _LeaderboardRow extends StatefulWidget {
-  const _LeaderboardRow({
-    required this.entry,
-    required this.isMe,
-    required this.staggerIndex,
-  });
-
-  final LeaderboardEntry entry;
-  final bool isMe;
-  final int staggerIndex;
-
-  @override
-  State<_LeaderboardRow> createState() => _LeaderboardRowState();
-}
-
-class _LeaderboardRowState extends State<_LeaderboardRow>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late final Animation<double> _animation;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 320),
-    );
-    _animation = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
-    Future.delayed(Duration(milliseconds: 40 * widget.staggerIndex), () {
-      if (mounted) _controller.forward();
-    });
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
+class _LoadingList extends StatelessWidget {
+  const _LoadingList();
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final change = widget.entry.rankChange;
-
-    return AnimatedBuilder(
-      animation: _animation,
-      builder: (context, child) => Opacity(
-        opacity: _animation.value,
-        child: Transform.translate(
-          offset: Offset((1 - _animation.value) * -14, 0),
-          child: child,
-        ),
-      ),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: AppSpacing.xs),
-        padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
-        decoration: widget.isMe
-            ? BoxDecoration(
-                color: theme.colorScheme.primaryContainer.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(AppSpacing.md),
-              )
-            : null,
-        child: Row(
+    return ListView(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(AppSpacing.gutter),
+      children: [
+        const Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            SizedBox(
-              width: 28,
-              child: Text('${widget.entry.rank}',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.labelMedium),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            UserAvatar(name: widget.entry.name, radius: 20),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Text(
-                widget.isMe ? context.l10n.you : widget.entry.name,
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(fontWeight: FontWeight.w600),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            Text(context.l10n.nPts('${widget.entry.points}'), style: theme.textTheme.labelMedium),
-            if (change != null && change != 0) ...[
-              const SizedBox(width: AppSpacing.xs),
-              Text(
-                change > 0 ? '▲$change' : '▼${-change}',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: change > 0
-                      ? Colors.green.shade600
-                      : theme.colorScheme.error,
-                ),
-              ),
-            ],
+            Expanded(child: Skeleton(height: 150, radius: AppRadius.sm)),
+            SizedBox(width: AppSpacing.sm),
+            Expanded(child: Skeleton(height: 200, radius: AppRadius.sm)),
+            SizedBox(width: AppSpacing.sm),
+            Expanded(child: Skeleton(height: 120, radius: AppRadius.sm)),
           ],
         ),
+        const SizedBox(height: AppSpacing.xl),
+        for (var i = 0; i < 5; i++) ...[
+          const Skeleton(height: 64, radius: AppRadius.md),
+          const SizedBox(height: AppSpacing.sm),
+        ],
+      ],
+    );
+  }
+}
+
+class _Message extends StatelessWidget {
+  const _Message({
+    required this.icon,
+    required this.text,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final IconData icon;
+  final String text;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpacing.xxl),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 56, color: tokens.star),
+          const SizedBox(height: AppSpacing.lg),
+          Text(text,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium),
+          if (actionLabel != null) ...[
+            const SizedBox(height: AppSpacing.xl),
+            FilledButton(
+              onPressed: onAction,
+              style: FilledButton.styleFrom(minimumSize: const Size(160, 48)),
+              child: Text(actionLabel!),
+            ),
+          ],
+        ]),
       ),
     );
   }
