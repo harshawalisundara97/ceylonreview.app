@@ -121,3 +121,9 @@ Web build of the developer preview, captured with headless Chromium at 430 × 93
 360 × 640) with location set to Colombo: Home (top + scrolled), Category (two categories),
 Search (empty, typed, no results), si and ta, reduced motion. These are **review captures**,
 not the final portfolio screenshots, which wait until every phase is done.
+
+## 3. Changes found in visual testing
+- **Category rail:** the pill row now builds all six pills and scrolls the active one to the centre, only within the row. Before, opening Category on Temples or Shopping left the active pill off-screen.
+- **Category hero:** the counts, title and blurb fade out over the first part of the collapse instead of sliding under the pinned rail. The fade follows the scroll, so it also applies under reduced motion.
+- **PlaceCard meta row:** compact cards show the count as `(1.9k)`. When the card is too narrow for both the count and the distance, the count is dropped, then the glyph, and only then is the text cut. Before, half-width cards cut both values, for example `1.…` and `95 …`.
+- **Counts and distances:** values are rounded before the format is chosen, so 9,960 reads `10k` and 9.97 km reads `10 km`, not `10.0k` and `10.0 km`. The fix applies to `compactCount`, `formatDistanceKm` and `Place.reviewCountLabel`.
