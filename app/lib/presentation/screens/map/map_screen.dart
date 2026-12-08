@@ -78,7 +78,7 @@ class MapScreen extends ConsumerWidget {
                           child: Icon(
                             Icons.location_pin,
                             size: 40,
-                            color: AppColors.seedOf(place.category),
+                            color: AppColors.categoryColor(place.category),
                             shadows: const [
                               Shadow(color: Colors.black45, blurRadius: 6),
                             ],

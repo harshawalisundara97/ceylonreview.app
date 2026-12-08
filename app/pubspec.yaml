@@ -35,8 +35,8 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^2.0.0
   flutter_riverpod: ^3.5.0
-  google_fonts: ^9.0.0
   http: ^1.2.2
+  cached_network_image: ^4.1.1
   flutter_map: ^8.3.2
   latlong2: ^0.10.1
   supabase_flutter: ^2.18.3
@@ -85,6 +85,58 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  assets:
+    - assets/fonts/
+
+  # Design system v2 typefaces (SIL OFL, licences in assets/fonts/OFL-*.txt).
+  # Bundled so nothing is fetched at runtime; see core/theme/app_typography.dart.
+  fonts:
+    - family: Fraunces
+      fonts:
+        - asset: assets/fonts/Fraunces-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Fraunces-RegularItalic.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/Fraunces-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Fraunces-SemiBold.ttf
+          weight: 600
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700
+    - family: NotoSansSinhala
+      fonts:
+        - asset: assets/fonts/NotoSansSinhala-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSansSinhala-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/NotoSansSinhala-SemiBold.ttf
+          weight: 600
+    - family: NotoSerifSinhala
+      fonts:
+        - asset: assets/fonts/NotoSerifSinhala-Medium.ttf
+          weight: 500
+    - family: NotoSansTamil
+      fonts:
+        - asset: assets/fonts/NotoSansTamil-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/NotoSansTamil-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/NotoSansTamil-SemiBold.ttf
+          weight: 600
+    - family: NotoSerifTamil
+      fonts:
+        - asset: assets/fonts/NotoSerifTamil-Medium.ttf
+          weight: 500
 
   # To add assets to your application, add an assets section, like this:
   # assets:
