@@ -1309,12 +1309,6 @@ abstract class AppLocalizations {
   /// **'Couldn\'t open a maps app.'**
   String get couldNotOpenMaps;
 
-  /// No description provided for @addedByCommunity.
-  ///
-  /// In en, this message translates to:
-  /// **'Added by a traveller'**
-  String get addedByCommunity;
-
   /// No description provided for @directions.
   ///
   /// In en, this message translates to:
@@ -1674,6 +1668,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 open report} other{{count} open reports}}'**
   String nOpenReports(int count);
+
+  /// No description provided for @newPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get newPlace;
+
+  /// No description provided for @notYetRated.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet rated'**
+  String get notYetRated;
+
+  /// No description provided for @notYetRatedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody has reviewed this place yet. Yours would be the first rating.'**
+  String get notYetRatedBody;
+
+  /// No description provided for @notOnLeaderboardYet.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re not on the board yet. Post a review to earn your first points.'**
+  String get notOnLeaderboardYet;
+
+  /// No description provided for @listedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Listed by'**
+  String get listedBy;
+
+  /// No description provided for @aFellowTraveller.
+  ///
+  /// In en, this message translates to:
+  /// **'A fellow traveller'**
+  String get aFellowTraveller;
 }
 
 class _AppLocalizationsDelegate

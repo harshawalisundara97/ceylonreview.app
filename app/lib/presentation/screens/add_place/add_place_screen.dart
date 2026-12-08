@@ -48,6 +48,8 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
   int? _priceLevel;
   TimeOfDay? _opensAt;
   TimeOfDay? _closesAt;
+  final _basicsKey = GlobalKey();
+  final _locationKey = GlobalKey();
   Uint8List? _photoBytes;
   bool _categoryMissing = false;
   bool _pinMissing = false;
@@ -130,7 +132,18 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
       _categoryMissing = _category == null;
       _pinMissing = _pin == null;
     });
-    if (!fieldsOk || _categoryMissing || _pinMissing) return;
+    if (!fieldsOk || _categoryMissing || _pinMissing) {
+      // Bring the first problem into view; the submit button sits at the
+      // bottom of a long form.
+      final first = (!fieldsOk || _categoryMissing) ? _basicsKey : _locationKey;
+      final target = first.currentContext;
+      if (target != null) {
+        Scrollable.ensureVisible(target,
+            duration: Motion.of(context, AppMotion.medium),
+            curve: AppMotion.emphasized);
+      }
+      return;
+    }
     setState(() => _submitting = true);
     try {
       final place = await ref.read(addPlaceControllerProvider.notifier).submit(
@@ -183,6 +196,7 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
               AppSpacing.gutter, AppSpacing.xl + MediaQuery.paddingOf(context).bottom),
           children: [
             _FormSection(
+              key: _basicsKey,
               title: l10n.placeBasics,
               children: [
                 TextFormField(
@@ -233,7 +247,8 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
                     labelText: l10n.district,
                     prefixIcon: const Icon(Icons.place_outlined),
                   ),
-                  hint: Text(l10n.chooseADistrict),
+                  hint: Text(l10n.chooseADistrict,
+                      maxLines: 1, overflow: TextOverflow.ellipsis),
                   items: [
                     for (final d in sriLankaDistricts)
                       DropdownMenuItem(value: d, child: Text(d)),
@@ -351,6 +366,7 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
               ],
             ),
             _FormSection(
+              key: _locationKey,
               title: l10n.location,
               subtitle: l10n.locationTapMap,
               children: [
@@ -475,6 +491,7 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
 /// A titled card grouping related fields.
 class _FormSection extends StatelessWidget {
   const _FormSection({
+    super.key,
     required this.title,
     required this.children,
     this.subtitle,
@@ -557,8 +574,8 @@ class _CategoryTile extends StatelessWidget {
                       size: 18, color: selected ? color : tokens.textSecondary),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
-                    child: Text(category.localizedLabel(context.l10n),
-                        maxLines: 1,
+                    child: Text(category.localizedDisplayName(context.l10n),
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.labelLarge?.copyWith(
                             color: selected
@@ -593,7 +610,9 @@ class _TimeButton extends StatelessWidget {
       onPressed: onTap,
       icon: Icon(Icons.schedule_rounded,
           size: 18, color: set ? tokens.accentBright : null),
-      label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+      label: Text(label,
+          maxLines: 2, textAlign: TextAlign.center,
+          overflow: TextOverflow.ellipsis),
       style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
     );
   }

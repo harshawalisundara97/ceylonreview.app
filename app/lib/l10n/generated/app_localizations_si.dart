@@ -677,9 +677,6 @@ class AppLocalizationsSi extends AppLocalizations {
   String get couldNotOpenMaps => 'සිතියම් යෙදුමක් විවෘත කළ නොහැකි විය.';
 
   @override
-  String get addedByCommunity => 'සංචාරකයෙකු විසින් එක් කරන ලදී';
-
-  @override
   String get directions => 'මඟ පෙන්වීම';
 
   @override
@@ -917,4 +914,24 @@ class AppLocalizationsSi extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get newPlace => 'නව';
+
+  @override
+  String get notYetRated => 'තවම ශ්‍රේණිගත කර නැත';
+
+  @override
+  String get notYetRatedBody =>
+      'මෙම ස්ථානය ගැන තවම කිසිවෙක් සමාලෝචනය කර නැත. ඔබේ ශ්‍රේණිගත කිරීම පළමුවැන්න වනු ඇත.';
+
+  @override
+  String get notOnLeaderboardYet =>
+      'ඔබ තවම පුවරුවේ නැත. ඔබේ පළමු ලකුණු ලබා ගැනීමට සමාලෝචනයක් පළ කරන්න.';
+
+  @override
+  String get listedBy => 'ලැයිස්තුගත කළේ';
+
+  @override
+  String get aFellowTraveller => 'සංචාරකයෙක්';
 }

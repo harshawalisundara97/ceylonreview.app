@@ -207,7 +207,6 @@
   "location": "ස්ථානය",
   "openInMaps": "සිතියමේ විවෘත කරන්න",
   "couldNotOpenMaps": "සිතියම් යෙදුමක් විවෘත කළ නොහැකි විය.",
-  "addedByCommunity": "සංචාරකයෙකු විසින් එක් කරන ලදී",
   "directions": "මඟ පෙන්වීම",
   "ratingWord1": "දුර්වලයි",
   "ratingWord2": "සාමාන්‍යයි",
@@ -267,5 +266,11 @@
   "couldNotResolveReport": "වාර්තාව යාවත්කාලීන කළ නොහැකි විය. නැවත උත්සාහ කරන්න.",
   "reportedReview": "වාර්තා කළ සමාලෝචනය",
   "reviewNoLongerAvailable": "මෙම සමාලෝචනය තවදුරටත් නොමැත.",
-  "nOpenReports": "{count, plural, =1{විවෘත වාර්තා 1} other{විවෘත වාර්තා {count}}}"
+  "nOpenReports": "{count, plural, =1{විවෘත වාර්තා 1} other{විවෘත වාර්තා {count}}}",
+  "newPlace": "නව",
+  "notYetRated": "තවම ශ්‍රේණිගත කර නැත",
+  "notYetRatedBody": "මෙම ස්ථානය ගැන තවම කිසිවෙක් සමාලෝචනය කර නැත. ඔබේ ශ්‍රේණිගත කිරීම පළමුවැන්න වනු ඇත.",
+  "notOnLeaderboardYet": "ඔබ තවම පුවරුවේ නැත. ඔබේ පළමු ලකුණු ලබා ගැනීමට සමාලෝචනයක් පළ කරන්න.",
+  "listedBy": "ලැයිස්තුගත කළේ",
+  "aFellowTraveller": "සංචාරකයෙක්"
 }

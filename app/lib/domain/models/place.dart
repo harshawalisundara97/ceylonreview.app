@@ -64,6 +64,10 @@ class Place {
     return int.parse(parts[0]) * 60 + int.parse(parts[1]);
   }
 
+  /// Whether anyone has reviewed the place. An unrated place has no
+  /// rating to show (its `rating` is 0), only a "not yet rated" state.
+  bool get isRated => reviewCount > 0;
+
   /// `4.7` — one decimal, never `4.70`.
   String get ratingLabel => rating.toStringAsFixed(1);
 

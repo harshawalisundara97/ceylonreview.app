@@ -26,6 +26,7 @@ import '../../widgets/ui/glass.dart';
 import '../../widgets/ui/island_diorama.dart';
 import '../add_place/add_place_screen.dart';
 import '../place_detail/place_detail_screen.dart';
+import '../../widgets/ui/rating_inline.dart';
 
 enum MapMode { island, streets }
 
@@ -274,14 +275,30 @@ class _MapScreenState extends ConsumerState<MapScreen>
                       dimension: 18,
                       child: CircularProgressIndicator(strokeWidth: 2))
                 else if (placesAsync.hasValue)
-                  Kicker(l10n.placeCount(places.length), dot: true),
-                const Spacer(),
-                _ModeSwitch(
-                  mode: _mode,
-                  onChanged: (m) => setState(() {
-                    _mode = m;
-                    _mapReady = false;
-                  }),
+                  Expanded(
+                      child: Kicker(l10n.placeCount(places.length), dot: true))
+                else
+                  const Spacer(),
+                const SizedBox(width: AppSpacing.sm),
+                // The switch keeps its natural size where it fits and
+                // shrinks (rather than overflowing) on narrow screens with
+                // long labels or large text.
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                      maxWidth: (MediaQuery.sizeOf(context).width -
+                              2 * AppSpacing.gutter) *
+                          0.72),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: _ModeSwitch(
+                      mode: _mode,
+                      onChanged: (m) => setState(() {
+                        _mode = m;
+                        _mapReady = false;
+                      }),
+                    ),
+                  ),
                 ),
               ]),
             ),
@@ -506,9 +523,8 @@ class _PlaceCardMini extends StatelessWidget {
                           style: theme.textTheme.titleMedium),
                       const SizedBox(height: 2),
                       Row(children: [
-                        Icon(Icons.star_rounded, size: 15, color: tokens.star),
-                        const SizedBox(width: 2),
-                        Text(place.ratingLabel,
+                        RatingInline(
+                            place: place,
                             style: AppTypography.numeral(
                                 14, AppColors.textPrimary)),
                         const SizedBox(width: AppSpacing.sm),

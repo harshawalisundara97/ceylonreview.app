@@ -219,7 +219,6 @@
   "location": "Location",
   "openInMaps": "Open in Maps",
   "couldNotOpenMaps": "Couldn't open a maps app.",
-  "addedByCommunity": "Added by a traveller",
   "directions": "Directions",
   "ratingWord1": "Poor",
   "ratingWord2": "Fair",
@@ -290,5 +289,11 @@
   "reportedReview": "Reported review",
   "reviewNoLongerAvailable": "This review is no longer available.",
   "nOpenReports": "{count, plural, =1{1 open report} other{{count} open reports}}",
-  "@nOpenReports": {"placeholders": {"count": {"type": "int"}}}
+  "@nOpenReports": {"placeholders": {"count": {"type": "int"}}},
+  "newPlace": "New",
+  "notYetRated": "Not yet rated",
+  "notYetRatedBody": "Nobody has reviewed this place yet. Yours would be the first rating.",
+  "notOnLeaderboardYet": "You're not on the board yet. Post a review to earn your first points.",
+  "listedBy": "Listed by",
+  "aFellowTraveller": "A fellow traveller"
 }

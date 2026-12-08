@@ -211,6 +211,11 @@ class _StatsStrip extends ConsumerWidget {
             : '${entry?.points ?? 0}';
     final rankText = rankLoading ? null : (entry == null ? '–' : '#${entry.rank}');
 
+    final labelStyle = Theme.of(context)
+        .textTheme
+        .bodySmall
+        ?.copyWith(color: tokens.textSecondary);
+
     Widget stat(String? value, String label, {VoidCallback? onTap}) =>
         Expanded(
           child: Semantics(
@@ -232,13 +237,19 @@ class _StatsStrip extends ConsumerWidget {
                                   26, AppColors.textPrimary)),
                         ),
                   const SizedBox(height: 2),
-                  Text(label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodySmall
-                          ?.copyWith(color: tokens.textSecondary)),
+                  // A one-word label shrinks a little rather than break
+                  // mid-word; several words wrap onto two lines.
+                  if (label.contains(' '))
+                    Text(label,
+                        maxLines: 2,
+                        textAlign: TextAlign.center,
+                        overflow: TextOverflow.ellipsis,
+                        style: labelStyle)
+                  else
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(label, maxLines: 1, style: labelStyle),
+                    ),
                 ]),
               ),
             ),
@@ -257,20 +268,43 @@ class _StatsStrip extends ConsumerWidget {
           borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border.all(color: tokens.hairline.withValues(alpha: 0.7)),
         ),
-        child: Row(children: [
-          stat(reviews?.toString(), l10n.reviews),
-          divider,
-          stat(saved?.toString(), l10n.navSaved),
-          divider,
-          stat(pointsText, l10n.points),
-          divider,
-          stat(
-            rankText,
-            l10n.rank,
-            onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => const LeaderboardScreen())),
-          ),
-        ]),
+        child: LayoutBuilder(builder: (context, constraints) {
+          final cells = [
+            stat(reviews?.toString(), l10n.reviews),
+            stat(saved?.toString(), l10n.navSaved),
+            stat(pointsText, l10n.points),
+            stat(
+              rankText,
+              l10n.rank,
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => const LeaderboardScreen())),
+            ),
+          ];
+          // Four across unless a label's longest word can't fit a quarter
+          // (large text, Tamil): then two by two, never breaking a word.
+          final style = Theme.of(context).textTheme.bodySmall;
+          final longestWord = [l10n.reviews, l10n.navSaved, l10n.points, l10n.rank]
+              .expand((l) => l.split(' '))
+              .map((w) => (TextPainter(
+                    text: TextSpan(text: w, style: style),
+                    textScaler: MediaQuery.textScalerOf(context),
+                    textDirection: Directionality.of(context),
+                    maxLines: 1,
+                  )..layout())
+                      .width)
+              .reduce((a, b) => a > b ? a : b);
+          final quarter = (constraints.maxWidth - 3) / 4;
+          if (longestWord <= quarter - AppSpacing.sm) {
+            return Row(children: [
+              cells[0], divider, cells[1], divider, cells[2], divider, cells[3],
+            ]);
+          }
+          return Column(children: [
+            Row(children: [cells[0], divider, cells[1]]),
+            Divider(height: 1, color: tokens.hairline),
+            Row(children: [cells[2], divider, cells[3]]),
+          ]);
+        }),
       ),
     );
   }
@@ -345,7 +379,7 @@ class _ExploredTile extends StatelessWidget {
     final color = AppColors.categoryColor(category);
     final lit = count > 0;
     return Semantics(
-      label: '${category.localizedLabel(l10n)}: '
+      label: '${category.localizedDisplayName(l10n)}: '
           '${lit ? l10n.nReviewsCount(count) : l10n.notYetExplored}',
       excludeSemantics: true,
       child: Container(
@@ -370,8 +404,8 @@ class _ExploredTile extends StatelessWidget {
             ]),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              category.localizedLabel(l10n),
-              maxLines: 1,
+              category.localizedDisplayName(l10n),
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
                   color: lit ? AppColors.textPrimary : tokens.textMuted),

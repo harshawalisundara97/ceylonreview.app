@@ -184,7 +184,7 @@ class _SavedList extends StatelessWidget {
       for (final c in shown) ...[
         SliverToBoxAdapter(
           child: SectionHeader(
-            title: c.localizedLabel(l10n),
+            title: c.localizedDisplayName(l10n),
             kicker: l10n.placeCount(
                 saved.where((p) => p.category == c).length),
           ),

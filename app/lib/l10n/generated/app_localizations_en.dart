@@ -678,9 +678,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couldNotOpenMaps => 'Couldn\'t open a maps app.';
 
   @override
-  String get addedByCommunity => 'Added by a traveller';
-
-  @override
   String get directions => 'Directions';
 
   @override
@@ -918,4 +915,24 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get newPlace => 'New';
+
+  @override
+  String get notYetRated => 'Not yet rated';
+
+  @override
+  String get notYetRatedBody =>
+      'Nobody has reviewed this place yet. Yours would be the first rating.';
+
+  @override
+  String get notOnLeaderboardYet =>
+      'You\'re not on the board yet. Post a review to earn your first points.';
+
+  @override
+  String get listedBy => 'Listed by';
+
+  @override
+  String get aFellowTraveller => 'A fellow traveller';
 }

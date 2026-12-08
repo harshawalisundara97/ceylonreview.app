@@ -998,7 +998,7 @@ class _PlacePickerSheetState extends ConsumerState<_PlacePickerSheet> {
                       title: Text(p.name,
                           maxLines: 1, overflow: TextOverflow.ellipsis),
                       subtitle: Text(
-                        '${p.category.localizedLabel(l10n)} · ${p.district}',
+                        '${p.category.localizedDisplayName(l10n)} · ${p.district}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall

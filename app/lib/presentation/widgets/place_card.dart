@@ -175,12 +175,15 @@ class PlaceCard extends ConsumerWidget {
                   ),
                   SizedBox(height: compact ? 4 : 6),
                   _MetaRow(
-                    rating: place.ratingLabel,
+                    rated: place.isRated,
+                    rating: place.isRated ? place.ratingLabel : l10n.newPlace,
                     // Compact cards are as narrow as half a phone screen:
                     // the count alone there, so the distance keeps its room.
-                    count: compact
-                        ? ' (${place.reviewCountLabel})'
-                        : ' · ${reviewsLabel(l10n, place.reviewCount)}',
+                    count: !place.isRated
+                        ? ''
+                        : compact
+                            ? ' (${place.reviewCountLabel})'
+                            : ' · ${reviewsLabel(l10n, place.reviewCount)}',
                     where: distanceKm != null
                         ? formatDistanceKm(distanceKm!)
                         : place.district,
@@ -258,11 +261,15 @@ class _OpenNowChip extends StatelessWidget {
 /// is the more useful of the two), then the glyph, then the text is cut.
 class _MetaRow extends StatelessWidget {
   const _MetaRow({
+    required this.rated,
     required this.rating,
     required this.count,
     required this.where,
   });
 
+  /// False for a place nobody has reviewed: [rating] is then "New",
+  /// shown without a star.
+  final bool rated;
   final String rating;
   final String count;
   final String where;
@@ -292,7 +299,7 @@ class _MetaRow extends StatelessWidget {
 
     return LayoutBuilder(builder: (context, constraints) {
       final free = constraints.maxWidth -
-          _star -
+          (rated ? _star : 0) -
           _width(context, rating, ratingStyle).ceilToDouble();
       final whereWidth = _gap + _glyph + _width(context, where, style);
       final showCount = _width(context, count, style) + whereWidth <= free - 1;
@@ -308,9 +315,14 @@ class _MetaRow extends StatelessWidget {
 
       return Row(
         children: [
-          Icon(Icons.star_rounded, size: 15, color: tokens.star),
-          const SizedBox(width: 3),
-          Text(rating, style: ratingStyle),
+          if (rated) ...[
+            Icon(Icons.star_rounded, size: 15, color: tokens.star),
+            const SizedBox(width: 3),
+          ],
+          Text(rating,
+              style: rated
+                  ? ratingStyle
+                  : ratingStyle?.copyWith(color: tokens.accentBright)),
           if (showCount) ...[
             // Both fit: the count takes the slack, the distance sits right.
             Expanded(

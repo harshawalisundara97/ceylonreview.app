@@ -8,7 +8,7 @@
   "navPost": "பதிவிடு",
   "navFeed": "ஃபீடு",
   "navProfile": "நீங்கள்",
-  "navSaved": "சேமிக்கப்பட்டவை",
+  "navSaved": "சேமித்தவை",
   "name": "பெயர்",
   "email": "மின்னஞ்சல்",
   "password": "கடவுச்சொல்",
@@ -207,7 +207,6 @@
   "location": "இருப்பிடம்",
   "openInMaps": "வரைபடத்தில் திற",
   "couldNotOpenMaps": "வரைபடச் செயலியைத் திறக்க முடியவில்லை.",
-  "addedByCommunity": "ஒரு பயணியால் சேர்க்கப்பட்டது",
   "directions": "வழிகள்",
   "ratingWord1": "மோசம்",
   "ratingWord2": "பரவாயில்லை",
@@ -267,5 +266,11 @@
   "couldNotResolveReport": "புகாரைப் புதுப்பிக்க முடியவில்லை. மீண்டும் முயலவும்.",
   "reportedReview": "புகாரளிக்கப்பட்ட மதிப்புரை",
   "reviewNoLongerAvailable": "இந்த மதிப்புரை இனி கிடைக்காது.",
-  "nOpenReports": "{count, plural, =1{1 திறந்த புகார்} other{{count} திறந்த புகார்கள்}}"
+  "nOpenReports": "{count, plural, =1{1 திறந்த புகார்} other{{count} திறந்த புகார்கள்}}",
+  "newPlace": "புதியது",
+  "notYetRated": "இன்னும் மதிப்பிடப்படவில்லை",
+  "notYetRatedBody": "இந்த இடத்தை இதுவரை யாரும் மதிப்பாய்வு செய்யவில்லை. உங்கள் மதிப்பீடே முதலாவதாக இருக்கும்.",
+  "notOnLeaderboardYet": "நீங்கள் இன்னும் பட்டியலில் இல்லை. உங்கள் முதல் புள்ளிகளைப் பெற ஒரு மதிப்புரையை இடுங்கள்.",
+  "listedBy": "பட்டியலிட்டவர்",
+  "aFellowTraveller": "ஒரு சக பயணி"
 }

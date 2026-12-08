@@ -33,7 +33,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get navProfile => 'நீங்கள்';
 
   @override
-  String get navSaved => 'சேமிக்கப்பட்டவை';
+  String get navSaved => 'சேமித்தவை';
 
   @override
   String get name => 'பெயர்';
@@ -691,9 +691,6 @@ class AppLocalizationsTa extends AppLocalizations {
   String get couldNotOpenMaps => 'வரைபடச் செயலியைத் திறக்க முடியவில்லை.';
 
   @override
-  String get addedByCommunity => 'ஒரு பயணியால் சேர்க்கப்பட்டது';
-
-  @override
   String get directions => 'வழிகள்';
 
   @override
@@ -932,4 +929,24 @@ class AppLocalizationsTa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get newPlace => 'புதியது';
+
+  @override
+  String get notYetRated => 'இன்னும் மதிப்பிடப்படவில்லை';
+
+  @override
+  String get notYetRatedBody =>
+      'இந்த இடத்தை இதுவரை யாரும் மதிப்பாய்வு செய்யவில்லை. உங்கள் மதிப்பீடே முதலாவதாக இருக்கும்.';
+
+  @override
+  String get notOnLeaderboardYet =>
+      'நீங்கள் இன்னும் பட்டியலில் இல்லை. உங்கள் முதல் புள்ளிகளைப் பெற ஒரு மதிப்புரையை இடுங்கள்.';
+
+  @override
+  String get listedBy => 'பட்டியலிட்டவர்';
+
+  @override
+  String get aFellowTraveller => 'ஒரு சக பயணி';
 }

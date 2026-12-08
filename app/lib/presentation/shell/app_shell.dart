@@ -12,14 +12,17 @@ import '../widgets/ui/floating_nav_bar.dart';
 /// action), Saved, You — in a floating glass nav bar. Category browse is
 /// reached from Home; Leaderboard from the You tab.
 class AppShell extends StatefulWidget {
-  const AppShell({super.key});
+  const AppShell({super.key, this.initialIndex = 0});
+
+  /// The tab shown first (0 Home … 4 You).
+  final int initialIndex;
 
   @override
   State<AppShell> createState() => _AppShellState();
 }
 
 class _AppShellState extends State<AppShell> {
-  int _index = 0;
+  late int _index = widget.initialIndex;
 
   static const _reviewIndex = 2;
 

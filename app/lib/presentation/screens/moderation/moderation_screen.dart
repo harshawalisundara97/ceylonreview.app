@@ -149,9 +149,9 @@ class _ReportCardState extends ConsumerState<_ReportCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(children: [
+            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
               _ReasonBadge(reason: report.reason),
-              const Spacer(),
+              const SizedBox(width: AppSpacing.sm),
               Text(DateFormat.yMMMd(locale).format(report.createdAt),
                   style: theme.textTheme.labelSmall
                       ?.copyWith(color: tokens.textMuted)),

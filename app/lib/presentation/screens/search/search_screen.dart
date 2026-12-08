@@ -25,6 +25,7 @@ import '../../widgets/ui/skeleton.dart';
 import '../add_place/add_place_screen.dart';
 import '../place_detail/place_detail_screen.dart';
 import 'recent_searches.dart';
+import '../../widgets/ui/rating_inline.dart';
 
 /// Search & Filters: an auto-focused field (it flies in from Home's search
 /// bar), inline filters on the shared [placeFiltersProvider], and three
@@ -508,9 +509,10 @@ class _ResultRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              Icon(Icons.star_rounded, size: 16, color: tokens.star),
-              const SizedBox(width: 2),
-              Text(place.ratingLabel, style: theme.textTheme.labelLarge),
+              RatingInline(
+                  place: place,
+                  starSize: 16,
+                  style: theme.textTheme.labelLarge),
             ],
           ),
         ),

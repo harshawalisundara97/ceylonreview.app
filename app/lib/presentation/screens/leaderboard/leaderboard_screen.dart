@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../application/auth_provider.dart';
 import '../../../application/leaderboard_provider.dart';
 import '../../../core/l10n_ext.dart';
 import '../../../core/theme/app_colors.dart';
@@ -13,6 +14,7 @@ import '../../widgets/ui/category_glow.dart';
 import '../../widgets/ui/reveal.dart';
 import '../../widgets/ui/skeleton.dart';
 import '../../widgets/user_avatar.dart';
+import '../write_review/write_review_screen.dart';
 
 /// Leaderboard: the top three on lit pedestals, the signed-in user's own
 /// rank (if outside the top three) with the gap to the next place, then
@@ -45,6 +47,10 @@ class LeaderboardScreen extends ConsumerWidget {
         final rest = entries.skip(3).toList();
         final myEntry = myRank.value;
         final showMyRankCard = myEntry != null && myEntry.rank > 3;
+        // Signed in, rank loaded, and not on the board.
+        final showJoinCard = ref.watch(authProvider) != null &&
+            myRank.hasValue &&
+            myEntry == null;
 
         return ListView(
           padding: EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.lg,
@@ -60,6 +66,10 @@ class LeaderboardScreen extends ConsumerWidget {
                   next: _nextAbove(entries, myEntry),
                 ),
               ),
+            ],
+            if (showJoinCard) ...[
+              const SizedBox(height: AppSpacing.xl),
+              const Reveal(index: 1, child: _JoinCard()),
             ],
             if (rest.isNotEmpty) ...[
               SectionHeader(
@@ -130,17 +140,17 @@ class _Podium extends StatelessWidget {
       children: [
         Expanded(
             child: second == null
-                ? const SizedBox()
+                ? const _OpenSlot(rank: 2)
                 : _PodiumSlot(entry: second, order: 1)),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
             child: first == null
-                ? const SizedBox()
+                ? const _OpenSlot(rank: 1)
                 : _PodiumSlot(entry: first, order: 0)),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
             child: third == null
-                ? const SizedBox()
+                ? const _OpenSlot(rank: 3)
                 : _PodiumSlot(entry: third, order: 2)),
       ],
     );
@@ -250,6 +260,39 @@ class _PodiumSlotState extends State<_PodiumSlot>
           ),
         ],
       ),
+    );
+  }
+}
+
+/// A podium step nobody holds yet: a dim, outlined pedestal, so the 2·1·3
+/// shape stays balanced on a young leaderboard.
+class _OpenSlot extends StatelessWidget {
+  const _OpenSlot({required this.rank});
+
+  final int rank;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final height = switch (rank) { 1 => 112.0, 2 => 82.0, _ => 62.0 };
+    return ExcludeSemantics(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Container(
+          width: 60,
+          height: 60,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: tokens.hairline),
+          ),
+          child: Icon(Icons.person_outline_rounded,
+              color: tokens.textMuted, size: 26),
+        ),
+        const SizedBox(height: AppSpacing.sm + 40),
+        SizedBox(
+          height: height,
+          child: _Pedestal(color: tokens.hairline, rank: rank),
+        ),
+      ]),
     );
   }
 }
@@ -438,8 +481,15 @@ class _YourRankCard extends StatelessWidget {
               ],
             ),
           ),
-          Text(l10n.nPts('${entry.points}'),
-              style: theme.textTheme.titleSmall?.copyWith(color: tokens.star)),
+          const SizedBox(width: AppSpacing.sm),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(l10n.nPts('${entry.points}'),
+                  style: theme.textTheme.titleSmall
+                      ?.copyWith(color: tokens.star)),
+            ),
+          ),
         ]),
         if (gap != null) ...[
           const SizedBox(height: AppSpacing.md),
@@ -503,13 +553,24 @@ class _LeaderboardRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
-          Text(l10n.nPts('${entry.points}'),
-              style: theme.textTheme.labelMedium?.copyWith(color: tokens.star)),
+          // Points never push the row wider; at very large text they
+          // shrink a little instead.
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(l10n.nPts('${entry.points}'),
+                  style: theme.textTheme.labelMedium
+                      ?.copyWith(color: tokens.star)),
+            ),
+          ),
           SizedBox(
             width: 40,
             child: change == null || change == 0
                 ? null
-                : Semantics(
+                : FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Semantics(
                     label: change > 0
                         ? l10n.movedUp(change)
                         : l10n.movedDown(-change),
@@ -534,6 +595,7 @@ class _LeaderboardRow extends StatelessWidget {
                       ],
                     ),
                   ),
+                ),
           ),
         ],
       ),
@@ -604,6 +666,49 @@ class _Message extends StatelessWidget {
             ),
           ],
         ]),
+      ),
+    );
+  }
+}
+
+/// For a signed-in viewer who has no points yet.
+class _JoinCard extends StatelessWidget {
+  const _JoinCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final tokens = context.tokens;
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: tokens.surfaceRaised,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: tokens.hairline.withValues(alpha: 0.7)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            Icon(Icons.emoji_events_outlined, color: tokens.star, size: 28),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Text(l10n.notOnLeaderboardYet,
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(color: tokens.textSecondary)),
+            ),
+          ]),
+          const SizedBox(height: AppSpacing.md),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: FilledButton(
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => const WriteReviewScreen())),
+              child: Text(l10n.writeAReview),
+            ),
+          ),
+        ],
       ),
     );
   }

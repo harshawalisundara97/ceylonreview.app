@@ -34,6 +34,7 @@ import '../../widgets/ui/skeleton.dart';
 import '../category/category_screen.dart';
 import '../place_detail/place_detail_screen.dart';
 import '../search/search_screen.dart';
+import '../../widgets/ui/rating_inline.dart';
 
 /// Home / Discover. Each section has its own composition so nothing reads
 /// as a repeated card grid: header, search bar, a 3D featured carousel,
@@ -447,7 +448,6 @@ class _RankedRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final tokens = context.tokens;
     final l10n = context.l10n;
     final color = AppColors.categoryColor(place.category);
     final numeral = rank.toString().padLeft(2, '0');
@@ -514,14 +514,14 @@ class _RankedRow extends StatelessWidget {
                     const SizedBox(height: AppSpacing.xs),
                     Row(
                       children: [
-                        Icon(Icons.star_rounded, size: 15, color: tokens.star),
-                        const SizedBox(width: 3),
-                        Text(place.ratingLabel,
-                            style: theme.textTheme.labelMedium),
+                        RatingInline(
+                            place: place, style: theme.textTheme.labelMedium),
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(
-                            reviewsLabel(l10n, place.reviewCount),
+                            place.isRated
+                                ? reviewsLabel(l10n, place.reviewCount)
+                                : l10n.notYetRated,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.labelSmall,

@@ -476,12 +476,28 @@ class _RatingCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border.all(color: tokens.hairline.withValues(alpha: 0.6)),
         ),
-        child: RatingBlock(
-          ratingLabel: place.ratingLabel,
-          rating: place.rating,
-          reviewCountLabel: place.reviewCountLabel,
-          summary: list == null ? null : RatingSummary.fromReviews(list),
-        ),
+        child: place.isRated
+            ? RatingBlock(
+                ratingLabel: place.ratingLabel,
+                rating: place.rating,
+                reviewCountLabel: place.reviewCountLabel,
+                summary: list == null ? null : RatingSummary.fromReviews(list),
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Kicker(context.l10n.newPlace, dot: true),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(context.l10n.notYetRated,
+                      style: Theme.of(context).textTheme.headlineSmall),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(context.l10n.notYetRatedBody,
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodyMedium
+                          ?.copyWith(color: tokens.textSecondary)),
+                ],
+              ),
       ),
     );
   }
@@ -578,10 +594,10 @@ class _Details extends StatelessWidget {
       (
         Icons.category_outlined,
         l10n.category,
-        place.category.localizedLabel(l10n)
+        place.category.localizedDisplayName(l10n)
       ),
       if (place.addedBy != null)
-        (Icons.groups_2_outlined, l10n.community, l10n.addedByCommunity),
+        (Icons.groups_2_outlined, l10n.listedBy, l10n.aFellowTraveller),
     ];
     final tokens = context.tokens;
     final theme = Theme.of(context);
@@ -615,16 +631,21 @@ class _Details extends StatelessWidget {
                   child: Row(children: [
                     Icon(icon, size: 20, color: tokens.categoryColor),
                     const SizedBox(width: AppSpacing.lg),
+                    // Label left, value right; with large text or long
+                    // translations the value drops below the label instead
+                    // of either breaking mid-word.
                     Expanded(
-                      child: Text(label,
-                          style: theme.textTheme.bodyMedium
-                              ?.copyWith(color: tokens.textSecondary)),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Flexible(
-                      child: Text(value,
-                          textAlign: TextAlign.end,
-                          style: theme.textTheme.bodyMedium),
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        spacing: AppSpacing.md,
+                        runSpacing: 2,
+                        children: [
+                          Text(label,
+                              style: theme.textTheme.bodyMedium
+                                  ?.copyWith(color: tokens.textSecondary)),
+                          Text(value, style: theme.textTheme.bodyMedium),
+                        ],
+                      ),
                     ),
                   ]),
                 ),
@@ -716,16 +737,22 @@ class _LocationPreview extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          Row(children: [
-            Icon(Icons.place_outlined, size: 18, color: tokens.textSecondary),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Text(place.district,
+          // District left, "Open in Maps" right; the button drops below
+          // when large text leaves no room beside it.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(Icons.place_outlined,
+                  size: 18, color: tokens.textSecondary),
+              const SizedBox(width: AppSpacing.sm),
+              Text(place.district,
                   style: Theme.of(context)
                       .textTheme
                       .bodyMedium
                       ?.copyWith(color: tokens.textSecondary)),
-            ),
+            ]),
             TextButton.icon(
               onPressed: () => _directions(context, place),
               icon: const Icon(Icons.open_in_new_rounded, size: 18),
@@ -985,8 +1012,12 @@ class _ActionBar extends StatelessWidget {
                   style: FilledButton.styleFrom(
                       minimumSize: const Size(0, 48)),
                   icon: const Icon(Icons.edit_rounded, size: 18),
+                  // Two lines before an ellipsis: long Sinhala/Tamil
+                  // labels at 320 px wrap instead of being cut.
                   label: Text(l10n.writeAReview,
-                      maxLines: 1, overflow: TextOverflow.ellipsis),
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis),
                 ),
               ),
             ]),

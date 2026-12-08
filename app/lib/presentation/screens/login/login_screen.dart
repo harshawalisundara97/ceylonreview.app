@@ -21,6 +21,7 @@ import '../../widgets/ui/category_glow.dart';
 import '../../widgets/ui/choice_row.dart';
 import '../../widgets/ui/cinematic_image.dart';
 import '../../widgets/ui/glass.dart';
+import '../../widgets/ui/rating_inline.dart';
 
 /// Sign in / register against the real backend: a fanned stack of the
 /// island's best-rated scenery over the brand, then a glass panel with a
@@ -339,7 +340,11 @@ class _LanguageSwitch extends ConsumerWidget {
     return Semantics(
       label: context.l10n.language,
       container: true,
-      child: GlassPanel(
+      // Never wider than the screen: three native names at 320 px with
+      // large text shrink rather than overflow.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: GlassPanel(
         borderRadius: BorderRadius.circular(AppRadius.pill),
         tint: AppColors.bgDeep.withValues(alpha: 0.5),
         padding: const EdgeInsets.all(3),
@@ -374,6 +379,7 @@ class _LanguageSwitch extends ConsumerWidget {
               ),
             ),
         ]),
+      ),
       ),
     );
   }
@@ -492,10 +498,9 @@ class _Print extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.titleMedium),
                     Row(children: [
-                      Icon(Icons.star_rounded,
-                          size: 14, color: context.tokens.star),
-                      const SizedBox(width: 2),
-                      Text(place.ratingLabel,
+                      RatingInline(
+                          place: place,
+                          starSize: 14,
                           style: Theme.of(context).textTheme.labelMedium),
                       const SizedBox(width: AppSpacing.sm),
                       Flexible(
