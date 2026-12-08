@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../application/auth_provider.dart';
-import '../../../application/category_theme_provider.dart';
 import '../../../application/favorites_provider.dart';
 import '../../../application/places_provider.dart';
 import '../../../application/reviews_provider.dart';
@@ -17,8 +16,8 @@ import '../leaderboard/leaderboard_screen.dart';
 import '../moderation/moderation_screen.dart';
 import '../place_detail/place_detail_screen.dart';
 
-/// Profile: avatar + identity, dark-mode toggle, the user's reviews,
-/// and sign out.
+/// Profile: avatar + identity, settings (language, leaderboard,
+/// moderation), the user's favorites and reviews, and sign out.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -27,7 +26,6 @@ class ProfileScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final tokens = theme.extension<CeylonTokens>()!;
     final user = ref.watch(authProvider);
-    final themeMode = ref.watch(themeModeProvider);
     final myReviews = ref.watch(myReviewsProvider);
     final isAdmin = ref.watch(isAdminProvider).value ?? false;
     final favoriteIds = ref.watch(myFavoriteIdsProvider);
@@ -37,13 +35,6 @@ class ProfileScreen extends ConsumerWidget {
       // The router returns to Login when signed out; this is a fallback.
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
-
-    final isDark = switch (themeMode) {
-      ThemeMode.dark => true,
-      ThemeMode.light => false,
-      ThemeMode.system =>
-        MediaQuery.platformBrightnessOf(context) == Brightness.dark,
-    };
 
     return Scaffold(
       body: SafeArea(
@@ -61,15 +52,6 @@ class ProfileScreen extends ConsumerWidget {
                   Text(user.email, style: theme.textTheme.bodySmall),
                 ],
               ),
-            ),
-            SwitchListTile(
-              value: isDark,
-              onChanged: (v) => ref
-                  .read(themeModeProvider.notifier)
-                  .set(v ? ThemeMode.dark : ThemeMode.light),
-              secondary: Icon(
-                  isDark ? Icons.dark_mode_rounded : Icons.light_mode_rounded),
-              title: Text(context.l10n.darkMode),
             ),
             ListTile(
               leading: const Icon(Icons.language_rounded),

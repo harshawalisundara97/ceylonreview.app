@@ -113,7 +113,6 @@
   "couldNotLoadLeaderboard": "தரவரிசைப் பட்டியலை ஏற்ற முடியவில்லை.",
   "nPts": "{points} புள்ளிகள்",
   "ptsToReach": "#{rank} ஐ அடைய {points} புள்ளிகள்",
-  "darkMode": "இருண்ட பயன்முறை",
   "language": "மொழி",
   "systemDefault": "கணினி இயல்புநிலை",
   "yourReviews": "உங்கள் விமர்சனங்கள்",

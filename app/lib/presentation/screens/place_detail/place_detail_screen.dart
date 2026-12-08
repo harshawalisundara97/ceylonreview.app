@@ -63,7 +63,7 @@ class _PlaceDetailBody extends ConsumerWidget {
         (ref.watch(myFavoriteIdsProvider).value ?? const {})
             .contains(place.id);
     final isAdmin = ref.watch(isAdminProvider).value ?? false;
-    final seed = AppColors.seedOf(place.category);
+    final seed = AppColors.categoryColor(place.category);
 
     return Scaffold(
       body: CustomScrollView(

@@ -113,7 +113,6 @@
   "couldNotLoadLeaderboard": "ප්‍රමුඛ ලැයිස්තුව පූරණය කළ නොහැකි විය.",
   "nPts": "ලකුණු {points}",
   "ptsToReach": "#{rank} වෙත ළඟා වීමට ලකුණු {points}",
-  "darkMode": "අඳුරු තේමාව",
   "language": "භාෂාව",
   "systemDefault": "පද්ධති නිතිය",
   "yourReviews": "ඔබේ සමාලෝචන",

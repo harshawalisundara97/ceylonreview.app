@@ -47,6 +47,7 @@ import 'package:ceylon_review/presentation/screens/place_detail/place_detail_scr
 import 'package:ceylon_review/presentation/screens/profile/profile_screen.dart';
 import 'package:ceylon_review/presentation/screens/write_review/write_review_screen.dart';
 import 'package:ceylon_review/presentation/widgets/photo_viewer.dart';
+import 'package:ceylon_review/presentation/widgets/ui/cinematic_image.dart';
 import 'package:ceylon_review/presentation/widgets/category_pill_row.dart';
 import 'package:ceylon_review/presentation/widgets/place_card.dart';
 import 'package:ceylon_review/presentation/widgets/rating_stars.dart';
@@ -237,6 +238,11 @@ class _MockHttpResponse extends Stream<List<int>>
 late HttpClient _realHttpClient;
 
 void main() {
+  // CinematicImage normally uses the disk-cached provider, whose cache
+  // plugins (path_provider/sqflite) don't exist under flutter_test. Plain
+  // NetworkImage fails fast (HTTP 400 in tests) into the placeholder.
+  setUpAll(() => CinematicImage.providerFor = (url) => NetworkImage(url));
+
   setUpAll(() {
     // Save the original HttpClient before setting overrides to avoid infinite recursion
     _realHttpClient = HttpClient();
@@ -761,7 +767,7 @@ void main() {
         ProviderScope(
           overrides: overrides,
           child: MaterialApp(
-            theme: AppTheme.of(PlaceCategory.home, Brightness.light),
+            theme: AppTheme.of(PlaceCategory.home),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(body: Center(child: child)),

@@ -279,7 +279,7 @@ class _MosaicTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    final seed = AppColors.seedOf(place.category);
+    final seed = AppColors.categoryColor(place.category);
 
     return Material(
       color: theme.colorScheme.surfaceContainerLowest,
