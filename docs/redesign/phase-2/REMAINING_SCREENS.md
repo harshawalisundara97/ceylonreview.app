@@ -9,6 +9,27 @@ Rules for all of them, from the approved plan:
 - Supabase calls, auth and business logic unchanged.
 - Every animation checks `Motion.reduced`.
 
+## Status
+
+Every screen below has been redesigned, tested and checked in the running app (web build of the developer preview, see [README.md](README.md)). The visual checks covered en/si/ta at 320, 360, 390 and 430 px, 1.3× text, reduced motion, and the loading, empty, error and success states that can be reached with real data. The widget tests cover the rest, including the same width × language × text-scale matrix (`app/test/remaining_screens_test.dart`).
+
+| Screen | Redesigned | Widget tests | Checked in the running app | Notes |
+|---|---|---|---|---|
+| Place Details | Yes | Yes | Yes | Photo viewer checked only in tests: no live review has photos |
+| Map (island and streets) | Yes | Yes | Yes | |
+| Write Review (tab and pushed) | Yes | Yes | Yes | Posting checked with the preview user (stays in memory) |
+| Saved | Yes | Yes | Yes | |
+| Profile and settings group | Yes | Yes | Yes | |
+| Leaderboard | Yes | Yes | Yes | |
+| Login / Register / Forgot password | Yes | Yes | Yes | |
+| Reset password | Yes | Yes | Yes | |
+| Language sheet | Yes | Yes | Yes | |
+| Report sheet, sign-out and delete dialogs | Yes | Yes | Yes | |
+| Add a Place | Yes | Yes | Yes | |
+| Moderation (admin) | Yes | Yes | Empty state only | Real reports are admin-only, so the list was checked in tests |
+| Splash and native launch | Yes | Yes | Yes | |
+| **Edit Profile** | **Blocked** | — | — | No backend support (see below) |
+
 ## Navigation map
 
 ```

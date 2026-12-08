@@ -426,6 +426,13 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
                               initialCenter: _pin ?? _islandCenter,
                               initialZoom: _pin == null ? 7.3 : 13,
                               backgroundColor: AppColors.bg,
+                              // The map sits inside a scrolling form: a
+                              // mouse wheel scrolls the form, not the map.
+                              // Pinch and drag still zoom and pan.
+                              interactionOptions: const InteractionOptions(
+                                flags: InteractiveFlag.all &
+                                    ~InteractiveFlag.scrollWheelZoom,
+                              ),
                               onTap: (_, point) => setState(() {
                                 _pin = point;
                                 _pinMissing = false;

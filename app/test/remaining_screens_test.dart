@@ -14,6 +14,7 @@ import 'package:ceylon_review/core/l10n_ext.dart';
 import 'package:ceylon_review/core/theme/app_theme.dart';
 import 'package:ceylon_review/l10n/generated/app_localizations.dart'
     show lookupAppLocalizations;
+import 'package:ceylon_review/data/sample/sample_auth_repository.dart';
 import 'package:ceylon_review/data/sample/sample_favorites_repository.dart';
 import 'package:ceylon_review/data/sample/sample_leaderboard_repository.dart';
 import 'package:ceylon_review/data/sample/sample_photo_storage_repository.dart';
@@ -24,7 +25,9 @@ import 'package:ceylon_review/domain/models/category.dart';
 import 'package:ceylon_review/domain/models/leaderboard_entry.dart';
 import 'package:ceylon_review/domain/models/place.dart';
 import 'package:ceylon_review/domain/models/report.dart';
+import 'package:ceylon_review/domain/models/review.dart';
 import 'package:ceylon_review/domain/models/user.dart';
+import 'package:ceylon_review/domain/repositories/auth_repository.dart';
 import 'package:ceylon_review/domain/repositories/geocoding_repository.dart';
 import 'package:ceylon_review/domain/repositories/leaderboard_repository.dart';
 import 'package:ceylon_review/domain/repositories/reports_repository.dart';
@@ -37,8 +40,10 @@ import 'package:ceylon_review/presentation/screens/moderation/moderation_screen.
 import 'package:ceylon_review/presentation/screens/place_detail/place_detail_screen.dart';
 import 'package:ceylon_review/presentation/screens/profile/profile_screen.dart';
 import 'package:ceylon_review/presentation/screens/saved/saved_screen.dart';
+import 'package:ceylon_review/presentation/screens/splash/splash_screen.dart';
 import 'package:ceylon_review/presentation/screens/write_review/write_review_screen.dart';
 import 'package:ceylon_review/presentation/widgets/place_card.dart';
+import 'package:ceylon_review/presentation/widgets/review_tile.dart';
 import 'package:ceylon_review/presentation/widgets/ui/island_diorama.dart';
 
 // ---------------------------------------------------------------------------
@@ -86,6 +91,46 @@ class _FailingResolveReports extends SampleReportsRepository {
       throw Exception('offline');
 }
 
+/// Records what the auth screens asked of the repository.
+class _RecordingAuth extends SampleAuthRepository {
+  _RecordingAuth({this.failReset = false});
+  final bool failReset;
+  bool signedOut = false;
+  final resetEmails = <String>[];
+
+  @override
+  Future<void> signOut() async => signedOut = true;
+
+  @override
+  Future<void> sendPasswordResetEmail(String email) async {
+    if (failReset) throw const AuthFailure('Too many requests.');
+    resetEmails.add(email);
+  }
+}
+
+/// Accepts nothing: every report fails to send.
+class _FailingSubmitReports extends SampleReportsRepository {
+  @override
+  Future<void> submit({
+    required String reviewId,
+    required String reporterId,
+    required ReportReason reason,
+    String? note,
+  }) async =>
+      throw Exception('offline');
+}
+
+/// Someone else's review, which the signed-in user may report.
+final _othersReview = Review(
+  id: 'r-other',
+  placeId: 'ministry-of-crab',
+  authorId: 'u-someone-else',
+  authorName: 'Kasun R.',
+  rating: 2,
+  text: 'Overpriced for what it was.',
+  createdAt: DateTime(2026, 5, 2),
+);
+
 const _user = AppUser(id: 'u-sanduni', name: 'Sanduni P.', email: 's@x.lk');
 const _unranked =
     AppUser(id: 'u-new', name: 'Nimal Silva', email: 'n@x.lk');
@@ -116,6 +161,7 @@ Widget _app(
   SampleFavoritesRepository? favorites,
   LeaderboardRepository? leaderboard,
   ReportsRepository? reports,
+  AuthRepository? auth,
   bool admin = false,
 }) {
   return ProviderScope(
@@ -133,6 +179,8 @@ Widget _app(
       photoStorageRepositoryProvider
           .overrideWithValue(SamplePhotoStorageRepository()),
       geocodingRepositoryProvider.overrideWithValue(_NoGeocoding()),
+      authRepositoryProvider
+          .overrideWithValue(auth ?? SampleAuthRepository()),
       authProvider.overrideWith(() => _FakeAuth(user)),
       isAdminProvider.overrideWith((ref) => Future.value(admin)),
       locationProvider.overrideWith(_FakeLocation.new),
@@ -549,6 +597,201 @@ void main() {
   // -------------------------------------------------------------------------
   // Overflow matrix
   // -------------------------------------------------------------------------
+  // -------------------------------------------------------------------------
+  // Splash, report sheet, sign-out and forgot-password dialogs
+  // -------------------------------------------------------------------------
+  group('Splash', () {
+    testWidgets('plays through and hands over', (tester) async {
+      var finished = 0;
+      await tester.pumpWidget(
+          _app(SplashScreen(onFinished: () => finished++), user: null));
+      await tester.pump(const Duration(milliseconds: 1500));
+      expect(finished, 0, reason: 'still animating');
+      await tester.pump(const Duration(milliseconds: 1200));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(finished, 1);
+      await tester.pump(const Duration(seconds: 3));
+      expect(finished, 1);
+    });
+
+    testWidgets('reduced motion settles at once and hands over sooner',
+        (tester) async {
+      var finished = 0;
+      await tester.pumpWidget(_app(SplashScreen(onFinished: () => finished++),
+          user: null, reducedMotion: true));
+      await tester.pump(const Duration(milliseconds: 650));
+      expect(finished, 1);
+      // Jumping to the settled frame must not hand over a second time.
+      await tester.pump(const Duration(seconds: 3));
+      expect(finished, 1);
+    });
+  });
+
+  group('Report sheet', () {
+    Widget tile(ReportsRepository reports, {AppUser? user = _user}) => _app(
+          Scaffold(
+              body: SingleChildScrollView(
+                  child: ReviewTile(review: _othersReview))),
+          user: user,
+          reports: reports,
+        );
+
+    testWidgets('guests get no report button', (tester) async {
+      await tester.pumpWidget(tile(SampleReportsRepository(), user: null));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip(_en.reportThisReview), findsNothing);
+    });
+
+    testWidgets('authors cannot report their own review', (tester) async {
+      const author =
+          AppUser(id: 'u-someone-else', name: 'Kasun R.', email: 'k@x.lk');
+      await tester.pumpWidget(tile(SampleReportsRepository(), user: author));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip(_en.reportThisReview), findsNothing);
+      expect(find.text(_en.you), findsOneWidget);
+    });
+
+    testWidgets('sends the chosen reason and thanks the reporter',
+        (tester) async {
+      _phone(tester);
+      final reports = SampleReportsRepository();
+      await tester.pumpWidget(tile(reports));
+      await tester.tap(find.byTooltip(_en.reportThisReview));
+      await tester.pumpAndSettle();
+      expect(find.text(_en.reportSheetBody), findsOneWidget);
+
+      // Nothing is sent before a reason is picked.
+      await tester.tap(find.text(_en.submitReport));
+      await tester.pumpAndSettle();
+      expect(await reports.fetchOpen(), isEmpty);
+
+      await tester.tap(find.text(_en.reportReasonSpam));
+      await tester.pump();
+      await tester.tap(find.text(_en.submitReport));
+      await tester.pumpAndSettle();
+
+      final open = await reports.fetchOpen();
+      expect(open, hasLength(1));
+      expect(open.single.reviewId, 'r-other');
+      expect(open.single.reporterId, _user.id);
+      expect(open.single.reason, ReportReason.spam);
+      expect(find.text(_en.reportSheetBody), findsNothing);
+      expect(find.text(_en.reportSubmittedThankYou), findsOneWidget);
+    });
+
+    testWidgets('a failed send keeps the sheet open with an error',
+        (tester) async {
+      _phone(tester);
+      await tester.pumpWidget(tile(_FailingSubmitReports()));
+      await tester.tap(find.byTooltip(_en.reportThisReview));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(_en.reportReasonFake));
+      await tester.pump();
+      await tester.tap(find.text(_en.submitReport));
+      await tester.pumpAndSettle();
+
+      expect(find.text(_en.reportSheetBody), findsOneWidget);
+      expect(find.text(_en.couldNotSubmitReport), findsOneWidget);
+      expect(find.text(_en.reportSubmittedThankYou), findsNothing);
+    });
+  });
+
+  group('Profile sign-out', () {
+    Future<void> openDialog(WidgetTester tester) async {
+      final button = find.widgetWithText(OutlinedButton, _en.signOut);
+      // The sliver builds lazily: scroll it into being, then fully on screen.
+      await tester.scrollUntilVisible(button, 300,
+          scrollable: find.byType(Scrollable).first);
+      await tester.ensureVisible(button);
+      await tester.pumpAndSettle();
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(find.text(_en.signOutConfirmTitle), findsOneWidget);
+    }
+
+    testWidgets('cancel keeps the traveller signed in', (tester) async {
+      _phone(tester);
+      final auth = _RecordingAuth();
+      await tester.pumpWidget(_app(const ProfileScreen(), auth: auth));
+      await tester.pumpAndSettle();
+      await openDialog(tester);
+      await tester.tap(find.text(_en.cancel));
+      await tester.pumpAndSettle();
+
+      expect(auth.signedOut, isFalse);
+      expect(find.text(_en.signOutConfirmTitle), findsNothing);
+      expect(find.widgetWithText(OutlinedButton, _en.signOut), findsOneWidget);
+    });
+
+    testWidgets('confirming signs out', (tester) async {
+      _phone(tester);
+      final auth = _RecordingAuth();
+      await tester.pumpWidget(_app(const ProfileScreen(), auth: auth));
+      await tester.pumpAndSettle();
+      await openDialog(tester);
+      await tester.tap(find.widgetWithText(FilledButton, _en.signOut));
+      // Signed out, Profile shows its spinner until the router returns to
+      // Login, so the tree never settles.
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+
+      expect(auth.signedOut, isTrue);
+      expect(find.text(_en.signOutConfirmTitle), findsNothing);
+      expect(find.widgetWithText(OutlinedButton, _en.signOut), findsNothing);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    });
+  });
+
+  group('Forgot password', () {
+    Future<void> openDialog(WidgetTester tester, AuthRepository auth) async {
+      _phone(tester);
+      await tester.pumpWidget(
+          _app(const LoginScreen(), user: null, auth: auth));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(_en.forgotPassword));
+      await tester.pumpAndSettle();
+      expect(find.text(_en.resetYourPassword), findsOneWidget);
+    }
+
+    Finder dialogField() => find.descendant(
+        of: find.byType(AlertDialog), matching: find.byType(TextFormField));
+
+    testWidgets('checks the address, then confirms the link was sent',
+        (tester) async {
+      final auth = _RecordingAuth();
+      await openDialog(tester, auth);
+
+      await tester.enterText(dialogField(), 'not-an-email');
+      await tester.tap(find.text(_en.sendResetLink));
+      await tester.pumpAndSettle();
+      expect(find.text(_en.enterValidEmail), findsOneWidget);
+      expect(auth.resetEmails, isEmpty);
+
+      await tester.enterText(dialogField(), ' sanduni@example.com ');
+      await tester.tap(find.text(_en.sendResetLink));
+      await tester.pumpAndSettle();
+      expect(auth.resetEmails, ['sanduni@example.com']);
+      expect(find.text(_en.checkYourEmail), findsOneWidget);
+      expect(find.text(_en.resetLinkSent('sanduni@example.com')),
+          findsOneWidget);
+
+      await tester.tap(find.text(_en.done));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+    });
+
+    testWidgets('shows the service\'s reason when sending fails',
+        (tester) async {
+      await openDialog(tester, _RecordingAuth(failReset: true));
+      await tester.enterText(dialogField(), 'sanduni@example.com');
+      await tester.tap(find.text(_en.sendResetLink));
+      await tester.pumpAndSettle();
+      expect(find.text('Too many requests.'), findsOneWidget);
+      expect(find.text(_en.checkYourEmail), findsNothing);
+    });
+  });
+
   group('Overflow matrix (remaining screens)', () {
     const locales = [Locale('en'), Locale('si'), Locale('ta')];
     const widths = [320.0, 360.0, 390.0, 430.0];

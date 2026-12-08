@@ -80,7 +80,7 @@ flutter run -t lib/main_gallery.dart
 
 On web, URL parameters pick a section and state: `?page=type|colour|featured|cards|rating|controls&cat=beach&locale=si&reduced=1`.
 
-The same entry point also previews whole screens as a guest, for review captures: `?screen=home|category|search` (with the same `cat`, `locale` and `reduced` parameters, e.g. `?screen=category&cat=temples&locale=ta`).
+The same entry point also previews every app screen, for review captures: `?screen=<name>` (with the same `cat`, `locale` and `reduced` parameters, e.g. `?screen=category&cat=temples&locale=ta`). Add `&user=1` to preview signed-in screens as a preview user whose own actions stay in memory. The screen names and flags are in `lib/presentation/dev/screen_preview.dart` and `docs/redesign/phase-2/README.md`.
 
 ## Testing
 
