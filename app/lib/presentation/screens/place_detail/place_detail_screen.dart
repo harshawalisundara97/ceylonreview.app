@@ -97,8 +97,11 @@ class _PlaceDetailBody extends ConsumerWidget {
                       ),
                     ),
                   ),
+                  // The hero runs under the status bar, so the overlay
+                  // buttons start below the top safe-area inset (notch /
+                  // Dynamic Island).
                   Positioned(
-                    top: AppSpacing.xl,
+                    top: MediaQuery.paddingOf(context).top + AppSpacing.sm,
                     left: AppSpacing.gutter,
                     right: AppSpacing.gutter,
                     child: Row(
