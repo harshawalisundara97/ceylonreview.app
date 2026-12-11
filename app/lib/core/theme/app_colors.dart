@@ -2,8 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../domain/models/category.dart';
 
-/// Primary-family colors for one category in one brightness.
-/// Ported from `tokens/colors.css` in the design system.
+/// Primary-family colors for one category.
+///
+/// Ceylon Review is dark-only ("Nocturne Cinema"): category colours are used
+/// as *light in the scene* — kickers, hairlines, glows, pins, focus — while
+/// surfaces stay neutral. Values are the dark-mode category primaries from
+/// `tokens/colors.css`.
 class CategoryPalette {
   const CategoryPalette({
     required this.primary,
@@ -19,144 +23,75 @@ class CategoryPalette {
   final Color primaryContainer;
   final Color onPrimaryContainer;
 
-  /// Soft 8% tint of the category primary — screen washes, headers, chips.
+  /// Soft wash of the category colour over the ground — headers, chips.
   final Color tint;
   final Color tintStrong;
 }
 
-/// All color tokens of the Ceylon Review design system.
+/// All colour tokens of the Ceylon Review design system (v2, dark-only).
+/// See docs/superpowers/specs/2026-12-05-premium-immersive-redesign-design.md §3.1.
 abstract final class AppColors {
-  // ---- Brand constants ----
+  // ---- Ground & surfaces (Nocturne) ----
+  /// Behind heroes, map ocean, onboarding canvas.
+  static const bgDeep = Color(0xFF0E0F18);
+
+  /// Screen ground.
+  static const bg = Color(0xFF161826);
+
+  /// Sheets, raised panels.
+  static const surfaceRaised = Color(0xFF1B1D2A);
+
+  /// Cards, inputs, list rows.
+  static const surface = Color(0xFF232532);
+  static const surfaceHigh = Color(0xFF2B2E3D);
+  static const surfaceHighest = Color(0xFF343749);
+  static const surfaceBright = Color(0xFF3A3D4D);
+
+  /// 1px card edge.
+  static const hairline = Color(0xFF3F424D);
+  static const divider = Color(0xFF34364A);
+
+  // ---- Text (warm white) ----
+  static const textPrimary = Color(0xFFF2EFEA);
+
+  /// 68% warm white — ≥ 7:1 on [bg].
+  static const textSecondary = Color(0xADF2EFEA);
+
+  /// 52% warm white — meta only, ≥ 4.5:1 on [bg].
+  static const textMuted = Color(0x85F2EFEA);
+
+  // ---- Interface accent (Nocturne blurple) ----
+  /// Borders on primary actions, focus rings, progress fills.
+  static const accent = Color(0xFF9184D9);
+
+  /// Accent labels and icons, avatar fill, FAB.
+  static const accentBright = Color(0xFFB5ABFC);
+  static const onAccent = Color(0xFF1B1730);
+
+  // ---- Ratings & signals ----
+  static const star = Color(0xFFFFB951);
+  static const starEmpty = Color(0xFF3F424D);
+  static const positive = Color(0xFFA7DC7F);
+  static const negative = Color(0xFFFFB59C);
+  static const error = Color(0xFFFFB4AB);
+  static const onError = Color(0xFF690005);
+  static const errorContainer = Color(0xFF93000A);
+  static const scrim = Color(0x99000000);
+
+  // ---- Brand marks (logo / splash only) ----
   static const ceylonGreen = Color(0xFF0F6E56);
   static const goldenAmber = Color(0xFFEF9F27);
 
-  // ---- Accent (constant across categories) ----
-  static const accentLight = goldenAmber;
-  static const onAccentLight = Color(0xFF3D2600);
-  // Nocturne "accent bright" — UI accent (borders, focus, progress fill);
-  // distinct from the star/rating gold, which stays unchanged below.
-  static const accentDark = Color(0xFFB5ABFC);
-  // Nocturne base accent — outlined-button borders and focus rings; the
-  // bright shade above (accentDark) is for labels/icons on top of it.
-  static const accentBorderDark = Color(0xFF9184D9);
-  static const onAccentDark = Color(0xFF1B1730);
-  static const starLight = goldenAmber;
-  static const starEmptyLight = Color(0xFFDAD7CF);
-  static const starDark = Color(0xFFFFB951);
-  static const starEmptyDark = Color(0xFF3F424D); // matches Nocturne hairline
-
-  // ---- Neutral surfaces, light (warm, faint green undertone) ----
-  static const surfaceLight = Color(0xFFFCFBF7);
-  static const surfaceDimLight = Color(0xFFEFEDE6);
-  static const surfaceContainerLowestLight = Color(0xFFFFFFFF);
-  static const surfaceContainerLowLight = Color(0xFFF6F4EE);
-  static const surfaceContainerLight = Color(0xFFF1EEE7);
-  static const surfaceContainerHighLight = Color(0xFFEBE8E1);
-  static const surfaceContainerHighestLight = Color(0xFFE5E2DB);
-  static const onSurfaceLight = Color(0xFF1A1C19);
-  static const onSurfaceVariantLight = Color(0xFF44483F);
-  static const outlineLight = Color(0xFF757A70);
-  static const outlineVariantLight = Color(0xFFDAD7CF);
-
-  // ---- Neutral surfaces, dark ----
-  // Sourced from the "Nocturne" design system
-  // (design_handoff_ceylonreview_mobile/README.md). Dark is now the app
-  // default (ThemeModeNotifier); light stays available via the Profile
-  // toggle. surfaceContainerLowest/Low both carry Nocturne's single
-  // "surface" (#232532) — cards, inputs, nav bar and list rows all use it,
-  // the spec does not distinguish sub-levels for them.
-  static const surfaceDark = Color(0xFF161826); // Nocturne "bg"
-  static const surfaceBrightDark = Color(0xFF3A3D4D);
-  static const surfaceContainerLowestDark = Color(0xFF232532); // "surface"
-  static const surfaceContainerLowDark = Color(0xFF232532); // "surface"
-  static const surfaceContainerDark = Color(0xFF1B1D2A); // "surface raised"
-  static const surfaceContainerHighDark = Color(0xFF2B2E3D);
-  static const surfaceContainerHighestDark = Color(0xFF343749);
-  static const onSurfaceDark = Color(0xFFE9E9ED); // "text primary"
-  static const onSurfaceVariantDark = Color(0xFF9A9CA8); // "text secondary"
-  static const outlineDark = Color(0xFF3F424D); // "hairline"
-  static const outlineVariantDark = Color(0xFF34364A); // "divider"
-
-  // ---- Semantic ----
-  static const successLight = Color(0xFF2E7D49);
-  static const errorLight = Color(0xFFB3261E);
-  static const errorContainerLight = Color(0xFFF9DEDC);
-  static const errorDark = Color(0xFFFFB4AB);
-  static const errorContainerDark = Color(0xFF93000A);
-  static const info = Color(0xFF00788F);
-
-  static const scrimLight = Color(0x73101714);
-  static const scrimDark = Color(0x99000000);
-
-  // ---- Category palettes, light ----
-  static const _light = <PlaceCategory, CategoryPalette>{
+  // ---- Category palettes ----
+  static const _palettes = <PlaceCategory, CategoryPalette>{
+    // "All" uses the interface accent so the home context reads as brand.
     PlaceCategory.home: CategoryPalette(
-      primary: ceylonGreen,
-      onPrimary: Color(0xFFFFFFFF),
-      primaryContainer: Color(0xFFB9F0DC),
-      onPrimaryContainer: Color(0xFF00210F),
-      tint: Color(0xFFE5F4EE),
-      tintStrong: Color(0xFFCDEBE0),
-    ),
-    PlaceCategory.food: CategoryPalette(
-      primary: Color(0xFFC0512C),
-      onPrimary: Color(0xFFFFFFFF),
-      primaryContainer: Color(0xFFFFDBCE),
-      onPrimaryContainer: Color(0xFF3A0B00),
-      tint: Color(0xFFFBEBE4),
-      tintStrong: Color(0xFFF7D8CB),
-    ),
-    PlaceCategory.nature: CategoryPalette(
-      primary: Color(0xFF43811F),
-      onPrimary: Color(0xFFFFFFFF),
-      primaryContainer: Color(0xFFC2F0A0),
-      onPrimaryContainer: Color(0xFF0E2600),
-      tint: Color(0xFFEAF4E1),
-      tintStrong: Color(0xFFD7ECC4),
-    ),
-    PlaceCategory.beach: CategoryPalette(
-      primary: Color(0xFF00788F),
-      onPrimary: Color(0xFFFFFFFF),
-      primaryContainer: Color(0xFFABEDFB),
-      onPrimaryContainer: Color(0xFF001F26),
-      tint: Color(0xFFE1F3F7),
-      tintStrong: Color(0xFFC2E9F1),
-    ),
-    PlaceCategory.hotels: CategoryPalette(
-      primary: Color(0xFF7A4F9E),
-      onPrimary: Color(0xFFFFFFFF),
-      primaryContainer: Color(0xFFEDDCFF),
-      onPrimaryContainer: Color(0xFF2A004E),
-      tint: Color(0xFFF3ECF9),
-      tintStrong: Color(0xFFE6D7F3),
-    ),
-    PlaceCategory.temples: CategoryPalette(
-      primary: Color(0xFF9A5B00),
-      onPrimary: Color(0xFFFFFFFF),
-      primaryContainer: Color(0xFFFFDDB3),
-      onPrimaryContainer: Color(0xFF301400),
-      tint: Color(0xFFF8EEDF),
-      tintStrong: Color(0xFFF1DEC0),
-    ),
-    PlaceCategory.shopping: CategoryPalette(
-      primary: Color(0xFFB11A60),
-      onPrimary: Color(0xFFFFFFFF),
-      primaryContainer: Color(0xFFFFD9E5),
-      onPrimaryContainer: Color(0xFF3E0021),
-      tint: Color(0xFFFBE9F1),
-      tintStrong: Color(0xFFF6D3E2),
-    ),
-  };
-
-  // ---- Category palettes, dark ----
-  static const _dark = <PlaceCategory, CategoryPalette>{
-    PlaceCategory.home: CategoryPalette(
-      primary: Color(0xFF6FD9B6),
-      onPrimary: Color(0xFF00382A),
-      primaryContainer: Color(0xFF005140),
-      onPrimaryContainer: Color(0xFF8FF5D2),
-      tint: Color(0xFF18241F),
-      tintStrong: Color(0xFF21332B),
+      primary: accentBright,
+      onPrimary: onAccent,
+      primaryContainer: Color(0xFF3B3566),
+      onPrimaryContainer: Color(0xFFE6E0FF),
+      tint: Color(0xFF1D1D30),
+      tintStrong: Color(0xFF26263F),
     ),
     PlaceCategory.food: CategoryPalette(
       primary: Color(0xFFFFB59C),
@@ -208,10 +143,11 @@ abstract final class AppColors {
     ),
   };
 
-  static CategoryPalette paletteOf(PlaceCategory category, Brightness b) =>
-      (b == Brightness.light ? _light : _dark)[category]!;
+  static CategoryPalette paletteOf(PlaceCategory category) =>
+      _palettes[category]!;
 
-  /// The marker / chip color identifying a category, independent of the
-  /// active theme (always the light-mode primary for recognizability).
-  static Color seedOf(PlaceCategory category) => _light[category]!.primary;
+  /// The colour identifying a category everywhere (kickers, hairlines, pins,
+  /// glows) — independent of which category is currently active.
+  static Color categoryColor(PlaceCategory category) =>
+      _palettes[category]!.primary;
 }

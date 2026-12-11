@@ -374,9 +374,6 @@ class AppLocalizationsSi extends AppLocalizations {
   }
 
   @override
-  String get darkMode => 'අඳුරු තේමාව';
-
-  @override
   String get language => 'භාෂාව';
 
   @override

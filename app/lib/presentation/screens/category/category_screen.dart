@@ -35,7 +35,7 @@ class CategoryScreen extends ConsumerWidget {
         ? null
         : latlong.LatLng(position.latitude, position.longitude);
 
-    final seed = AppColors.seedOf(category);
+    final seed = AppColors.categoryColor(category);
     final wash = tokens.categoryTintStrong;
 
     Widget header([int? placeCount, int? reviewCount]) => Container(
