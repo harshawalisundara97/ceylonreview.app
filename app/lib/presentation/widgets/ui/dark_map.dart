@@ -7,9 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../domain/models/category.dart';
 import '../category_pill_row.dart';
-
-/// OpenStreetMap's standard tile server (free; attribution required).
-const osmTiles = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+import '../osm_attribution.dart';
 
 /// Remaps a light OSM tile into the Nocturne ground: luminance is inverted
 /// and laid between the screen colour (#161826, land) and a soft
@@ -22,40 +20,19 @@ const darkTileMatrix = <double>[
   0, 0, 0, 1, 0,
 ];
 
-/// OSM tiles drawn through [darkTileMatrix].
+/// OSM tiles drawn through [darkTileMatrix]. Every map that uses it must
+/// also show [OsmAttribution].
 class DarkTileLayer extends StatelessWidget {
   const DarkTileLayer({super.key});
 
   @override
   Widget build(BuildContext context) {
     return TileLayer(
-      urlTemplate: osmTiles,
+      urlTemplate: osmTileUrlTemplate,
       userAgentPackageName: 'com.ceylonreview.ceylon_review',
       tileBuilder: (context, tile, _) => ColorFiltered(
         colorFilter: const ColorFilter.matrix(darkTileMatrix),
         child: tile,
-      ),
-    );
-  }
-}
-
-/// A small "© OpenStreetMap contributors" credit for map surfaces.
-class OsmCredit extends StatelessWidget {
-  const OsmCredit({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.bgDeep.withValues(alpha: 0.7),
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-        child: Text(
-          '© OpenStreetMap contributors',
-          style: TextStyle(fontSize: 10, color: AppColors.textSecondary),
-        ),
       ),
     );
   }
@@ -146,6 +123,5 @@ class _PinPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_PinPainter old) =>
-      old.color != color || old.glow != glow;
+  bool shouldRepaint(_PinPainter old) => old.color != color || old.glow != glow;
 }

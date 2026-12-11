@@ -261,11 +261,12 @@ PlaceDetail ─► WriteReview, PhotoViewer, Delete-place dialog (admin), Report
 
 ## Map-fix branch
 
-`fix/map-attribution-hero-safe-area` is unmerged and touches `map_screen.dart`, `place_detail_screen.dart` and `add_place_screen.dart`, and adds `url_launcher` plus an `OsmAttribution` widget. As agreed, the branches stay separate:
-- **Place Details:** the redesign uses `SliverAppBar`'s safe-area-aware leading and actions, so the fix's one-line change is no longer needed. Keep the redesign's version when merging.
-- **Map and Add Place:** the redesign does not add its own attribution, so the fix stays the single source of it. Merging means adding `const OsmAttribution()` as the last map child, as the fix branch does.
-- **Recommended order:** merge the fix branch first, then resolve the conflicts on this branch.
-- **`url_launcher`:** added here for Directions (D4). The fix branch adds the same dependency line.
+`fix/map-attribution-hero-safe-area` is merged into this branch. How the two came together:
+- **Place Details:** the redesign's `SliverAppBar` already keeps the hero buttons below the status bar, so the redesign's version stays.
+- **Attribution:** the interim `OsmCredit` is gone. Every OSM map (street map, Add Place, the Place Details mini map) shows the fix's `OsmAttribution`, linked to openstreetmap.org/copyright. It uses the compact `OsmAttribution.badge()` form, positioned by each screen, which wraps rather than spilling past the map at large text sizes. The island view draws Natural Earth outlines (public domain), so it needs no OSM credit.
+- **Add-place button:** the redesign's glass button sits above the card carousel, clear of the nav bar, so the fix's FAB lift is not needed.
+- **Tests:** the fix's safe-area and attribution tests now target the redesigned screens: they switch the map to Streets, find the glass add-place button, and check that the Add Place credit stays inside the map.
+- **`url_launcher`:** both branches added the same dependency line.
 
 ## Note on the 3D island map
 

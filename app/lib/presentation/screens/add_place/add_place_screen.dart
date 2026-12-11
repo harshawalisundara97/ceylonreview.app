@@ -20,6 +20,7 @@ import '../../widgets/category_pill_row.dart';
 import '../../widgets/filters_bottom_sheet.dart' show categoryHasPricing;
 import '../../widgets/section_header.dart';
 import '../../widgets/ui/choice_row.dart';
+import '../../widgets/osm_attribution.dart';
 import '../../widgets/ui/dark_map.dart';
 import '../../widgets/ui/glass.dart';
 import '../place_detail/place_detail_screen.dart';
@@ -457,7 +458,10 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
                           ),
                         ),
                         const Positioned(
-                            right: 6, bottom: 6, child: OsmCredit()),
+                            left: AppSpacing.xs,
+                            right: AppSpacing.xs,
+                            bottom: AppSpacing.xs,
+                            child: OsmAttribution.badge()),
                       ]),
                     ),
                   ),

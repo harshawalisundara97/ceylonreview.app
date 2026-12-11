@@ -21,6 +21,7 @@ import '../../l10n/display_format.dart';
 import '../../widgets/category_pill_row.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/ui/cinematic_image.dart';
+import '../../widgets/osm_attribution.dart';
 import '../../widgets/ui/dark_map.dart';
 import '../../widgets/ui/glass.dart';
 import '../../widgets/ui/island_diorama.dart';
@@ -337,9 +338,10 @@ class _MapScreenState extends ConsumerState<MapScreen>
           ),
         if (_mode == MapMode.streets)
           Positioned(
+            left: 6,
             right: 6,
             bottom: bottomInset + carouselHeight + 2,
-            child: const OsmCredit(),
+            child: const OsmAttribution.badge(),
           ),
         Positioned(
           left: 0,

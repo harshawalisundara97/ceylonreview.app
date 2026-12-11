@@ -29,6 +29,7 @@ import '../../widgets/save_toggle.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/ui/category_glow.dart';
 import '../../widgets/ui/cinematic_image.dart';
+import '../../widgets/osm_attribution.dart';
 import '../../widgets/ui/dark_map.dart';
 import '../../widgets/ui/glass.dart';
 import '../../widgets/ui/rating_block.dart';
@@ -719,7 +720,6 @@ class _LocationPreview extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const Positioned(right: 6, bottom: 6, child: OsmCredit()),
                   Positioned.fill(
                     child: Material(
                       type: MaterialType.transparency,
@@ -732,6 +732,12 @@ class _LocationPreview extends StatelessWidget {
                       ),
                     ),
                   ),
+                  // Above the directions tap area, so the credit's link works.
+                  const Positioned(
+                      left: AppSpacing.xs,
+                      right: AppSpacing.xs,
+                      bottom: AppSpacing.xs,
+                      child: OsmAttribution.badge()),
                 ]),
               ),
             ),
