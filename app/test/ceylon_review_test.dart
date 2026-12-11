@@ -1704,9 +1704,8 @@ void main() {
     const navBarHeight = 92.0;
     const navKey = Key('test-nav-bar');
 
-    // One call site, so PR #50's AppTheme.of(category) signature is a
-    // one-line change here.
-    ThemeData testTheme() => AppTheme.of(PlaceCategory.home, Brightness.light);
+    // One call site for the theme these tests use.
+    ThemeData testTheme() => AppTheme.of(PlaceCategory.home);
 
     void useNotchedPhone(WidgetTester tester, {double width = 390}) {
       tester.view.devicePixelRatio = 3;
