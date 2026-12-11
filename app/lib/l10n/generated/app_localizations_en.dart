@@ -565,6 +565,36 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get photoComingSoon => 'Photo coming soon';
+
+  @override
+  String photoBy(String author) {
+    return 'Photo: $author';
+  }
+
+  @override
+  String get photoCredits => 'Photo credits';
+
+  @override
+  String get photoCreditsIntro =>
+      'Place photos are used under their licences. Tap one for its source and licence.';
+
+  @override
+  String get photoLicence => 'Licence';
+
+  @override
+  String get photoSource => 'Source';
+
+  @override
+  String get copyCredit => 'Copy credit';
+
+  @override
+  String get creditCopied => 'Credit copied';
+
+  @override
+  String get noPhotoCredits => 'No credited photos yet.';
+
+  @override
   String homeKickerNear(String weekday, String district) {
     return '$weekday · $district';
   }

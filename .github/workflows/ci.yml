@@ -48,3 +48,24 @@ jobs:
 
       - name: Run tests
         run: flutter test
+
+  migrations:
+    name: Photo pipeline & migration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Pillow
+        # PostgreSQL server binaries and psql ship with the runner image.
+        run: sudo apt-get install -y --no-install-recommends python3-pil
+
+      - name: Pipeline unit tests (offline)
+        run: python3 -m unittest discover -s tools/place_images -p 'test_*.py' -v
+
+      - name: Migration, rollback and RLS tests (throwaway local PostgreSQL)
+        run: supabase/tests/run_local.sh

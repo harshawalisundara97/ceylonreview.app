@@ -563,6 +563,36 @@ class AppLocalizationsSi extends AppLocalizations {
   }
 
   @override
+  String get photoComingSoon => 'ඡායාරූපය ඉක්මනින්';
+
+  @override
+  String photoBy(String author) {
+    return 'ඡායාරූපය: $author';
+  }
+
+  @override
+  String get photoCredits => 'ඡායාරූප කර්තෘත්වය';
+
+  @override
+  String get photoCreditsIntro =>
+      'ස්ථාන ඡායාරූප ඒවායේ බලපත්‍ර යටතේ භාවිත කෙරේ. මූලාශ්‍රය සහ බලපත්‍රය බැලීමට ඡායාරූපයක් තට්ටු කරන්න.';
+
+  @override
+  String get photoLicence => 'බලපත්‍රය';
+
+  @override
+  String get photoSource => 'මූලාශ්‍රය';
+
+  @override
+  String get copyCredit => 'කර්තෘත්වය පිටපත් කරන්න';
+
+  @override
+  String get creditCopied => 'පිටපත් කළා';
+
+  @override
+  String get noPhotoCredits => 'තවම ඡායාරූප නැත.';
+
+  @override
   String homeKickerNear(String weekday, String district) {
     return '$weekday · $district';
   }

@@ -35,6 +35,7 @@ import '../category/category_screen.dart';
 import '../place_detail/place_detail_screen.dart';
 import '../search/search_screen.dart';
 import '../../widgets/ui/rating_inline.dart';
+import '../../widgets/place_photo.dart';
 
 /// Home / Discover. Each section has its own composition so nothing reads
 /// as a repeated card grid: header, search bar, a 3D featured carousel,
@@ -336,8 +337,8 @@ class _MoodTiles extends ConsumerWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    CinematicImage(
-                      url: photo?.imageUrl ?? '',
+                    PlacePhoto(
+                      place: photo,
                       glowColor: color,
                       scrim: Scrim.card,
                     ),
@@ -474,8 +475,8 @@ class _RankedRow extends StatelessWidget {
                       top: 0,
                       bottom: 0,
                       width: photoWidth,
-                      child: CinematicImage(
-                        url: place.imageUrl,
+                      child: PlacePhoto(
+                        place: place,
                         glowColor: color,
                         hairline: color,
                         borderRadius: BorderRadius.circular(AppRadius.tile),
@@ -788,8 +789,8 @@ class _MosaicTile extends StatelessWidget {
           SizedBox(
             height: imageHeight,
             width: double.infinity,
-            child: CinematicImage(
-              url: place.imageUrl,
+            child: PlacePhoto(
+              place: place,
               glowColor: color,
               hairline: color,
             ),

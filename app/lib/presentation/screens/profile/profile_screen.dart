@@ -25,6 +25,7 @@ import '../../widgets/ui/reveal.dart';
 import '../../widgets/ui/skeleton.dart';
 import '../../widgets/user_avatar.dart';
 import '../leaderboard/leaderboard_screen.dart';
+import '../photo_credits/photo_credits_screen.dart';
 import '../moderation/moderation_screen.dart';
 import '../place_detail/place_detail_screen.dart';
 
@@ -447,6 +448,13 @@ class _Settings extends ConsumerWidget {
         title: l10n.leaderboard,
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => const LeaderboardScreen()),
+        ),
+      ),
+      _SettingsRow(
+        icon: Icons.photo_library_outlined,
+        title: l10n.photoCredits,
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const PhotoCreditsScreen()),
         ),
       ),
       if (isAdmin)

@@ -36,6 +36,7 @@ class CinematicImage extends StatelessWidget {
     this.alignment = Alignment.center,
     this.overlay,
     this.semanticLabel,
+    this.placeholder,
   });
 
   final String url;
@@ -52,6 +53,10 @@ class CinematicImage extends StatelessWidget {
   /// Content laid over the photo and scrim (fills the box).
   final Widget? overlay;
   final String? semanticLabel;
+
+  /// Shown when there is no [url] or it fails to load, in place of the
+  /// default category glow. Loading still shows the glow.
+  final Widget? placeholder;
 
   /// Swappable so widget tests can avoid the platform cache plugins.
   @visibleForTesting
@@ -91,9 +96,10 @@ class CinematicImage extends StatelessWidget {
     final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 2.0;
     final gradient = _scrims[scrim];
 
-    Widget fallback() => _GlowPlaceholder(
+    Widget glow() => _GlowPlaceholder(
           color: glowColor ?? tokens.categoryColor,
         );
+    Widget fallback() => placeholder ?? glow();
 
     final content = LayoutBuilder(
       builder: (context, constraints) {
@@ -122,7 +128,7 @@ class CinematicImage extends StatelessWidget {
                   return Stack(
                     fit: StackFit.expand,
                     children: [
-                      fallback(),
+                      glow(),
                       AnimatedOpacity(
                         opacity: frame == null ? 0 : 1,
                         duration: AppMotion.medium,

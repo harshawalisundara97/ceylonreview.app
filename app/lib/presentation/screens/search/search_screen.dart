@@ -26,6 +26,7 @@ import '../add_place/add_place_screen.dart';
 import '../place_detail/place_detail_screen.dart';
 import 'recent_searches.dart';
 import '../../widgets/ui/rating_inline.dart';
+import '../../widgets/place_photo.dart';
 
 /// Search & Filters: an auto-focused field (it flies in from Home's search
 /// bar), inline filters on the shared [placeFiltersProvider], and three
@@ -472,8 +473,8 @@ class _ResultRow extends StatelessWidget {
             children: [
               SizedBox.square(
                 dimension: 64,
-                child: CinematicImage(
-                  url: place.imageUrl,
+                child: PlacePhoto(
+                  place: place,
                   glowColor: color,
                   hairline: color,
                   borderRadius: BorderRadius.circular(AppRadius.xs),
