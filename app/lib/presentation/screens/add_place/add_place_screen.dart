@@ -13,6 +13,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../domain/models/category.dart';
 import '../../l10n/category_labels.dart';
 import '../../widgets/filters_bottom_sheet.dart' show categoryHasPricing;
+import '../../widgets/osm_attribution.dart';
 import '../place_detail/place_detail_screen.dart';
 
 /// Form for adding a community place: details, optional photo
@@ -320,8 +321,7 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
                   ),
                   children: [
                     TileLayer(
-                      urlTemplate:
-                          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                      urlTemplate: osmTileUrlTemplate,
                       userAgentPackageName: 'com.ceylonreview.ceylon_review',
                     ),
                     if (_pin != null)
@@ -334,6 +334,10 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
                               size: 40, color: theme.colorScheme.primary),
                         ),
                       ]),
+                    const OsmAttribution(
+                      alignment: Alignment.bottomRight,
+                      respectSafeArea: false,
+                    ),
                   ],
                 ),
               ),
