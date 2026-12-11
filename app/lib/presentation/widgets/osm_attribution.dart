@@ -25,12 +25,22 @@ class OsmAttribution extends StatelessWidget {
     super.key,
     this.alignment = Alignment.bottomLeft,
     this.respectSafeArea = true,
-  });
+  }) : badge = false;
+
+  /// The credit at the right, for a map that positions it itself: give it
+  /// both side insets (e.g. `Positioned(left:, right:, bottom:)`) and it
+  /// keeps to its text's width, wrapping rather than spilling past the
+  /// map's left edge at large text sizes.
+  const OsmAttribution.badge({super.key})
+      : alignment = Alignment.bottomRight,
+        respectSafeArea = false,
+        badge = true;
 
   static const text = '© OpenStreetMap contributors';
 
   final Alignment alignment;
   final bool respectSafeArea;
+  final bool badge;
 
   static Future<void> openCopyright() =>
       launchUrl(osmCopyrightUri, mode: LaunchMode.externalApplication);
@@ -41,33 +51,38 @@ class OsmAttribution extends StatelessWidget {
     final scheme = theme.colorScheme;
     final radius = BorderRadius.circular(AppRadius.sm);
 
-    final credit = Align(
-      alignment: alignment,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xs),
-        child: Material(
-          color: scheme.surface.withValues(alpha: 0.85),
-          borderRadius: radius,
-          child: InkWell(
-            borderRadius: radius,
-            onTap: openCopyright,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-              child: Semantics(
-                link: true,
-                child: Text(
-                  text,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: scheme.onSurface,
-                    decoration: TextDecoration.underline,
-                    decorationColor: scheme.onSurface,
-                  ),
-                ),
+    final label = Material(
+      color: scheme.surface.withValues(alpha: 0.85),
+      borderRadius: radius,
+      child: InkWell(
+        borderRadius: radius,
+        onTap: openCopyright,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+          child: Semantics(
+            link: true,
+            child: Text(
+              text,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: scheme.onSurface,
+                decoration: TextDecoration.underline,
+                decorationColor: scheme.onSurface,
               ),
             ),
           ),
         ),
+      ),
+    );
+    if (badge) {
+      return Align(alignment: alignment, heightFactor: 1, child: label);
+    }
+
+    final credit = Align(
+      alignment: alignment,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.xs),
+        child: label,
       ),
     );
 

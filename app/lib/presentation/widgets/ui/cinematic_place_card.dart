@@ -3,12 +3,13 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n_ext.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/theme/app_theme.dart';
 import '../../../domain/models/place.dart';
 import '../../l10n/category_labels.dart';
+import '../../l10n/display_format.dart';
 import '../section_header.dart';
 import 'cinematic_image.dart';
 import 'depth_card.dart';
+import 'rating_inline.dart';
 
 /// Portrait "film still" card for featured destinations: full-bleed photo,
 /// category light glowing beneath the card, dotted kicker, serif name and a
@@ -38,7 +39,6 @@ class CinematicPlaceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final tokens = context.tokens;
     final l10n = context.l10n;
     final color = AppColors.categoryColor(place.category);
 
@@ -51,7 +51,7 @@ class CinematicPlaceCard extends StatelessWidget {
     if (heroTag != null) photo = Hero(tag: heroTag!, child: photo);
 
     final meta = [
-      if (distanceKm != null) '${distanceKm!.toStringAsFixed(1)} km',
+      if (distanceKm != null) formatDistanceKm(distanceKm!),
       place.district,
     ].join(' · ');
 
@@ -108,16 +108,20 @@ class CinematicPlaceCard extends StatelessWidget {
                 const SizedBox(height: AppSpacing.md),
                 Row(
                   children: [
-                    Icon(Icons.star_rounded, size: 16, color: tokens.star),
-                    const SizedBox(width: 4),
-                    Text(place.ratingLabel,
-                        style: theme.textTheme.labelLarge
-                            ?.copyWith(color: AppColors.textPrimary)),
+                    RatingInline(
+                      place: place,
+                      starSize: 16,
+                      style: theme.textTheme.labelLarge
+                          ?.copyWith(color: AppColors.textPrimary),
+                    ),
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        '${l10n.nReviews(place.reviewCountLabel)}'
-                        '${meta.isEmpty ? '' : ' · $meta'}',
+                        [
+                          if (place.isRated)
+                            reviewsLabel(l10n, place.reviewCount),
+                          if (meta.isNotEmpty) meta,
+                        ].join(' · '),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.labelMedium

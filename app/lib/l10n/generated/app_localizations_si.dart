@@ -561,4 +561,377 @@ class AppLocalizationsSi extends AppLocalizations {
   String reviewIdLabel(String id) {
     return 'සමාලෝචනය $id';
   }
+
+  @override
+  String homeKickerNear(String weekday, String district) {
+    return '$weekday · $district';
+  }
+
+  @override
+  String get exploreByMood => 'මනෝභාවය අනුව ගවේෂණය කරන්න';
+
+  @override
+  String get topRatedOnTheIsland => 'දිවයිනේ ඉහළම ශ්‍රේණිගත';
+
+  @override
+  String get nearYou => 'ඔබ අසල';
+
+  @override
+  String get nearYouLocationTitle => 'ඔබ අසල ඇති දේ බලන්න';
+
+  @override
+  String get nearYouLocationBody =>
+      'සැබෑ දුර සහ ඔබට ආසන්නම ස්ථාන බැලීමට ස්ථානය සක්‍රිය කරන්න.';
+
+  @override
+  String get turnOnLocation => 'ස්ථානය සක්‍රිය කරන්න';
+
+  @override
+  String get recentSearches => 'මෑත සෙවීම්';
+
+  @override
+  String get popularRightNow => 'දැන් ජනප්‍රිය';
+
+  @override
+  String get clearRecentSearches => 'මකන්න';
+
+  @override
+  String nMatches(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ගැළපීම් $count',
+      one: 'ගැළපීම් 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noPlacesMatchFilters => 'මෙම පෙරහන්වලට ගැළපෙන ස්ථාන නැත.';
+
+  @override
+  String get resetFilters => 'පෙරහන් යළි සකසන්න';
+
+  @override
+  String get sortRating => 'ශ්‍රේණිගත කිරීම';
+
+  @override
+  String get sortNearest => 'ආසන්නම';
+
+  @override
+  String get showAllCategories => 'සියලු ප්‍රවර්ග පෙන්වන්න';
+
+  @override
+  String get oneReview => 'සමාලෝචන 1';
+
+  @override
+  String get readMore => 'තවත් කියවන්න';
+
+  @override
+  String get showLess => 'අඩුවෙන් පෙන්වන්න';
+
+  @override
+  String get reportSheetBody =>
+      'ගැටලුව කුමක්දැයි අපට කියන්න. සෑම වාර්තාවක්ම පරිපාලකයෙකු සමාලෝචනය කරයි.';
+
+  @override
+  String photoNofM(int index, int count) {
+    return 'ඡායාරූප $count න් $index වැන්න';
+  }
+
+  @override
+  String get close => 'වසන්න';
+
+  @override
+  String get tryAgain => 'නැවත උත්සාහ කරන්න';
+
+  @override
+  String get goBack => 'ආපසු යන්න';
+
+  @override
+  String get signInToSave => 'ස්ථාන සුරැකීමට පුරනය වන්න.';
+
+  @override
+  String get couldNotUpdateSaved =>
+      'සුරැකි ලැයිස්තුව යාවත්කාලීන කළ නොහැකි විය. නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get savePlace => 'ස්ථානය සුරකින්න';
+
+  @override
+  String get removeFromSaved => 'සුරැකි ලැයිස්තුවෙන් ඉවත් කරන්න';
+
+  @override
+  String get about => 'විස්තරය';
+
+  @override
+  String get details => 'තොරතුරු';
+
+  @override
+  String get location => 'ස්ථානය';
+
+  @override
+  String get openInMaps => 'සිතියමේ විවෘත කරන්න';
+
+  @override
+  String get couldNotOpenMaps => 'සිතියම් යෙදුමක් විවෘත කළ නොහැකි විය.';
+
+  @override
+  String get directions => 'මඟ පෙන්වීම';
+
+  @override
+  String get ratingWord1 => 'දුර්වලයි';
+
+  @override
+  String get ratingWord2 => 'සාමාන්‍යයි';
+
+  @override
+  String get ratingWord3 => 'හොඳයි';
+
+  @override
+  String get ratingWord4 => 'ඉතා හොඳයි';
+
+  @override
+  String get ratingWord5 => 'විශිෂ්ටයි';
+
+  @override
+  String nStars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'තරු $count',
+      one: 'තරු 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get howWasIt => 'එය කෙසේද?';
+
+  @override
+  String get change => 'වෙනස් කරන්න';
+
+  @override
+  String get addPhotos => 'ඡායාරූප එක් කරන්න';
+
+  @override
+  String get signInToAddPhotos =>
+      'ඔබේ සමාලෝචනයට ඡායාරූප එක් කිරීමට පුරනය වන්න.';
+
+  @override
+  String get removePhoto => 'ඡායාරූපය ඉවත් කරන්න';
+
+  @override
+  String nMoreCharacters(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'තවත් අකුරු $count ක් අවශ්‍යයි',
+      one: 'තවත් අකුරක් අවශ්‍යයි',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get readyToPost => 'පළ කිරීමට සූදානම්.';
+
+  @override
+  String get couldNotPostReview =>
+      'ඔබේ සමාලෝචනය පළ කළ නොහැකි විය. සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get writeAnother => 'තවත් එකක් ලියන්න';
+
+  @override
+  String yourPointsAndRank(int points, int rank) {
+    return 'ඔබට ලකුණු $points ක් ඇති අතර ශ්‍රේණිය #$rank වේ.';
+  }
+
+  @override
+  String get points => 'ලකුණු';
+
+  @override
+  String get yourRank => 'ඔබේ ශ්‍රේණිය';
+
+  @override
+  String get searchPlaces => 'ස්ථාන සොයන්න';
+
+  @override
+  String stepNofM(int index, int count) {
+    return 'පියවර $count න් $index';
+  }
+
+  @override
+  String get next => 'ඊළඟ';
+
+  @override
+  String get back => 'ආපසු';
+
+  @override
+  String get skip => 'මඟ හරින්න';
+
+  @override
+  String get savedEmptyTitle => 'තවම කිසිවක් සුරැක නැත';
+
+  @override
+  String get savedEmptyBody =>
+      'ඕනෑම ස්ථානයක පිටු සලකුණ තට්ටු කර එය මෙහි තබා ගන්න.';
+
+  @override
+  String get explorePlaces => 'ස්ථාන ගවේෂණය කරන්න';
+
+  @override
+  String get couldNotLoadSaved => 'ඔබ සුරැකි ස්ථාන පූරණය කළ නොහැකි විය.';
+
+  @override
+  String placeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ස්ථාන $count',
+      one: 'ස්ථාන 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rank => 'ශ්‍රේණිය';
+
+  @override
+  String get explored => 'ගවේෂණය කළ';
+
+  @override
+  String categoriesExplored(int count, int total) {
+    return 'කාණ්ඩ $total න් $count';
+  }
+
+  @override
+  String get notYetExplored => 'තවම ගවේෂණය කර නැත';
+
+  @override
+  String nReviewsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'සමාලෝචන $count',
+      one: 'සමාලෝචන 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings => 'සැකසුම්';
+
+  @override
+  String get signOutConfirmTitle => 'වරනය වන්නද?';
+
+  @override
+  String get signOutConfirmBody =>
+      'ඔබේ ඊමේල් සහ මුරපදය සමඟ ඕනෑම වේලාවක නැවත පුරනය විය හැක.';
+
+  @override
+  String get topReviewers => 'ප්‍රමුඛ සමාලෝචකයින්';
+
+  @override
+  String movedUp(int count) {
+    return 'ඊයේ සිට $count කින් ඉහළට';
+  }
+
+  @override
+  String movedDown(int count) {
+    return 'ඊයේ සිට $count කින් පහළට';
+  }
+
+  @override
+  String rankNumber(int rank) {
+    return 'ශ්‍රේණිය $rank';
+  }
+
+  @override
+  String get signIn => 'පුරනය වන්න';
+
+  @override
+  String get register => 'ලියාපදිංචි වන්න';
+
+  @override
+  String get showPassword => 'මුරපදය පෙන්වන්න';
+
+  @override
+  String get hidePassword => 'මුරපදය සඟවන්න';
+
+  @override
+  String get resetPasswordBody =>
+      'ඔබ ලියාපදිංචි වූ ඊමේල් ලිපිනය ඇතුළත් කරන්න, අපි යළි පිහිටුවීමේ සබැඳියක් එවන්නෙමු.';
+
+  @override
+  String get setNewPasswordBody => 'අවම වශයෙන් අකුරු 6 ක නව මුරපදයක් තෝරන්න.';
+
+  @override
+  String get mapIsland => 'දිවයින';
+
+  @override
+  String get mapStreets => 'වීදි';
+
+  @override
+  String get showWholeIsland => 'මුළු දිවයිනම පෙන්වන්න';
+
+  @override
+  String get myLocation => 'මගේ ස්ථානය';
+
+  @override
+  String get noPlacesInCategory => 'මෙහි තවම ස්ථාන නැත.';
+
+  @override
+  String get placeBasics => 'මූලික තොරතුරු';
+
+  @override
+  String get moderationEmptyBody => 'ප්‍රජාවේ වාර්තා මෙහි දිස් වේ.';
+
+  @override
+  String get deleteReviewConfirmTitle => 'මෙම සමාලෝචනය මකන්නද?';
+
+  @override
+  String get deleteReviewConfirmBody =>
+      'සමාලෝචනය සහ එහි ඡායාරූප සියලු දෙනාටම ඉවත් වේ. මෙය අහෝසි කළ නොහැක.';
+
+  @override
+  String get couldNotResolveReport =>
+      'වාර්තාව යාවත්කාලීන කළ නොහැකි විය. නැවත උත්සාහ කරන්න.';
+
+  @override
+  String get reportedReview => 'වාර්තා කළ සමාලෝචනය';
+
+  @override
+  String get reviewNoLongerAvailable => 'මෙම සමාලෝචනය තවදුරටත් නොමැත.';
+
+  @override
+  String nOpenReports(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'විවෘත වාර්තා $count',
+      one: 'විවෘත වාර්තා 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get newPlace => 'නව';
+
+  @override
+  String get notYetRated => 'තවම ශ්‍රේණිගත කර නැත';
+
+  @override
+  String get notYetRatedBody =>
+      'මෙම ස්ථානය ගැන තවම කිසිවෙක් සමාලෝචනය කර නැත. ඔබේ ශ්‍රේණිගත කිරීම පළමුවැන්න වනු ඇත.';
+
+  @override
+  String get notOnLeaderboardYet =>
+      'ඔබ තවම පුවරුවේ නැත. ඔබේ පළමු ලකුණු ලබා ගැනීමට සමාලෝචනයක් පළ කරන්න.';
+
+  @override
+  String get listedBy => 'ලැයිස්තුගත කළේ';
+
+  @override
+  String get aFellowTraveller => 'සංචාරකයෙක්';
 }

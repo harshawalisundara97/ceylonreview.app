@@ -23,6 +23,15 @@ class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
 
+  // Hands over exactly once. Under reduced motion, jumping the controller
+  // to its end also fires the completed status, so both paths can arrive.
+  bool _handedOver = false;
+  void _handOver() {
+    if (_handedOver || !mounted) return;
+    _handedOver = true;
+    widget.onFinished();
+  }
+
   // Sequence intervals (fractions of the 2.6s timeline).
   late final Animation<double> _pinDrop;
   late final Animation<double> _petals;
@@ -56,9 +65,7 @@ class _SplashScreenState extends State<SplashScreen>
 
     _controller.addStatusListener((status) {
       if (status == AnimationStatus.completed) {
-        Future.delayed(const Duration(milliseconds: 350), () {
-          if (mounted) widget.onFinished();
-        });
+        Future.delayed(const Duration(milliseconds: 350), _handOver);
       }
     });
   }
@@ -73,9 +80,7 @@ class _SplashScreenState extends State<SplashScreen>
     // Reduced motion: show the settled brand mark straight away.
     if (Motion.reduced(context)) {
       _controller.value = 1;
-      Future.delayed(const Duration(milliseconds: 600), () {
-        if (mounted) widget.onFinished();
-      });
+      Future.delayed(const Duration(milliseconds: 600), _handOver);
     } else {
       _controller.forward();
     }
