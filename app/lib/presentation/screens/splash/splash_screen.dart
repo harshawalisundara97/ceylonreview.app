@@ -1,9 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_typography.dart';
 import '../../../core/l10n_ext.dart';
 
 /// Animated brand splash: the map pin drops in with a bounce, the lotus
@@ -20,9 +21,16 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
-  static const _deepGreen = Color(0xFF083F31);
-
   late final AnimationController _controller;
+
+  // Hands over exactly once. Under reduced motion, jumping the controller
+  // to its end also fires the completed status, so both paths can arrive.
+  bool _handedOver = false;
+  void _handOver() {
+    if (_handedOver || !mounted) return;
+    _handedOver = true;
+    widget.onFinished();
+  }
 
   // Sequence intervals (fractions of the 2.6s timeline).
   late final Animation<double> _pinDrop;
@@ -55,14 +63,27 @@ class _SplashScreenState extends State<SplashScreen>
       curve: const Interval(0.72, 0.92, curve: Curves.easeOutCubic),
     );
 
-    _controller.forward();
     _controller.addStatusListener((status) {
       if (status == AnimationStatus.completed) {
-        Future.delayed(const Duration(milliseconds: 350), () {
-          if (mounted) widget.onFinished();
-        });
+        Future.delayed(const Duration(milliseconds: 350), _handOver);
       }
     });
+  }
+
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    // Reduced motion: show the settled brand mark straight away.
+    if (Motion.reduced(context)) {
+      _controller.value = 1;
+      Future.delayed(const Duration(milliseconds: 600), _handOver);
+    } else {
+      _controller.forward();
+    }
   }
 
   @override
@@ -76,14 +97,16 @@ class _SplashScreenState extends State<SplashScreen>
     final media = MediaQuery.of(context);
 
     return Scaffold(
-      backgroundColor: AppColors.ceylonGreen,
+      backgroundColor: AppColors.bgDeep,
+      // Night ground lit from behind the mark: accent dusk with a breath of
+      // Ceylon green, so the brand pin reads as a light in the dark.
       body: DecoratedBox(
         decoration: const BoxDecoration(
           gradient: RadialGradient(
-            center: Alignment(0, -0.3),
-            radius: 1.2,
-            colors: [Color(0xFF178A6E), AppColors.ceylonGreen, _deepGreen],
-            stops: [0.0, 0.55, 1.0],
+            center: Alignment(0, -0.25),
+            radius: 1.1,
+            colors: [Color(0xFF2C2F4A), AppColors.bg, AppColors.bgDeep],
+            stops: [0.0, 0.5, 1.0],
           ),
         ),
         child: SizedBox.expand(
@@ -113,21 +136,14 @@ class _SplashScreenState extends State<SplashScreen>
                         children: [
                           Text(
                             context.l10n.appTitle,
-                            style: GoogleFonts.bricolageGrotesque(
-                              fontSize: 32,
-                              fontWeight: FontWeight.w800,
-                              color: Colors.white,
-                            ),
+                            style: AppTypography.numeral(
+                                38, AppColors.textPrimary),
                           ),
                           const SizedBox(height: 6),
                           Text(
                             context.l10n.discoverSriLanka,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              letterSpacing: 4,
-                              color: AppColors.goldenAmber,
-                            ),
+                            style: AppTypography.overline(AppColors.star)
+                                .copyWith(letterSpacing: 4),
                           ),
                         ],
                       ),

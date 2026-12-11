@@ -5,6 +5,7 @@ import '../../../application/place_images_provider.dart';
 import '../../../application/places_provider.dart';
 import '../../../core/l10n_ext.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../widgets/place_photo.dart';
 
 /// Every curated place photo with the credit its licence requires.
@@ -26,18 +27,21 @@ class PhotoCreditsScreen extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpacing.gutter, AppSpacing.sm,
                 AppSpacing.gutter, AppSpacing.md),
-            child:
-                Text(l10n.photoCreditsIntro, style: theme.textTheme.bodySmall),
+            child: Text(l10n.photoCreditsIntro,
+                style: theme.textTheme.bodyMedium
+                    ?.copyWith(color: context.tokens.textSecondary)),
           ),
           if (credited.isEmpty)
             Padding(
               padding: const EdgeInsets.all(AppSpacing.gutter),
-              child: Text(l10n.noPhotoCredits),
+              child: Text(l10n.noPhotoCredits,
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(color: context.tokens.textMuted)),
             ),
           for (final place in credited)
             ListTile(
               leading: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
                 child: SizedBox.square(
                     dimension: 48, child: PlacePhoto(place: place)),
               ),

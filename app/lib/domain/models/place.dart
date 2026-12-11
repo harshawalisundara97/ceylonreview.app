@@ -64,13 +64,20 @@ class Place {
     return int.parse(parts[0]) * 60 + int.parse(parts[1]);
   }
 
+  /// Whether anyone has reviewed the place. An unrated place has no
+  /// rating to show (its `rating` is 0), only a "not yet rated" state.
+  bool get isRated => reviewCount > 0;
+
   /// `4.7` — one decimal, never `4.70`.
   String get ratingLabel => rating.toStringAsFixed(1);
 
   /// `1.2k` instead of `1,200`, per the design system.
   String get reviewCountLabel {
     if (reviewCount < 1000) return '$reviewCount';
-    final k = reviewCount / 1000;
-    return '${k.toStringAsFixed(k < 10 ? 1 : 0)}k';
+    // Round first, so 9,960 reads `10k`, not `10.0k`.
+    final hundreds = (reviewCount / 100).round();
+    return hundreds < 100
+        ? '${(hundreds / 10).toStringAsFixed(1)}k'
+        : '${(reviewCount / 1000).round()}k';
   }
 }

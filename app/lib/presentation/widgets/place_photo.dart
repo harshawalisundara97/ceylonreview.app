@@ -6,66 +6,101 @@ import '../../application/place_images_provider.dart';
 import '../../core/l10n_ext.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_theme.dart';
 import '../../domain/models/category.dart';
 import '../../domain/models/place.dart';
 import '../../domain/models/place_image.dart';
+import 'ui/cinematic_image.dart';
 
-/// A place's photo, filling its box with `BoxFit.cover`.
+/// A place's photo, filling its box: the one way the app shows a place.
 ///
 /// Uses the curated photo from `place_images` when there is one (the WebP
 /// variant that suits the box width at this screen density, cropped around
-/// its focal point), else `Place.imageUrl`, else — or if loading fails — the
-/// designed [PlacePhotoPlaceholder].
+/// its focal point, with its alt text), else `Place.imageUrl`, else (or if
+/// loading fails) the designed [PlacePhotoPlaceholder]. Drawn through
+/// [CinematicImage], so it is cached, decoded at size and fades in; the
+/// [scrim], [hairline], [borderRadius] and [overlay] pass straight through.
 class PlacePhoto extends ConsumerWidget {
   const PlacePhoto({
     super.key,
     required this.place,
     this.showPlaceholderLabel = false,
+    this.describe = false,
+    this.scrim = Scrim.none,
+    this.hairline,
+    this.glowColor,
+    this.borderRadius,
+    this.overlay,
   });
 
-  final Place place;
+  /// The place; null (e.g. a category with no places yet) shows the glow.
+  final Place? place;
 
   /// Show "Photo coming soon" under the placeholder icon (large boxes only).
   final bool showPlaceholderLabel;
 
+  /// Give screen readers the photo's alt text (else the place's name).
+  /// Off where the name is read out beside the photo anyway.
+  final bool describe;
+
+  final Scrim scrim;
+  final Color? hairline;
+  final Color? glowColor;
+  final BorderRadius? borderRadius;
+  final Widget? overlay;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final heroes = ref.watch(placeHeroImagesProvider);
-    final placeholder = PlacePhotoPlaceholder(
-      category: place.category,
-      showLabel: showPlaceholderLabel,
+    final place = this.place;
+    final loading = CinematicImage(
+      url: '',
+      scrim: scrim,
+      hairline: hairline,
+      glowColor: glowColor,
+      borderRadius: borderRadius,
+      overlay: overlay,
     );
-    final backdrop = ColoredBox(
-      color: Theme.of(context).colorScheme.surfaceContainerHigh,
-    );
+    if (place == null) return loading;
+    final glow = glowColor ?? AppColors.categoryColor(place.category);
+    CinematicImage image(String url, {Alignment? alignment, String? alt}) =>
+        CinematicImage(
+          url: url,
+          scrim: scrim,
+          hairline: hairline,
+          glowColor: glow,
+          borderRadius: borderRadius,
+          overlay: overlay,
+          alignment: alignment ?? Alignment.center,
+          semanticLabel: describe ? alt : null,
+          placeholder: PlacePhotoPlaceholder(
+            category: place.category,
+            showLabel: showPlaceholderLabel,
+          ),
+        );
+
     // Wait for the curated list (one small query, cached) rather than load
-    // the fallback image first and then swap.
-    if (heroes.isLoading && !heroes.hasValue) return backdrop;
+    // the fallback image first and then swap. The glow is the loading look.
+    if (heroes.isLoading && !heroes.hasValue) return loading;
     final hero = heroes.value?[place.id];
+    if (hero == null) return image(place.imageUrl, alt: place.name);
 
     return LayoutBuilder(builder: (context, constraints) {
       final logicalWidth = constraints.hasBoundedWidth
           ? constraints.maxWidth
           : MediaQuery.sizeOf(context).width;
       final pixelWidth = logicalWidth * MediaQuery.devicePixelRatioOf(context);
-      final url = hero?.urlForWidth(pixelWidth) ?? place.imageUrl;
-      if (url.isEmpty) return placeholder;
-      return Image.network(
-        url,
-        fit: BoxFit.cover,
-        alignment: hero?.alignment ?? Alignment.center,
-        semanticLabel: hero?.altText ?? place.name,
-        gaplessPlayback: true,
-        frameBuilder: (context, child, frame, wasSynchronouslyLoaded) =>
-            wasSynchronouslyLoaded || frame != null ? child : backdrop,
-        errorBuilder: (_, __, ___) => placeholder,
+      return image(
+        hero.urlForWidth(pixelWidth),
+        alignment: hero.alignment,
+        alt: hero.altText,
       );
     });
   }
 }
 
-/// Designed stand-in for a place without a usable photo: the category's
-/// colour and icon, never a stock or unrelated image.
+/// Designed stand-in for a place without a usable photo: a dark tile lit
+/// by the category, with its icon. Never a stock or unrelated image.
 class PlacePhotoPlaceholder extends StatelessWidget {
   const PlacePhotoPlaceholder({
     super.key,
@@ -89,23 +124,18 @@ class PlacePhotoPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final seed = AppColors.seedOf(category);
+    final tokens = context.tokens;
+    final color = AppColors.categoryColor(category);
     final label = context.l10n.photoComingSoon;
     return Semantics(
       label: label,
       image: true,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerHigh,
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color.alphaBlend(seed.withValues(alpha: 0.38),
-                  theme.colorScheme.surfaceContainerHigh),
-              Color.alphaBlend(seed.withValues(alpha: 0.10),
-                  theme.colorScheme.surfaceContainerHigh),
-            ],
+          gradient: RadialGradient(
+            center: const Alignment(0, 0.9),
+            radius: 1.2,
+            colors: [color.withValues(alpha: 0.26), tokens.surfaceRaised],
           ),
         ),
         child: LayoutBuilder(builder: (context, c) {
@@ -117,13 +147,14 @@ class PlacePhotoPlaceholder extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(iconOf(category),
-                      size: size, color: seed.withValues(alpha: 0.75)),
+                      size: size, color: color.withValues(alpha: 0.55)),
                   if (showLabel) ...[
                     const SizedBox(height: AppSpacing.sm),
                     Text(
                       label,
+                      textAlign: TextAlign.center,
                       style: theme.textTheme.labelMedium
-                          ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                          ?.copyWith(color: tokens.textSecondary),
                     ),
                   ],
                 ],
@@ -147,8 +178,8 @@ class PhotoCreditLine extends ConsumerWidget {
     final hero = ref.watch(placeHeroImagesProvider).value?[place.id];
     if (hero == null) return const SizedBox.shrink();
     final theme = Theme.of(context);
-    final style = theme.textTheme.bodySmall
-        ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final muted = context.tokens.textMuted;
+    final style = theme.textTheme.bodySmall?.copyWith(color: muted);
     return InkWell(
       borderRadius: BorderRadius.circular(6),
       onTap: () => showPhotoCreditSheet(context, hero),
@@ -156,8 +187,7 @@ class PhotoCreditLine extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
         child: Row(
           children: [
-            Icon(Icons.photo_camera_outlined,
-                size: 14, color: theme.colorScheme.onSurfaceVariant),
+            Icon(Icons.photo_camera_outlined, size: 14, color: muted),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
@@ -167,8 +197,8 @@ class PhotoCreditLine extends ConsumerWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            Icon(Icons.info_outline_rounded,
-                size: 14, color: theme.colorScheme.onSurfaceVariant),
+            const SizedBox(width: 4),
+            Icon(Icons.info_outline_rounded, size: 14, color: muted),
           ],
         ),
       ),

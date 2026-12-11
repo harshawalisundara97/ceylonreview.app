@@ -8,7 +8,7 @@ Sri Lanka's all-in-one place review app — discover, rate and review restaurant
 - **6 themed categories** — Food, Nature, Beach, Hotels, Temples, Shopping, each with its own colour palette that re-skins the UI with an animated cross-fade
 - **Star ratings & reviews** — interactive star picker, review tiles with author avatars, one-decimal rating display (e.g. `4.7`)
 - **Interactive map** — browse places on a map of Sri Lanka with category-coloured pins
-- **Light & dark mode** — warm greenish off-white light surfaces (Ceylon Green theme, default); dark mode uses the "Nocturne" design system's indigo-charcoal surfaces and purple accent (see `docs/design_handoff_ceylonreview_mobile/`), toggled from Profile
+- **Dark "Nocturne Cinema" design** — dark-only theme (design system v2): indigo-charcoal surfaces, a soft violet accent, and per-category light that re-skins the app with a 360 ms cross-fade. Spec: [docs/superpowers/specs/2026-12-05-premium-immersive-redesign-design.md](../docs/superpowers/specs/2026-12-05-premium-immersive-redesign-design.md)
 - **Real Sri Lankan places** — the database is seeded with Ministry of Crab, Mirissa Beach, Temple of the Tooth, Sinharaja Forest, Heritance Kandalama, Odel and more, each with a real, freely-licensed photo (sourced from Wikimedia Commons) instead of a placeholder
 - **Cloud backend (Supabase)** — real email/password sign-up & sign-in with persisted sessions, places and reviews stored in PostgreSQL, live ratings recomputed by a database trigger on every new review, and Row Level Security guarding writes
 - **Search & discovery filters** — filter by price level and "open now", sort by rating/price/distance, and see live distance ("2.3 km") from your current location on place cards
@@ -30,7 +30,8 @@ Sri Lanka's all-in-one place review app — discover, rate and review restaurant
 | Maps | [flutter_map](https://pub.dev/packages/flutter_map) + [latlong2](https://pub.dev/packages/latlong2) |
 | Location | [geolocator](https://pub.dev/packages/geolocator) — device position for "near me" distance sorting |
 | Photos & ids | [image_picker](https://pub.dev/packages/image_picker), [uuid](https://pub.dev/packages/uuid) |
-| Typography | [google_fonts](https://pub.dev/packages/google_fonts) — Bricolage Grotesque (display) + Plus Jakarta Sans (UI/body) |
+| Typography | Bundled fonts (`assets/fonts/`, SIL OFL, licences registered in-app): Fraunces (headings) + Inter (UI/body), with Noto Sans/Serif Sinhala and Tamil fallbacks |
+| Images | [cached_network_image](https://pub.dev/packages/cached_network_image) — disk-cached, decoded at display size |
 | Linting | flutter_lints |
 | Platforms | Android, iOS, Web, macOS, Linux, Windows |
 | Localization | [flutter_localizations](https://api.flutter.dev/flutter/flutter_localizations/flutter_localizations-library.html) + [intl](https://pub.dev/packages/intl) (gen-l10n), [shared_preferences](https://pub.dev/packages/shared_preferences) for persisted locale |
@@ -69,15 +70,29 @@ flutter run
 
 Use `flutter devices` to list available targets and `flutter run -d <device-id>` to pick one.
 
+### Design-system gallery (developer only)
+
+`lib/main_gallery.dart` is a separate entry point that renders the design-system v2 components with live data from the same Supabase repositories (no sign-in). It is not part of the shipped app.
+
+```bash
+flutter run -t lib/main_gallery.dart
+```
+
+On web, URL parameters pick a section and state: `?page=type|colour|featured|cards|rating|controls&cat=beach&locale=si&reduced=1`.
+
+The same entry point also previews every app screen, for review captures: `?screen=<name>` (with the same `cat`, `locale` and `reduced` parameters, e.g. `?screen=category&cat=temples&locale=ta`). Add `&user=1` to preview signed-in screens as a preview user whose own actions stay in memory. The screen names and flags are in `lib/presentation/dev/screen_preview.dart` and `docs/redesign/phase-2/README.md`.
+
 ## Testing
 
-All tests live in `app/test/ceylon_review_test.dart`. Run them with:
+Tests live in `app/test/ceylon_review_test.dart` (features and business logic), `app/test/design_system_test.dart` (theme, shared UI components, and the en/si/ta × width × text-scale overflow matrix) and `app/test/discover_screens_test.dart` (the redesigned Home, Category and Search screens and their helpers). Run them with:
 
 ```bash
 cd app
 flutter analyze
 flutter test
 ```
+
+With Flutter 3.50 or later, `flutter pub get` (and every command that runs it) rewrites `app/analysis_options.yaml` to add build and platform excludes. Don't commit that change; restore the file afterwards with `git checkout -- app/analysis_options.yaml`.
 
 Test groups, by area:
 
@@ -104,9 +119,20 @@ Test groups, by area:
 | `SampleReportsRepository` | Report submit/fetchOpen/resolve |
 | `ReportSubmitter`/`ReportResolver` | Report submission and resolution business logic |
 | `isAdminProvider` | Admin-role check, empty when signed out |
+| `AppTheme (dark-only)` *(design_system_test)* | Tokens, lerp, typography, contrast ratios, page transitions |
+| `Font licences` *(design_system_test)* | Every bundled font's OFL licence is registered |
+| `RatingSummary` *(design_system_test)* | Star distribution computed from real review rows |
+| `Components` *(design_system_test)* | RatingBlock, DepthCard, Reveal, PerspectiveCarousel, CinematicImage, CategoryGlow, FloatingNavBar, UserAvatar, DepthTransition, incl. reduced-motion behaviour |
+| `Overflow matrix` *(design_system_test)* | PlaceCard, CinematicPlaceCard, CategoryPillRow, FloatingNavBar, SectionHeader + RatingBlock, category switch — en/si/ta × 320/390/430 px × text scale 1.0/1.3 |
+| `Discover helpers` *(discover_screens_test)* | `applyPlaceFilters` (price, open now, rating/price/distance sort), distance and count formatting, localized sort labels, search-match highlighting, the Category feature/pair rhythm, recent searches |
+| `Home` *(discover_screens_test)* | Greeting and sections, ranked top five, Near you with and without location, mood tile → Category, Show all, search bar → Search, filter sheet, reduced motion |
+| `Category` *(discover_screens_test)* | Hero counts, rail switching and active-pill reveal, sort chips (Price only where priced), Nearest without location, feature/pair layout, hero text fade, empty filters + reset |
+| `PlaceCard meta row` *(discover_screens_test)* | Compact count and distance, and the count giving way on narrow cards |
+| `Search` *(discover_screens_test)* | Popular chips, recent searches, debounced typing with highlighting, inline filters + reset, no results (Add Place only when signed in), search failure |
+| `Overflow matrix (Discover screens)` *(discover_screens_test)* | Home, Category and Search — en/si/ta × 320/390/430 px × text scale 1.0/1.3 |
 
-When adding a feature or fixing a bug, add or update the relevant group above — this table should stay in sync with the actual `group(...)` blocks in the test file.
+When adding a feature or fixing a bug, add or update the relevant group above — this table should stay in sync with the actual `group(...)` blocks in the test files.
 
 ## Continuous Integration
 
-GitHub Actions (`.github/workflows/flutter-ci.yml`) runs `flutter analyze` and `flutter test` on every push to `main` and every pull request targeting `main`. A PR cannot be merged with a red CI run — check the "Checks" tab on the PR before merging.
+GitHub Actions (`.github/workflows/ci.yml`) runs `flutter analyze --no-fatal-infos` and `flutter test` on every push to `main` and every pull request targeting `main`. A PR cannot be merged with a red CI run — check the "Checks" tab on the PR before merging.

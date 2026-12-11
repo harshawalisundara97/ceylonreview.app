@@ -8,6 +8,7 @@ import '../../application/place_filters_provider.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../domain/models/category.dart';
 import '../../domain/models/place_filters.dart';
+import '../l10n/display_format.dart';
 
 /// Categories where a price level is meaningful. Hidden for temples, nature,
 /// and beach — those places aren't priced.
@@ -88,7 +89,7 @@ class _FiltersSheet extends ConsumerWidget {
               children: [
                 for (final sort in PlaceSort.values)
                   ChoiceChip(
-                    label: Text(sort.label),
+                    label: Text(sort.localizedLabel(l10n)),
                     selected: filters.sortBy == sort,
                     onSelected: (selected) {
                       if (!selected) return;

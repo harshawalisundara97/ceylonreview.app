@@ -22,6 +22,7 @@ import 'package:ceylon_review/domain/repositories/place_images_repository.dart';
 import 'package:ceylon_review/presentation/screens/photo_credits/photo_credits_screen.dart';
 import 'package:ceylon_review/presentation/screens/place_detail/place_detail_screen.dart';
 import 'package:ceylon_review/presentation/widgets/place_photo.dart';
+import 'package:ceylon_review/presentation/widgets/ui/cinematic_image.dart';
 
 const _base = 'https://example.invalid/storage/v1/object/public/place-images';
 
@@ -78,7 +79,7 @@ Widget _app(Widget child,
       overrides: overrides,
       child: MaterialApp(
         locale: locale,
-        theme: AppTheme.of(PlaceCategory.home, Brightness.light),
+        theme: AppTheme.of(PlaceCategory.home),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(body: child),
@@ -89,10 +90,23 @@ Override _heroes(Map<String, PlaceImage> heroes) =>
     placeImagesRepositoryProvider
         .overrideWithValue(SamplePlaceImagesRepository(heroes));
 
-String _imageUrl(WidgetTester tester) =>
-    (tester.widget<Image>(find.byType(Image)).image as NetworkImage).url;
+/// URL of every network photo on screen ([CinematicImage] decodes through
+/// a [ResizeImage]).
+List<String> _imageUrls(WidgetTester tester) => [
+      for (final image in tester.widgetList<Image>(find.byType(Image)))
+        if ((image.image is ResizeImage
+                ? (image.image as ResizeImage).imageProvider
+                : image.image)
+            case NetworkImage(:final url))
+          url,
+    ];
+
+String _imageUrl(WidgetTester tester) => _imageUrls(tester).single;
 
 void main() {
+  // No platform cache plugins in widget tests.
+  setUpAll(() => CinematicImage.providerFor = (url) => NetworkImage(url));
+
   group('PlaceImage', () {
     test('picks the smallest variant that covers the width, else the largest',
         () {
@@ -164,7 +178,9 @@ void main() {
         await tester.pumpWidget(_app(
           Center(
             child: SizedBox(
-                width: width, height: 200, child: PlacePhoto(place: _place())),
+                width: width,
+                height: 200,
+                child: PlacePhoto(place: _place(), describe: true)),
           ),
           overrides: [
             _heroes({'p1': _hero('p1', fx: 0.25, fy: 0.6)})
@@ -177,6 +193,32 @@ void main() {
         expect((image.alignment as Alignment).x, closeTo(-0.5, 1e-9));
         expect(image.semanticLabel, 'View of p1');
       }
+    });
+
+    testWidgets('is silent to screen readers unless asked to describe',
+        (tester) async {
+      // Cards read the place's name beside the photo; announcing the photo
+      // too would say it twice.
+      await tester.pumpWidget(_app(
+        SizedBox(width: 300, height: 200, child: PlacePhoto(place: _place())),
+        overrides: [
+          _heroes({'p1': _hero('p1')})
+        ],
+      ));
+      await tester.pump();
+      expect(tester.widget<Image>(find.byType(Image)).semanticLabel, isNull);
+    });
+
+    testWidgets('without a place shows the loading glow, not a stand-in',
+        (tester) async {
+      await tester.pumpWidget(_app(
+        const SizedBox(width: 300, height: 200, child: PlacePhoto(place: null)),
+        overrides: [_heroes({})],
+      ));
+      await tester.pump();
+      expect(find.byType(Image), findsNothing);
+      expect(find.byType(PlacePhotoPlaceholder), findsNothing);
+      expect(find.byIcon(Icons.landscape_rounded), findsOneWidget);
     });
 
     testWidgets('falls back to Place.imageUrl without a curated photo',
@@ -322,7 +364,7 @@ void main() {
       expect(find.byType(PhotoCreditLine), findsOneWidget);
       expect(
           find.text('Photo: Jane Photographer · CC BY-SA 4.0'), findsOneWidget);
-      expect(_imageUrl(tester), contains('/places/mirissa-beach/'));
+      expect(_imageUrls(tester), contains(contains('/places/mirissa-beach/')));
     });
   });
 }
