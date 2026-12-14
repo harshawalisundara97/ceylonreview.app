@@ -19,9 +19,9 @@ import '../../widgets/section_header.dart';
 import '../../widgets/star_picker.dart';
 import '../../widgets/ui/category_glow.dart';
 import '../../widgets/ui/choice_row.dart';
-import '../../widgets/ui/cinematic_image.dart';
 import '../../widgets/ui/skeleton.dart';
 import '../place_detail/place_detail_screen.dart';
+import '../../widgets/place_photo.dart';
 
 /// Write Review, in three short steps — rate, photos, words — then a
 /// thank-you that shows the reviewer's real points and rank.
@@ -534,8 +534,8 @@ class _PlaceSummary extends StatelessWidget {
       child: Row(children: [
         SizedBox.square(
           dimension: 64,
-          child: CinematicImage(
-            url: place.imageUrl,
+          child: PlacePhoto(
+            place: place,
             glowColor: color,
             borderRadius: BorderRadius.circular(AppRadius.md),
           ),
@@ -989,8 +989,8 @@ class _PlacePickerSheetState extends ConsumerState<_PlacePickerSheet> {
                           horizontal: AppSpacing.gutter, vertical: 2),
                       leading: SizedBox.square(
                         dimension: 48,
-                        child: CinematicImage(
-                          url: p.imageUrl,
+                        child: PlacePhoto(
+                          place: p,
                           glowColor: color,
                           borderRadius: BorderRadius.circular(AppRadius.sm),
                         ),

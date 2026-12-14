@@ -1111,6 +1111,60 @@ abstract class AppLocalizations {
   /// **'Review {id}'**
   String reviewIdLabel(String id);
 
+  /// No description provided for @photoComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo coming soon'**
+  String get photoComingSoon;
+
+  /// No description provided for @photoBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo: {author}'**
+  String photoBy(String author);
+
+  /// No description provided for @photoCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo credits'**
+  String get photoCredits;
+
+  /// No description provided for @photoCreditsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Place photos are used under their licences. Tap one for its source and licence.'**
+  String get photoCreditsIntro;
+
+  /// No description provided for @photoLicence.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence'**
+  String get photoLicence;
+
+  /// No description provided for @photoSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get photoSource;
+
+  /// No description provided for @copyCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy credit'**
+  String get copyCredit;
+
+  /// No description provided for @creditCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit copied'**
+  String get creditCopied;
+
+  /// No description provided for @noPhotoCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'No credited photos yet.'**
+  String get noPhotoCredits;
+
   /// No description provided for @homeKickerNear.
   ///
   /// In en, this message translates to:

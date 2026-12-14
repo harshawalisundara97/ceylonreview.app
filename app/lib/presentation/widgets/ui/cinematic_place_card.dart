@@ -10,6 +10,7 @@ import '../section_header.dart';
 import 'cinematic_image.dart';
 import 'depth_card.dart';
 import 'rating_inline.dart';
+import '../place_photo.dart';
 
 /// Portrait "film still" card for featured destinations: full-bleed photo,
 /// category light glowing beneath the card, dotted kicker, serif name and a
@@ -42,11 +43,11 @@ class CinematicPlaceCard extends StatelessWidget {
     final l10n = context.l10n;
     final color = AppColors.categoryColor(place.category);
 
-    Widget photo = CinematicImage(
-      url: place.imageUrl,
+    Widget photo = PlacePhoto(
+      place: place,
       scrim: Scrim.card,
       glowColor: color,
-      semanticLabel: place.name,
+      describe: true,
     );
     if (heroTag != null) photo = Hero(tag: heroTag!, child: photo);
 
