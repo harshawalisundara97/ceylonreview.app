@@ -22,6 +22,7 @@ import '../../widgets/ui/choice_row.dart';
 import '../../widgets/ui/cinematic_image.dart';
 import '../../widgets/ui/glass.dart';
 import '../../widgets/ui/rating_inline.dart';
+import '../../widgets/place_photo.dart';
 
 /// Sign in / register against the real backend: a fanned stack of the
 /// island's best-rated scenery over the brand, then a glass panel with a
@@ -478,12 +479,12 @@ class _Print extends StatelessWidget {
                 spreadRadius: -8),
         ],
       ),
-      child: CinematicImage(
-        url: place.imageUrl,
+      child: PlacePhoto(
+        place: place,
         glowColor: color,
         scrim: front ? Scrim.card : Scrim.none,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        semanticLabel: front ? place.name : null,
+        describe: front,
         overlay: front
             ? Padding(
                 padding: const EdgeInsets.all(AppSpacing.md),

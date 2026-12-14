@@ -16,6 +16,7 @@ import 'save_toggle.dart';
 import 'section_header.dart';
 import 'ui/cinematic_image.dart';
 import 'ui/depth_card.dart';
+import 'place_photo.dart';
 
 /// Place card (design system v2): cinematic photo tile with a category
 /// hairline, glass save button and "You: 4★" badge over the image, then a
@@ -69,8 +70,8 @@ class PlaceCard extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             photoFrame(
-              CinematicImage(
-                url: place.imageUrl,
+              PlacePhoto(
+                place: place,
                 scrim: Scrim.soft,
                 hairline: color,
                 glowColor: color,

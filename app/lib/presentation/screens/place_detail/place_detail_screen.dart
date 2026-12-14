@@ -36,6 +36,7 @@ import '../../widgets/ui/rating_block.dart';
 import '../../widgets/ui/reveal.dart';
 import '../../widgets/ui/skeleton.dart';
 import '../write_review/write_review_screen.dart';
+import '../../widgets/place_photo.dart';
 
 /// Opens turn-by-turn directions to [place] in the device's maps app
 /// (Google Maps on Android, or the browser). Returns false if nothing could
@@ -136,9 +137,16 @@ class _PlaceDetailBody extends ConsumerWidget {
             SliverPadding(
               padding: EdgeInsets.only(bottom: barHeight + AppSpacing.xl),
               sliver: SliverList.list(children: [
+                // The curated photo's credit, right under it (nothing for
+                // places without one).
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.gutter, AppSpacing.sm, AppSpacing.gutter, 0),
+                  child: PhotoCreditLine(place: place),
+                ),
                 reveal(Padding(
                   padding: const EdgeInsets.fromLTRB(AppSpacing.gutter,
-                      AppSpacing.xl, AppSpacing.gutter, 0),
+                      AppSpacing.lg, AppSpacing.gutter, 0),
                   child: _RatingCard(place: place, reviews: reviews),
                 )),
                 if (place.description.trim().isNotEmpty)
@@ -234,11 +242,12 @@ class _HeroAppBar extends StatelessWidget {
           FlexibleSpaceBar(
             collapseMode: CollapseMode.parallax,
             stretchModes: const [StretchMode.zoomBackground],
-            background: CinematicImage(
-              url: place.imageUrl,
+            background: PlacePhoto(
+              place: place,
+              showPlaceholderLabel: true,
               scrim: Scrim.hero,
               glowColor: color,
-              semanticLabel: place.name,
+              describe: true,
             ),
           ),
           // Top protection so the status bar and buttons stay legible on

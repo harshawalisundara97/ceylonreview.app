@@ -26,6 +26,7 @@ import '../../widgets/ui/glass.dart';
 import '../../widgets/ui/reveal.dart';
 import '../../widgets/ui/skeleton.dart';
 import '../place_detail/place_detail_screen.dart';
+import '../../widgets/place_photo.dart';
 
 /// Category Explore: an immersive photo hero for the active category, the
 /// category rail pinned under it, sort chips, and a feature-tile + pair
@@ -225,9 +226,9 @@ class _Hero extends StatelessWidget {
       children: [
         AnimatedSwitcher(
           duration: Motion.of(context, AppMotion.slow),
-          child: CinematicImage(
+          child: PlacePhoto(
             key: ValueKey('hero-${category.name}-${best?.id}'),
-            url: best?.imageUrl ?? '',
+            place: best,
             glowColor: color,
             scrim: Scrim.hero,
           ),

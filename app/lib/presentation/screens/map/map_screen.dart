@@ -20,7 +20,6 @@ import '../../l10n/category_labels.dart';
 import '../../l10n/display_format.dart';
 import '../../widgets/category_pill_row.dart';
 import '../../widgets/section_header.dart';
-import '../../widgets/ui/cinematic_image.dart';
 import '../../widgets/osm_attribution.dart';
 import '../../widgets/ui/dark_map.dart';
 import '../../widgets/ui/glass.dart';
@@ -28,6 +27,7 @@ import '../../widgets/ui/island_diorama.dart';
 import '../add_place/add_place_screen.dart';
 import '../place_detail/place_detail_screen.dart';
 import '../../widgets/ui/rating_inline.dart';
+import '../../widgets/place_photo.dart';
 
 enum MapMode { island, streets }
 
@@ -504,8 +504,8 @@ class _PlaceCardMini extends StatelessWidget {
               child: Row(children: [
                 AspectRatio(
                   aspectRatio: 1,
-                  child: CinematicImage(
-                    url: place.imageUrl,
+                  child: PlacePhoto(
+                    place: place,
                     glowColor: color,
                     borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
