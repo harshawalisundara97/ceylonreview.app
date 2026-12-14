@@ -15,7 +15,7 @@
 Before I say "create a PR" / "let's PR this", you must:
 1. Check whether test cases exist for the feature/fix being touched, **and** for any existing related features that currently lack tests. If missing, write them.
 2. Run the full test suite locally and show me the results.
-3. GitHub Actions CI is configured at `.github/workflows/flutter-ci.yml` (runs `flutter analyze` + `flutter test` on every push/PR to `main`). Confirm it passes — check the workflow file and, if possible, the latest run status — before proceeding.
+3. GitHub Actions CI is configured at `.github/workflows/ci.yml` (runs `flutter analyze` + `flutter test` on every push/PR to `main`). Confirm it passes — check the workflow file and, if possible, the latest run status — before proceeding.
 4. Only after tests + build are green, open the PR.
 5. Do not silently skip any of steps 1–4. If something can't be run (e.g., no CI configured yet), tell me explicitly instead of assuming it's fine.
 

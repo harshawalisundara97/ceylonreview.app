@@ -39,18 +39,15 @@ double? distanceToPlaceKm(latlong.LatLng? from, Place place) {
       );
 }
 
-/// Places for [category] with the current [placeFiltersProvider] selections
-/// applied (price, open-now, sort — including distance sort using the
-/// device's current location when available).
-final filteredPlacesProvider =
-    FutureProvider.family<List<Place>, PlaceCategory>((ref, category) async {
-  final places = await ref.watch(placesByCategoryProvider(category).future);
-  final filters = ref.watch(placeFiltersProvider);
-  final position = ref.watch(locationProvider).value;
-  final from =
-      position == null ? null : latlong.LatLng(position.latitude, position.longitude);
-
-  var result = places.where((place) {
+/// Applies [filters] (price, open-now, sort) to [places]. Distance sort
+/// uses [from] and keeps the incoming order when it is null. Shared by
+/// [filteredPlacesProvider] and the Search screen.
+List<Place> applyPlaceFilters(
+  Iterable<Place> places,
+  PlaceFilters filters, {
+  latlong.LatLng? from,
+}) {
+  final result = places.where((place) {
     if (filters.priceLevel != null && place.priceLevel != filters.priceLevel) {
       return false;
     }
@@ -65,10 +62,24 @@ final filteredPlacesProvider =
       result.sort((a, b) => (a.priceLevel ?? 99).compareTo(b.priceLevel ?? 99));
     case PlaceSort.distance:
       if (from != null) {
-        result.sort((a, b) => distanceToPlaceKm(from, a)!
-            .compareTo(distanceToPlaceKm(from, b)!));
+        result.sort((a, b) =>
+            distanceToPlaceKm(from, a)!.compareTo(distanceToPlaceKm(from, b)!));
       }
   }
 
   return result;
+}
+
+/// Places for [category] with the current [placeFiltersProvider] selections
+/// applied (price, open-now, sort — including distance sort using the
+/// device's current location when available).
+final filteredPlacesProvider =
+    FutureProvider.family<List<Place>, PlaceCategory>((ref, category) async {
+  final places = await ref.watch(placesByCategoryProvider(category).future);
+  final filters = ref.watch(placeFiltersProvider);
+  final position = ref.watch(locationProvider).value;
+  final from = position == null
+      ? null
+      : latlong.LatLng(position.latitude, position.longitude);
+  return applyPlaceFilters(places, filters, from: from);
 });

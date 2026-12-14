@@ -3,9 +3,12 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show MethodChannel;
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:geolocator/geolocator.dart' show Position;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:ceylon_review/core/l10n_ext.dart';
@@ -14,6 +17,7 @@ import 'package:ceylon_review/application/auth_provider.dart';
 import 'package:ceylon_review/application/favorites_provider.dart';
 import 'package:ceylon_review/application/leaderboard_provider.dart';
 import 'package:ceylon_review/application/locale_provider.dart';
+import 'package:ceylon_review/application/location_provider.dart';
 import 'package:ceylon_review/application/places_provider.dart';
 import 'package:ceylon_review/application/repository_providers.dart';
 import 'package:ceylon_review/application/reports_provider.dart';
@@ -42,17 +46,22 @@ import 'package:ceylon_review/presentation/screens/home/home_screen.dart';
 import 'package:ceylon_review/presentation/screens/leaderboard/leaderboard_screen.dart';
 import 'package:ceylon_review/presentation/screens/category/category_screen.dart';
 import 'package:ceylon_review/presentation/screens/login/login_screen.dart';
+import 'package:ceylon_review/presentation/screens/map/map_screen.dart';
 import 'package:ceylon_review/presentation/screens/moderation/moderation_screen.dart';
 import 'package:ceylon_review/presentation/screens/place_detail/place_detail_screen.dart';
 import 'package:ceylon_review/presentation/screens/profile/profile_screen.dart';
 import 'package:ceylon_review/presentation/screens/write_review/write_review_screen.dart';
 import 'package:ceylon_review/presentation/widgets/photo_viewer.dart';
+import 'package:ceylon_review/presentation/widgets/ui/cinematic_image.dart';
+import 'package:ceylon_review/presentation/widgets/ui/cinematic_place_card.dart';
+import 'package:ceylon_review/presentation/widgets/ui/dark_map.dart';
 import 'package:ceylon_review/presentation/widgets/category_pill_row.dart';
 import 'package:ceylon_review/presentation/widgets/place_card.dart';
 import 'package:ceylon_review/presentation/widgets/rating_stars.dart';
 import 'package:ceylon_review/presentation/widgets/review_tile.dart';
 import 'package:ceylon_review/presentation/widgets/star_picker.dart';
 import 'package:ceylon_review/presentation/widgets/language_picker.dart';
+import 'package:ceylon_review/presentation/widgets/osm_attribution.dart';
 import 'package:latlong2/latlong.dart';
 
 class _TestHttpOverrides extends HttpOverrides {
@@ -237,6 +246,11 @@ class _MockHttpResponse extends Stream<List<int>>
 late HttpClient _realHttpClient;
 
 void main() {
+  // CinematicImage normally uses the disk-cached provider, whose cache
+  // plugins (path_provider/sqflite) don't exist under flutter_test. Plain
+  // NetworkImage fails fast (HTTP 400 in tests) into the placeholder.
+  setUpAll(() => CinematicImage.providerFor = (url) => NetworkImage(url));
+
   setUpAll(() {
     // Save the original HttpClient before setting overrides to avoid infinite recursion
     _realHttpClient = HttpClient();
@@ -761,7 +775,7 @@ void main() {
         ProviderScope(
           overrides: overrides,
           child: MaterialApp(
-            theme: AppTheme.of(PlaceCategory.home, Brightness.light),
+            theme: AppTheme.of(PlaceCategory.home),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(body: Center(child: child)),
@@ -805,12 +819,12 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.favorite_border_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.bookmark_border_rounded), findsOneWidget);
 
-      await tester.tap(find.byIcon(Icons.favorite_border_rounded));
+      await tester.tap(find.byIcon(Icons.bookmark_border_rounded));
       await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.favorite_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.bookmark_rounded), findsOneWidget);
       expect(await repo.fetchMyFavoriteIds(), {'odel'});
     });
 
@@ -855,8 +869,8 @@ void main() {
     });
 
     testWidgets(
-        'HomeScreen shows the greeting, trending carousel '
-        'and a two-column mosaic grid of places', (tester) async {
+        'HomeScreen shows the greeting, featured carousel, mood tiles '
+        'and the mosaic grid of places', (tester) async {
       await tester.pumpWidget(themed(
         const HomeScreen(),
         overrides: [
@@ -866,24 +880,41 @@ void main() {
           reviewsRepositoryProvider
               .overrideWithValue(SampleReviewsRepository()),
           authProvider.overrideWith(() => _FakeAuthNotifier(null)),
+          locationProvider.overrideWith(_NoLocationNotifier.new),
         ],
       ));
       await tester.pumpAndSettle();
 
       expect(find.text('Where to, then?'), findsOneWidget);
-      expect(find.byType(CategoryPillRow), findsOneWidget);
-      // Trending rail cards use PlaceCard; the mosaic grid uses its own
-      // simpler tile, so this only counts the trending rail.
-      expect(find.byType(PlaceCard), findsWidgets);
+      // Phase 2: categories are mood tiles on Home (the pill row lives on
+      // the Category screen), and the featured carousel uses cinematic cards.
+      expect(find.byType(CategoryPillRow), findsNothing);
+      expect(find.byType(CinematicPlaceCard), findsWidgets);
+      final homeScroll = find
+          .descendant(
+              of: find.byKey(const Key('home-scroll')),
+              matching: find.byType(Scrollable))
+          .first;
+      await tester.scrollUntilVisible(find.byKey(const Key('home-moods')), 200,
+          scrollable: homeScroll);
+      expect(find.byKey(const Key('home-moods')), findsOneWidget);
 
       // Scroll to reach a place further down the mosaic grid.
-      await tester.drag(
-          find.byKey(const Key('home-scroll')), const Offset(0, -600));
-      await tester.pumpAndSettle();
-      expect(find.text('Odel'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.descendant(
+            of: find.byKey(const Key('home-mosaic')),
+            matching: find.text('Odel')),
+        400,
+        scrollable: homeScroll,
+      );
+      expect(
+          find.descendant(
+              of: find.byKey(const Key('home-mosaic')),
+              matching: find.text('Odel')),
+          findsOneWidget);
     });
 
-    testWidgets('HomeScreen tapping a category pill opens CategoryScreen',
+    testWidgets('HomeScreen tapping a mood tile opens CategoryScreen',
         (tester) async {
       await tester.pumpWidget(themed(
         const HomeScreen(),
@@ -894,20 +925,31 @@ void main() {
           reviewsRepositoryProvider
               .overrideWithValue(SampleReviewsRepository()),
           authProvider.overrideWith(() => _FakeAuthNotifier(null)),
+          locationProvider.overrideWith(_NoLocationNotifier.new),
         ],
       ));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.descendant(
-          of: find.byType(CategoryPillRow), matching: find.text('BEACHES')));
+      await tester.scrollUntilVisible(find.byKey(const Key('mood-beach')), 200,
+          scrollable: find
+              .descendant(
+                  of: find.byKey(const Key('home-scroll')),
+                  matching: find.byType(Scrollable))
+              .first);
+      await tester.ensureVisible(find.byKey(const Key('mood-beach')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('mood-beach')));
       await tester.pumpAndSettle();
 
       expect(find.byType(CategoryScreen), findsOneWidget);
       expect(find.text('Golden coastlines, surf breaks and quiet coves.'),
           findsOneWidget);
-      expect(find.textContaining(RegExp(r'^\d+ places · \d+ reviews$')),
+      // The hero kicker is set in capitals with compact counts.
+      expect(
+          find.textContaining(
+              RegExp(r'^\d+ places · [\d.]+k? reviews$', caseSensitive: false)),
           findsOneWidget);
-      expect(find.byType(PlaceCard), findsWidgets);
+      expect(find.byType(CinematicPlaceCard), findsWidgets);
 
       await tester.tap(find.byIcon(Icons.chevron_left_rounded));
       await tester.pumpAndSettle();
@@ -925,6 +967,7 @@ void main() {
           reviewsRepositoryProvider
               .overrideWithValue(SampleReviewsRepository()),
           authProvider.overrideWith(() => _FakeAuthNotifier(null)),
+          locationProvider.overrideWith(_NoLocationNotifier.new),
         ],
       ));
       await tester.pumpAndSettle();
@@ -1049,7 +1092,7 @@ void main() {
           find.byKey(const Key('locationSearchField')), 'Ella');
       await tester.tap(find.byKey(const Key('locationSearchButton')));
       await tester.pump();
-      expect(find.byIcon(Icons.location_pin), findsOneWidget);
+      expect(find.byType(PlacePin), findsOneWidget);
       expect(find.textContaining('No results found'), findsNothing);
 
       await tester.enterText(
@@ -1199,14 +1242,24 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
+      // Step 1: the place is preselected; rate it.
+      expect(find.text('Ministry of Crab'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.star_outline_rounded).at(4));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+
+      // Step 2: photos are optional.
       expect(find.text('Add photos (optional, up to 3)'), findsOneWidget);
       expect(find.text('Camera'), findsOneWidget);
       expect(find.text('Gallery'), findsOneWidget);
+      await tester.tap(find.text('Skip'));
+      await tester.pumpAndSettle();
 
-      await tester.tap(find.byType(IconButton).at(4));
+      // Step 3: the words, then post.
       await tester.enterText(find.byType(TextField),
           'Wonderful crab curry and warm service all evening.');
-      await tester.ensureVisible(find.text('Post Review'));
+      await tester.pump();
       await tester.tap(find.text('Post Review'));
       await tester.pumpAndSettle();
 
@@ -1276,6 +1329,10 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
+      // The gallery sits below the rating, About, Details and Location
+      // sections, so scroll to it.
+      await tester.scrollUntilVisible(find.text('Traveller photos'), 300,
+          scrollable: find.byType(Scrollable).first);
       expect(find.text('Traveller photos'), findsOneWidget);
     });
 
@@ -1427,6 +1484,9 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
+      // Settings sit below the header, stats and Explored grid.
+      await tester.ensureVisible(find.text('Leaderboard'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Leaderboard'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
@@ -1464,6 +1524,10 @@ void main() {
       expect(find.text('Review ${review.id}'), findsOneWidget);
 
       await tester.tap(find.text('Delete review'));
+      await tester.pumpAndSettle();
+      // A confirmation dialog guards the destructive action.
+      expect(find.text('Delete this review?'), findsOneWidget);
+      await tester.tap(find.text('Delete review').last);
       await tester.pumpAndSettle();
 
       expect(find.text('No open reports.'), findsOneWidget);
@@ -1533,6 +1597,7 @@ void main() {
       await tester.pumpWidget(UncontrolledProviderScope(
         container: container,
         child: MaterialApp(
+          theme: AppTheme.of(PlaceCategory.home),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Builder(
@@ -1562,6 +1627,7 @@ void main() {
             authProvider.overrideWith(() => _FakeAuthNotifier(null)),
           ],
           child: MaterialApp(
+            theme: AppTheme.of(PlaceCategory.home),
             locale: locale,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -1685,6 +1751,204 @@ void main() {
       expect(await container.read(isAdminProvider.future), isFalse);
     });
   });
+
+  group('Safe areas and map attribution', () {
+    // A notched phone: 390x844 logical, 59 px status-bar/Dynamic-Island
+    // inset on top, 34 px home-indicator inset at the bottom.
+    const topInset = 59.0;
+    const bottomInset = 34.0;
+    const navBarHeight = 92.0;
+    const navKey = Key('test-nav-bar');
+
+    // One call site for the theme these tests use.
+    ThemeData testTheme() => AppTheme.of(PlaceCategory.home);
+
+    void useNotchedPhone(WidgetTester tester, {double width = 390}) {
+      tester.view.devicePixelRatio = 3;
+      tester.view.physicalSize = Size(width * 3, 844 * 3);
+      const padding =
+          FakeViewPadding(top: topInset * 3, bottom: bottomInset * 3);
+      tester.view.padding = padding;
+      tester.view.viewPadding = padding;
+      addTearDown(tester.view.reset);
+    }
+
+    // Mirrors AppShell: the tab sits in a Scaffold with `extendBody: true`
+    // and a floating bottom nav bar that includes the device inset.
+    Widget inShell(Widget tab, {required List<Override> overrides}) =>
+        ProviderScope(
+          overrides: overrides,
+          child: MaterialApp(
+            theme: testTheme(),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              extendBody: true,
+              body: tab,
+              bottomNavigationBar: const SafeArea(
+                top: false,
+                child: SizedBox(key: navKey, height: navBarHeight),
+              ),
+            ),
+          ),
+        );
+
+    List<Override> mapOverrides(AppUser? user) => [
+          placesRepositoryProvider.overrideWithValue(SamplePlacesRepository()),
+          authProvider.overrideWith(() => _FakeAuthNotifier(user)),
+          locationProvider.overrideWith(_NoLocationNotifier.new),
+        ];
+
+    // The island view draws Natural Earth outlines (public domain); OSM
+    // tiles, and so the credit, appear in the streets view.
+    Future<void> showStreets(WidgetTester tester) async {
+      await tester.tap(find.text('Streets'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    Finder attributionBox() => find
+        .ancestor(
+          of: find.text('© OpenStreetMap contributors'),
+          matching: find.byType(Material),
+        )
+        .first;
+
+    testWidgets(
+        'MapScreen shows a "© OpenStreetMap contributors" credit above the '
+        'floating nav bar', (tester) async {
+      useNotchedPhone(tester);
+      await tester.pumpWidget(
+          inShell(const MapScreen(), overrides: mapOverrides(null)));
+      await tester.pump();
+      expect(find.byType(OsmAttribution), findsNothing,
+          reason: 'the island view shows no OSM tiles');
+      await showStreets(tester);
+
+      expect(find.byType(OsmAttribution), findsOneWidget);
+      expect(find.text('© OpenStreetMap contributors'), findsOneWidget);
+
+      final navTop = tester.getRect(find.byKey(navKey)).top;
+      final credit = tester.getRect(attributionBox());
+      expect(credit.bottom, lessThanOrEqualTo(navTop),
+          reason: 'the credit must not sit behind the nav bar');
+      expect(credit.height, greaterThan(0));
+    });
+
+    testWidgets('MapScreen OSM credit opens the copyright page',
+        (tester) async {
+      useNotchedPhone(tester);
+      final launched = <Object?>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('plugins.flutter.io/url_launcher'),
+        (call) async {
+          launched.add(call.arguments is Map
+              ? (call.arguments as Map)['url']
+              : call.arguments);
+          return true;
+        },
+      );
+      addTearDown(() => tester.binding.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+              const MethodChannel('plugins.flutter.io/url_launcher'), null));
+
+      await tester.pumpWidget(
+          inShell(const MapScreen(), overrides: mapOverrides(null)));
+      await tester.pump();
+      await showStreets(tester);
+
+      await tester.tap(find.text('© OpenStreetMap contributors'));
+      await tester.pump();
+
+      expect(launched, ['https://www.openstreetmap.org/copyright']);
+      expect(osmCopyrightUri.toString(),
+          'https://www.openstreetmap.org/copyright');
+    });
+
+    testWidgets('MapScreen add-place button clears the floating nav bar',
+        (tester) async {
+      useNotchedPhone(tester);
+      await tester.pumpWidget(inShell(
+        const MapScreen(),
+        overrides: mapOverrides(
+            const AppUser(id: 'user-1', name: 'Test', email: 't@example.com')),
+      ));
+      await tester.pump();
+
+      final button = tester.getRect(find.byTooltip('Add a Place'));
+      final navTop = tester.getRect(find.byKey(navKey)).top;
+      expect(button.bottom, lessThanOrEqualTo(navTop),
+          reason: 'the button must not sit behind the nav bar');
+    });
+
+    testWidgets('AddPlaceScreen location map shows the OSM credit',
+        (tester) async {
+      await tester.binding.setSurfaceSize(const Size(400, 2400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          authProvider.overrideWith(() => _FakeAuthNotifier(const AppUser(
+              id: 'user-1', name: 'Test', email: 't@example.com'))),
+        ],
+        child: MaterialApp(
+          theme: testTheme(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const AddPlaceScreen(),
+        ),
+      ));
+      await tester.pump();
+
+      expect(find.text('© OpenStreetMap contributors'), findsOneWidget);
+      // The inline map is not at a screen edge, so the credit hugs the
+      // map's own corner (4 px inset) rather than being pushed up by
+      // device insets, and wraps within the map rather than spilling out.
+      final map = tester.getRect(find.byType(FlutterMap));
+      final credit = tester.getRect(attributionBox());
+      expect(map.contains(credit.topLeft), isTrue);
+      expect(credit.left, greaterThanOrEqualTo(map.left));
+      expect(map.bottom - credit.bottom, closeTo(4, 0.5));
+      expect(map.right - credit.right, closeTo(4, 0.5));
+    });
+
+    testWidgets(
+        'PlaceDetailScreen hero buttons sit below a 59 px top safe-area inset',
+        (tester) async {
+      // Default test width: the test font's square glyphs overflow the
+      // rating row at phone widths. Only the top inset matters here.
+      useNotchedPhone(tester, width: 800);
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          placesRepositoryProvider.overrideWithValue(SamplePlacesRepository()),
+          reviewsRepositoryProvider
+              .overrideWithValue(SampleReviewsRepository()),
+          favoritesRepositoryProvider
+              .overrideWithValue(SampleFavoritesRepository()),
+          authProvider.overrideWith(() => _FakeAuthNotifier(null)),
+        ],
+        child: MaterialApp(
+          theme: testTheme(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const PlaceDetailScreen(placeId: 'ministry-of-crab'),
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      for (final icon in [
+        Icons.arrow_back_rounded,
+        Icons.bookmark_border_rounded,
+      ]) {
+        final button = find
+            .ancestor(of: find.byIcon(icon), matching: find.byType(Material))
+            .first;
+        expect(button, findsOneWidget, reason: '$icon is on the hero');
+        expect(tester.getRect(button).top, greaterThanOrEqualTo(topInset),
+            reason: '$icon must not sit under the status bar');
+      }
+    });
+  });
 }
 
 class _ThrowingPlacesRepository implements PlacesRepository {
@@ -1740,6 +2004,12 @@ class _EmptyLeaderboardRepository implements LeaderboardRepository {
 
   @override
   Future<LeaderboardEntry?> fetchMyRank(String userId) async => null;
+}
+
+/// Location unavailable (services off or permission denied).
+class _NoLocationNotifier extends LocationNotifier {
+  @override
+  Future<Position?> build() async => null;
 }
 
 class _FakeAuthNotifier extends AuthNotifier {

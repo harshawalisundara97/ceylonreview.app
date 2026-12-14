@@ -6,6 +6,7 @@ import '../../core/l10n_ext.dart';
 import '../../application/category_theme_provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_typography.dart';
 import '../../domain/models/category.dart';
 import '../l10n/category_labels.dart';
@@ -34,70 +35,137 @@ class CategoryPillRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final active = ref.watch(activeCategoryProvider);
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
+    final tokens = context.tokens;
     final l10n = context.l10n;
+    final duration = Motion.of(context, AppMotion.micro);
 
+    // All six pills are built (no lazy list), so the active one can always
+    // be scrolled into view, e.g. when Category opens on Temples.
     return SizedBox(
       height: 44,
-      child: ListView.separated(
+      child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.gutter),
-        itemCount: PlaceCategory.selectable.length,
-        separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
-        itemBuilder: (context, i) {
-          final category = PlaceCategory.selectable[i];
-          final selected = category == active;
-          final seed = AppColors.seedOf(category);
-
-          return AnimatedContainer(
-            duration: AppMotion.fast,
-            child: Material(
-              color: selected
-                  ? (isDark ? seed.withValues(alpha: 0.16) : scheme.primary)
-                  : scheme.surfaceContainerLow,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppRadius.pill),
-                side: BorderSide(
-                    color: selected
-                        ? (isDark ? seed : Colors.transparent)
-                        : scheme.outlineVariant),
-              ),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(AppRadius.pill),
-                onTap: () {
-                  ref.read(activeCategoryProvider.notifier).toggle(category);
-                  onCategorySelected
-                      ?.call(selected ? PlaceCategory.home : category);
-                },
-                child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                  child: Row(
-                    children: [
-                      Icon(iconOf(category),
-                          size: 18,
-                          color: selected
-                              ? (isDark ? seed : scheme.onPrimary)
-                              : seed),
-                      const SizedBox(width: 6),
-                      Text(
-                        category.localizedLabel(l10n),
-                        style: AppTypography.overline(
-                          selected
-                              ? (isDark ? seed : scheme.onPrimary)
-                              : scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          for (final (i, category) in PlaceCategory.selectable.indexed) ...[
+            if (i > 0) const SizedBox(width: AppSpacing.sm),
+            _RevealWhenSelected(
+              selected: category == active,
+              child:
+                  _pill(context, ref, category, active, tokens, l10n, duration),
             ),
-          );
-        },
+          ],
+        ]),
       ),
     );
   }
+
+  Widget _pill(
+    BuildContext context,
+    WidgetRef ref,
+    PlaceCategory category,
+    PlaceCategory active,
+    CeylonTokens tokens,
+    AppLocalizations l10n,
+    Duration duration,
+  ) {
+    final selected = category == active;
+    final color = AppColors.categoryColor(category);
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: AnimatedContainer(
+        duration: duration,
+        curve: AppMotion.emphasized,
+        decoration: BoxDecoration(
+          color: selected
+              ? color.withValues(alpha: 0.16)
+              : Theme.of(context).colorScheme.surface,
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          border: Border.all(color: selected ? color : tokens.hairline),
+          boxShadow: selected
+              ? [
+                  BoxShadow(
+                    color: color.withValues(alpha: 0.28),
+                    blurRadius: 18,
+                    spreadRadius: -4,
+                  ),
+                ]
+              : null,
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            onTap: () {
+              ref.read(activeCategoryProvider.notifier).toggle(category);
+              onCategorySelected
+                  ?.call(selected ? PlaceCategory.home : category);
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: Row(
+                children: [
+                  Icon(iconOf(category), size: 18, color: color),
+                  const SizedBox(width: 8),
+                  Text(
+                    category.localizedLabel(l10n),
+                    style: AppTypography.overline(
+                        selected ? color : tokens.textSecondary),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Scrolls its pill to the middle of the row when it becomes selected (at
+/// once on first build, animated after a change).
+class _RevealWhenSelected extends StatefulWidget {
+  const _RevealWhenSelected({required this.selected, required this.child});
+
+  final bool selected;
+  final Widget child;
+
+  @override
+  State<_RevealWhenSelected> createState() => _RevealWhenSelectedState();
+}
+
+class _RevealWhenSelectedState extends State<_RevealWhenSelected> {
+  @override
+  void initState() {
+    super.initState();
+    if (widget.selected) _reveal(animate: false);
+  }
+
+  @override
+  void didUpdateWidget(_RevealWhenSelected old) {
+    super.didUpdateWidget(old);
+    if (widget.selected && !old.selected) _reveal(animate: true);
+  }
+
+  void _reveal({required bool animate}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      // Only this row's own scroll position: Scrollable.ensureVisible would
+      // also scroll any page the row sits in (Category's app bar, the Map).
+      final object = context.findRenderObject();
+      if (object == null) return;
+      Scrollable.of(context, axis: Axis.horizontal).position.ensureVisible(
+            object,
+            alignment: 0.5,
+            duration:
+                animate ? Motion.of(context, AppMotion.medium) : Duration.zero,
+            curve: AppMotion.emphasized,
+          );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

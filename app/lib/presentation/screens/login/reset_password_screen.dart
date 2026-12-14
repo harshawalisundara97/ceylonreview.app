@@ -2,10 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../application/auth_provider.dart';
+import '../../../core/l10n_ext.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../domain/repositories/auth_repository.dart';
-import '../../../core/l10n_ext.dart';
+import '../../widgets/ui/category_glow.dart';
+import '../../widgets/ui/choice_row.dart';
+import '../../widgets/ui/glass.dart';
+import 'login_screen.dart';
 
 /// Shown after the user follows a password-reset email link, which
 /// establishes a temporary recovery session. Lets them set a new password
@@ -26,6 +31,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   final _password = TextEditingController();
   final _confirm = TextEditingController();
   bool _busy = false;
+  String? _error;
 
   @override
   void dispose() {
@@ -36,7 +42,11 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    setState(() => _busy = true);
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
     try {
       final auth = ref.read(authProvider.notifier);
       await auth.updatePassword(_password.text);
@@ -46,18 +56,9 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       auth.refresh();
       if (mounted) widget.onDone();
     } on AuthFailure catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(e.message)));
-      }
+      if (mounted) setState(() => _error = e.message);
     } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(
-              content: Text(context.l10n.couldNotUpdatePassword)));
-      }
+      if (mounted) setState(() => _error = context.l10n.couldNotUpdatePassword);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -71,66 +72,101 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
+    final tokens = context.tokens;
 
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.xl),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Icon(Icons.lock_reset_rounded,
-                      size: 64, color: AppColors.ceylonGreen),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    context.l10n.setNewPassword,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.displaySmall,
-                  ),
-                  const SizedBox(height: AppSpacing.xxl),
-                  TextFormField(
-                    controller: _password,
-                    obscureText: true,
-                    autofillHints: const [AutofillHints.newPassword],
-                    decoration:
-                        InputDecoration(labelText: context.l10n.newPassword),
-                    validator: (v) => (v == null || v.length < 6)
-                        ? context.l10n.passwordMin6
-                        : null,
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  TextFormField(
-                    controller: _confirm,
-                    obscureText: true,
-                    autofillHints: const [AutofillHints.newPassword],
-                    decoration:
-                        InputDecoration(labelText: context.l10n.confirmPassword),
-                    validator: (v) => v != _password.text
-                        ? context.l10n.passwordsDontMatch
-                        : null,
-                    onFieldSubmitted: (_) => _submit(),
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
-                  FilledButton(
-                    onPressed: _busy ? null : _submit,
-                    child: _busy
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text(context.l10n.updatePassword),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  TextButton(
-                    onPressed: _busy ? null : _cancel,
-                    child: Text(context.l10n.cancel),
-                  ),
-                ],
+      body: CategoryGlow(
+        alignment: const Alignment(0, -1),
+        radius: 1.3,
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpacing.gutter),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Container(
+                      width: 72,
+                      height: 72,
+                      alignment: Alignment.center,
+                      margin: const EdgeInsets.only(bottom: AppSpacing.lg),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: tokens.accent.withValues(alpha: 0.16),
+                        border: Border.all(color: tokens.accentBright),
+                      ),
+                      child: Icon(Icons.lock_reset_rounded,
+                          size: 34, color: tokens.accentBright),
+                    ),
+                    Text(l10n.setNewPassword,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.headlineMedium),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(l10n.setNewPasswordBody,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium
+                            ?.copyWith(color: tokens.textSecondary)),
+                    const SizedBox(height: AppSpacing.xl),
+                    GlassPanel(
+                      padding: const EdgeInsets.all(AppSpacing.xlg),
+                      tint: AppColors.surfaceRaised.withValues(alpha: 0.72),
+                      child: AutofillGroup(
+                        child: Form(
+                          key: _formKey,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              PasswordField(
+                                controller: _password,
+                                label: l10n.newPassword,
+                                enabled: !_busy,
+                                textInputAction: TextInputAction.next,
+                                validator: (v) => (v == null || v.length < 6)
+                                    ? l10n.passwordMin6
+                                    : null,
+                              ),
+                              const SizedBox(height: AppSpacing.lg),
+                              PasswordField(
+                                controller: _confirm,
+                                label: l10n.confirmPassword,
+                                enabled: !_busy,
+                                textInputAction: TextInputAction.done,
+                                validator: (v) => v != _password.text
+                                    ? l10n.passwordsDontMatch
+                                    : null,
+                                onSubmitted: (_) => _submit(),
+                              ),
+                              if (_error != null) ...[
+                                const SizedBox(height: AppSpacing.lg),
+                                InlineError(_error!),
+                              ],
+                              const SizedBox(height: AppSpacing.xl),
+                              FilledButton(
+                                onPressed: _busy ? null : _submit,
+                                style: FilledButton.styleFrom(
+                                    minimumSize: const Size(0, 52)),
+                                child: _busy
+                                    ? const SizedBox.square(
+                                        dimension: 20,
+                                        child: CircularProgressIndicator(
+                                            strokeWidth: 2))
+                                    : Text(l10n.updatePassword),
+                              ),
+                              const SizedBox(height: AppSpacing.sm),
+                              TextButton(
+                                onPressed: _busy ? null : _cancel,
+                                child: Text(l10n.cancel),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
