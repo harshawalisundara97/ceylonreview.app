@@ -18,7 +18,6 @@ import '../../l10n/category_labels.dart';
 import '../../l10n/display_format.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/ui/category_glow.dart';
-import '../../widgets/ui/cinematic_image.dart';
 import '../../widgets/ui/glass.dart';
 import '../../widgets/ui/search_bar_frame.dart';
 import '../../widgets/ui/skeleton.dart';

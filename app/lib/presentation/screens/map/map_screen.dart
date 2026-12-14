@@ -20,7 +20,6 @@ import '../../l10n/category_labels.dart';
 import '../../l10n/display_format.dart';
 import '../../widgets/category_pill_row.dart';
 import '../../widgets/section_header.dart';
-import '../../widgets/ui/cinematic_image.dart';
 import '../../widgets/osm_attribution.dart';
 import '../../widgets/ui/dark_map.dart';
 import '../../widgets/ui/glass.dart';

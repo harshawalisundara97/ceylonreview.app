@@ -19,7 +19,6 @@ import '../../widgets/section_header.dart';
 import '../../widgets/star_picker.dart';
 import '../../widgets/ui/category_glow.dart';
 import '../../widgets/ui/choice_row.dart';
-import '../../widgets/ui/cinematic_image.dart';
 import '../../widgets/ui/skeleton.dart';
 import '../place_detail/place_detail_screen.dart';
 import '../../widgets/place_photo.dart';
