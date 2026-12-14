@@ -41,7 +41,7 @@ dependencies:
   url_launcher: ^6.3.2
   latlong2: ^0.10.1
   supabase_flutter: ^2.18.3
-  geolocator: ^14.1.2
+  geolocator: ^14.2.0
   uuid: ^4.6.0
   image_picker: ^1.2.4
   shared_preferences: ^2.5.5
