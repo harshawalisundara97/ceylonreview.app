@@ -2,7 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/models/report.dart';
 import 'auth_provider.dart';
+import 'leaderboard_provider.dart';
+import 'places_provider.dart';
 import 'repository_providers.dart';
+import 'reviews_provider.dart';
 
 final openReportsProvider = FutureProvider<List<Report>>(
     (ref) => ref.watch(reportsRepositoryProvider).fetchOpen());
@@ -46,6 +49,15 @@ class ReportResolver {
       final reports = await _ref.read(reportsRepositoryProvider).fetchOpen();
       final report = reports.firstWhere((r) => r.id == reportId);
       await _ref.read(reviewsRepositoryProvider).delete(report.reviewId);
+      // The backend recomputes the place's rating and the author's points.
+      _ref.invalidate(reviewsForPlaceProvider);
+      _ref.invalidate(myReviewsProvider);
+      _ref.invalidate(placeByIdProvider);
+      _ref.invalidate(allPlacesProvider);
+      _ref.invalidate(trendingPlacesProvider);
+      _ref.invalidate(placesByCategoryProvider);
+      _ref.invalidate(leaderboardProvider);
+      _ref.invalidate(myRankProvider);
     }
     await _ref
         .read(reportsRepositoryProvider)

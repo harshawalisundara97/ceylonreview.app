@@ -55,7 +55,15 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> signOut() => _client.auth.signOut();
+  Future<void> signOut() async {
+    try {
+      await _client.auth.signOut();
+    } catch (_) {
+      // The SDK drops the local session before telling the server. If only
+      // the server call failed (e.g. offline), this device is signed out.
+      if (_client.auth.currentSession != null) rethrow;
+    }
+  }
 
   @override
   Future<void> sendPasswordResetEmail(String email) async {
