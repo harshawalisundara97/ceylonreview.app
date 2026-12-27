@@ -200,3 +200,12 @@ Plus:
 - **API URL:** `https://jrepeqykdgsckrlvujnt.supabase.co`
 - **Migrations applied:** `create_core_schema`, `seed_places` (18 places), `lock_down_trigger_functions`
 - **Security advisors:** 0 warnings
+
+## Production state observed on 2026-12-27
+
+Checked with zero-row anonymous API requests (no data read, nothing changed):
+
+- **Present:** `profiles` (with `points`), `places`, `reviews`, `favorites`, `leaderboard_snapshots`.
+- **Absent:** `profiles.role` and `reports` (the Phase 1 moderation SQL above), `place_images` and `place_image_history` (`supabase/migrations/`).
+
+The core schema and its policies were applied by hand and are not in version control. See CR-01 to CR-05 in [TASK_BACKLOG.md](../TASK_BACKLOG.md).
