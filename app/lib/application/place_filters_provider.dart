@@ -26,7 +26,9 @@ final placeFiltersProvider =
     NotifierProvider<PlaceFiltersNotifier, PlaceFilters>(
         PlaceFiltersNotifier.new);
 
-const _distance = latlong.Distance();
+// `Distance` rounds to whole units by default, which would drop the decimal
+// the UI shows and tie places within the same kilometre.
+const _distance = latlong.Distance(roundResult: false);
 
 /// Straight-line distance in kilometres from the device's current position
 /// to [place], or null if location isn't available.

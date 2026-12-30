@@ -13,6 +13,11 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  # Pinned so a new Flutter release can't break the required check overnight.
+  # Raise it deliberately, in its own change.
+  FLUTTER_VERSION: 3.50.4
+
 defaults:
   run:
     working-directory: app
@@ -30,10 +35,11 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
 
-      - name: Install dependencies
-        run: flutter pub get
+      - name: Install dependencies (exactly as locked)
+        run: flutter pub get --enforce-lockfile
 
       - name: Verify formatting
         # TODO: remove continue-on-error once the existing codebase has been
@@ -48,6 +54,29 @@ jobs:
 
       - name: Run tests
         run: flutter test
+
+  build-web:
+    # The only release build CI can run today: the Android project needs a
+    # Gradle/AGP/Kotlin upgrade first (TASK_BACKLOG.md, CR-12). Not deployed.
+    name: Release build (web)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Install dependencies (exactly as locked)
+        run: flutter pub get --enforce-lockfile
+
+      - name: Build
+        run: flutter build web --release
 
   migrations:
     name: Photo pipeline & migration tests

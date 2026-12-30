@@ -50,7 +50,15 @@ class _CeylonReviewAppState extends ConsumerState<CeylonReviewApp> {
         Supabase.instance.client.auth.onAuthStateChange.listen((state) {
       if (state.event == AuthChangeEvent.passwordRecovery) {
         setState(() => _passwordRecovery = true);
+      } else if (state.event == AuthChangeEvent.signedOut) {
+        // Also covers sessions the backend ends (revoked or expired refresh
+        // token, deleted account), which never go through AuthNotifier.
+        ref.read(authProvider.notifier).refresh();
       }
+    }, onError: (Object error) {
+      // Failed background token refreshes arrive here (e.g. offline); the SDK
+      // retries them, so they must not surface as uncaught errors.
+      debugPrint('Auth state error: ${error.runtimeType}');
     });
   }
 

@@ -84,12 +84,11 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
 
   Future<void> _useCurrentLocation() async {
     await ref.read(locationProvider.notifier).refresh();
+    if (!mounted) return;
     final position = ref.read(locationProvider).value;
     if (position == null) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(context.l10n.enableLocationToUse)));
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.enableLocationToUse)));
       return;
     }
     final here = LatLng(position.latitude, position.longitude);
@@ -110,6 +109,7 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
     try {
       final result =
           await ref.read(geocodingRepositoryProvider).search(query);
+      if (!mounted) return;
       if (result == null) {
         setState(() => _searchError = context.l10n.noResultsFoundForQuery(query));
         return;
@@ -120,9 +120,12 @@ class _AddPlaceScreenState extends ConsumerState<AddPlaceScreen> {
       });
       _mapController.move(result, 13);
     } catch (_) {
-      setState(() => _searchError = context.l10n.searchFailedCheckConnection);
+      if (mounted) {
+        setState(
+            () => _searchError = context.l10n.searchFailedCheckConnection);
+      }
     } finally {
-      setState(() => _searching = false);
+      if (mounted) setState(() => _searching = false);
     }
   }
 

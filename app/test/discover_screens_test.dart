@@ -178,7 +178,9 @@ void main() {
     });
 
     test('applyPlaceFilters keeps only places open now', () {
-      final now = DateTime.now();
+      // Opening hours are Sri Lanka time (UTC+05:30), not device time.
+      final now =
+          DateTime.now().toUtc().add(const Duration(hours: 5, minutes: 30));
       final open = _p('open',
           opensAt: _hhmm(now.subtract(const Duration(hours: 1))),
           closesAt: _hhmm(now.add(const Duration(hours: 1))));

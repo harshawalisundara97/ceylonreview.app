@@ -16,7 +16,7 @@ Sri Lanka's all-in-one place review app — discover, rate and review restaurant
 - **Add a Place** — signed-in users add missing places with full details, a camera/gallery photo, and a map-pinned location (or their current position); community places are public instantly and badged "COMMUNITY"
 - **Leaderboard** — every review earns 10 points; reachable from the Profile ("You") tab, showing an animated podium for the top 3 and a live, all-time ranked list for everyone, with daily rank-change indicators
 - **3 languages** — English, Sinhala (සිංහල), Tamil (தமிழ்) — switchable in-app, persisted
-- **Content moderation** — users can report reviews (spam/inappropriate/fake/other); admins can delete any review or place and resolve reports from a dedicated Moderation screen
+- **Content moderation** — users can report reviews (spam/inappropriate/fake/other); admins can delete any review or place and resolve reports from a dedicated Moderation screen. **Not working in production yet:** its database migration was never applied (CR-04 in [TASK_BACKLOG.md](../TASK_BACKLOG.md))
 
 ## Tech Stack
 
@@ -84,6 +84,15 @@ The same entry point also previews every app screen, for review captures: `?scre
 
 ## Testing
 
+CI also runs the pipeline and database tests, which need PostgreSQL 15+ binaries and Pillow but no credentials:
+
+```bash
+python3 -m unittest discover -s tools/place_images -p 'test_*.py'
+supabase/tests/run_local.sh
+```
+
+Every fixed bug gets a test in `app/test/regression_test.dart` that fails without the fix, labelled with its id from [TASK_BACKLOG.md](../TASK_BACKLOG.md). There are no on-device integration tests yet (CR-15).
+
 Tests live in `app/test/ceylon_review_test.dart` (features and business logic), `app/test/design_system_test.dart` (theme, shared UI components, and the en/si/ta × width × text-scale overflow matrix) and `app/test/discover_screens_test.dart` (the redesigned Home, Category and Search screens and their helpers). Run them with:
 
 ```bash
@@ -130,9 +139,12 @@ Test groups, by area:
 | `PlaceCard meta row` *(discover_screens_test)* | Compact count and distance, and the count giving way on narrow cards |
 | `Search` *(discover_screens_test)* | Popular chips, recent searches, debounced typing with highlighting, inline filters + reset, no results (Add Place only when signed in), search failure |
 | `Overflow matrix (Discover screens)` *(discover_screens_test)* | Home, Category and Search — en/si/ta × 320/390/430 px × text scale 1.0/1.3 |
+| `supabase_repositories_test` | The Supabase repositories against a mocked HTTP layer: row mapping, query filters, ownership scoping, signed-out refusals, offline sign-out |
+| `session_test` | The app shell follows a session the backend ends |
+| `regression_test` | One group per fixed bug (distance, opening hours, saved places, moderation refresh, Add Place search) |
 
 When adding a feature or fixing a bug, add or update the relevant group above — this table should stay in sync with the actual `group(...)` blocks in the test files.
 
 ## Continuous Integration
 
-GitHub Actions (`.github/workflows/ci.yml`) runs `flutter analyze --no-fatal-infos` and `flutter test` on every push to `main` and every pull request targeting `main`. A PR cannot be merged with a red CI run — check the "Checks" tab on the PR before merging.
+GitHub Actions (`.github/workflows/ci.yml`) runs `flutter analyze --no-fatal-infos`, `flutter test`, a web release build, and the photo-pipeline and database tests on every push to `main` and every pull request targeting `main`. A PR cannot be merged with a red CI run — check the "Checks" tab on the PR before merging. The Flutter version is pinned in the workflow (`FLUTTER_VERSION`), and dependencies install exactly as locked. Android and iOS builds are not covered yet (CR-12, CR-13). Nothing deploys from CI.

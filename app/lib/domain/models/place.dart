@@ -44,12 +44,19 @@ class Place {
   /// Id of the user who added this place; null for seeded places.
   final String? addedBy;
 
+  /// Sri Lanka is UTC+05:30 all year (no daylight saving).
+  static const _sriLankaOffset = Duration(hours: 5, minutes: 30);
+
   /// Whether the place is open right now, given [opensAt]/[closesAt].
   /// Returns null if hours aren't set for this place.
-  bool? get isOpenNow {
+  bool? get isOpenNow => isOpenAt(DateTime.now());
+
+  /// Whether the place is open at [instant]. Hours are Sri Lanka local time,
+  /// so the answer doesn't depend on the device's time zone.
+  bool? isOpenAt(DateTime instant) {
     if (opensAt == null || closesAt == null) return null;
-    final now = DateTime.now();
-    final nowMinutes = now.hour * 60 + now.minute;
+    final local = instant.toUtc().add(_sriLankaOffset);
+    final nowMinutes = local.hour * 60 + local.minute;
     final openMinutes = _minutesSinceMidnight(opensAt!);
     final closeMinutes = _minutesSinceMidnight(closesAt!);
     if (closeMinutes <= openMinutes) {

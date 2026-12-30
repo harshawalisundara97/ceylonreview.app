@@ -41,7 +41,7 @@ class SupabasePlacesRepository implements PlacesRepository {
 
   @override
   Future<List<Place>> search(String query) async {
-    final q = query.trim().replaceAll(RegExp(r'[%,()]'), ' ');
+    final q = query.replaceAll(RegExp(r'[%,()]'), ' ').trim();
     if (q.isEmpty) return [];
     final rows = await _select
         .or('name.ilike.%$q%,district.ilike.%$q%')
