@@ -6,10 +6,9 @@ Where work stands, for any new session. Keep it short: replace what is out of da
 
 ## Resume here
 
-- **Current task:** none IN_PROGRESS. The last one was CR-26 (task queue, progress file, commands and wider CI).
+- **Current task:** none IN_PROGRESS. The last one, CR-26 (task queue, progress file, commands and wider CI), is DONE.
 - **Milestone:** M0 Safe base. No roadmap task (CR-100 onwards) has started.
-- **Commits:** CR-20 (`a2459ca`) and CR-26 (the commit that added this file's current layout) are on local `main`. Check `git status` to see whether they have been pushed.
-- **Remaining on CR-26:** after the push, check the first GitHub run of `ci.yml` (new Android job) and `dependency-scan.yml`. If both pass, mark it DONE.
+- **On GitHub:** everything up to `44edeff`, which includes CR-20 and CR-26.
 - **Remaining on CR-20:** check on a phone that a second review of a place shows the "already reviewed" message, then mark it DONE.
 - **Next action:** start CR-100, the first READY task: correct the root `README.md`, as listed in the task.
 
@@ -31,7 +30,6 @@ Where work stands, for any new session. Keep it short: replace what is out of da
 
 | Item | Needed |
 |---|---|
-| CR-20, CR-26 | Approve the push |
 | CR-01 to CR-03 | Apply the reviewed fix, or confirm that the changes made in production on 2027-01-01 cover it |
 | CR-05 | Export the production schema with the owner's login |
 | CR-12, CR-20 | A check on a phone |
@@ -60,8 +58,7 @@ Architecture decisions are in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). 
 | Android debug build (arm64), from a clean copy | Built; not installed on a phone | 2027-01-01 |
 | Locked packages against the OSV database | 151 checked, none with a known vulnerability | 2027-01-01 |
 | `/idea` and `/continue`, tried in a throwaway copy | `/idea` added one valid task and changed only `TASK.md`; `/continue` found the right state and next task | 2027-01-01 |
-| New and changed workflows | Checked locally only; not yet run on GitHub | 2027-01-01 |
-| GitHub Actions on `05bf8d3` (before CR-20) | All three jobs passed | 2027-01-01 |
+| GitHub Actions on `44edeff` | CI: all four jobs passed, 230 tests, Android APK kept until 2027-01-08. Dependency scan: 156 packages, no known vulnerabilities | 2027-01-01 |
 | Device audit, Galaxy S21 Ultra, Android 15 | Main flows passed; defects recorded privately by the owner | 2027-01-01 |
 
 ## Milestones reached
@@ -73,4 +70,4 @@ Architecture decisions are in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). 
 | 2027-01-01 | Product vision, plan, project map and progress docs | `8a81cae` |
 | 2027-01-01 | `main`-only workflow (CR-19) | `05bf8d3` |
 | 2027-01-01 | Duplicate review message (CR-20) | `a2459ca` |
-| 2027-01-01 | Task queue, commands and wider CI (CR-26) | The commit after it |
+| 2027-01-01 | Task queue, commands and wider CI (CR-26) | `44edeff` |

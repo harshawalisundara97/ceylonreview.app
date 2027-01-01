@@ -21,7 +21,6 @@ The next task is the first READY row from the top. Rows are ordered by [mileston
 | ID | Task | Priority | Milestone | Depends on | Status |
 |---|---|---|---|---|---|
 | CR-01 | Access-control hardening (CR-01 to CR-03) | P0 | M0 | — | BLOCKED: owner applies or confirms the fix |
-| CR-26 | Task queue, progress file, commands and wider CI | P1 | M0 | — | BLOCKED: first CI run on GitHub, after the owner pushes |
 | CR-100 | Align documentation and workflow | P1 | M0 | CR-19 | READY |
 | CR-05 | Put the production schema in version control | P1 | M0 | — | BLOCKED: owner exports the schema |
 | CR-101 | Separate test backend | P0 | M0 | CR-05 | BACKLOG |
@@ -113,6 +112,7 @@ The next task is the first READY row from the top. Rows are ordered by [mileston
 |---|---|---|
 | CR-06 to CR-11 | Six app bugs, listed [below](#fixed-and-verified-2026-12-27) | 2026-12-27 |
 | CR-19 | Move to a `main`-only workflow | 2027-01-01 |
+| CR-26 | Task queue, progress file, commands and wider CI | 2027-01-01 |
 
 ---
 
@@ -129,7 +129,7 @@ From the audit of 2026-12-27 at commit `dbebf29`. Don't re-audit a verified item
 | CR-01 to CR-03 | P0–P1 | Database | Access-control hardening. This repository is public, so the details stay with the owner until the fix is live. Some access changes were made directly in production on 2027-01-01; whether they cover all of CR-01 to CR-03 is for the owner to confirm. | Apply the reviewed migration the owner holds, before CR-04. | Included with the migration | The owner confirms the fix is live, and access tests cover it. |
 | CR-04 | P1 | Moderation | Reporting a review can only fail in production: the `reports` table and `profiles.role` don't exist (API errors `PGRST205`, `42703`). No admin can exist either. | Apply CR-01 to CR-03 first, then the moderation migration the owner holds. Don't use the SQL in the 2026-07-22 plan as it stands. | Included with the migration | In production a user can report a review, and an admin can see and resolve it. |
 | CR-05 | P1 | Database | The core schema, policies, triggers and cron job are not in version control, so production can't be rebuilt or reviewed. | Run `supabase db pull` with the owner's login, and commit it as the baseline before applying anything else. It must include the access changes made directly in production on 2027-01-01. | Run the baseline in `run_local.sh` | The full schema builds from an empty database using only this repository. |
-| CR-12 | P1 | Android | Build fixed 2027-01-01: Gradle 9.5.0, AGP 9.3.1, Kotlin 2.4.20, Java 17. Flutter 3.50.4 refused the old Gradle 8.9. Debug and release APKs (arm64) now build. CI now has an Android build job (CR-26), not yet run on GitHub. Still open: a run on a real device. | Install the APK from the CI run, or a local build, on a phone. | CI Android build | The app installs and runs on a real Android phone; the CI Android build passes. |
+| CR-12 | P1 | Android | Build fixed 2027-01-01: Gradle 9.5.0, AGP 9.3.1, Kotlin 2.4.20, Java 17. Flutter 3.50.4 refused the old Gradle 8.9. Debug and release APKs (arm64) now build. The CI Android build passes (CR-26). Still open: a run on a real device. | Install the APK from the CI run, or a local build, on a phone. | CI Android build | The app installs and runs on a real Android phone; the CI Android build passes. |
 | CR-13 | P1 | iOS | The deployment target is 12.0; Flutter 3.50.4's own template uses 15.0. No iOS build was run (needs macOS). | Raise the target, run `pod install`, build on a Mac. | CI iOS build | An iOS build completes and opens in the simulator. |
 | CR-14 | P1 | Auth | The password-reset link can't open the mobile app. Neither `AndroidManifest.xml` nor `Info.plist` declares a link scheme, and `resetPasswordForEmail` sends no `redirectTo`, so the in-app reset screen is unreachable from the email on a phone. | Choose a scheme or domain, add it to both platforms and to Supabase's redirect allow-list, pass `redirectTo`. | Repository test, device check | On a phone, the link in the reset email opens the reset screen. |
 | CR-16 | P1 | Release | Android release builds are signed with the debug key (`app/android/app/build.gradle`), so they can't be published. | Create an upload key; keep it out of the repo. | Signed build | A release build is signed with the upload key, and no key is in the repository. |
