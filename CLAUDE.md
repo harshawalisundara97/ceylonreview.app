@@ -1,31 +1,30 @@
 # Git & Release Workflow — Follow Strictly
 
-## 1. Branching
-- Never commit or push directly to `main`.
-- All work (features, bug fixes) happens on a dedicated branch off `main`:
-  - `feature/<short-name>` for new features
-  - `fix/<short-name>` for bug fixes
-- Branch names should be short, lowercase, hyphenated.
+## 1. Work on `main` only
+- All work happens on `main`. Never create or switch branches, and never open pull requests. (Owner's decision, 2027-01-01.)
+- Dependabot still opens its own pull requests; the owner decides on those.
+- Never commit, push, deploy or change production without my explicit approval for that step.
+- Never force-push or rewrite history on `main`.
 
 ## 2. During development
-- Keep commits scoped to the branch's purpose.
-- Test manually as we go, but do not consider the branch "done" until Section 3 is complete.
+- Keep each commit to one purpose, and name the task ID from `TASK_BACKLOG.md`.
+- Don't call a task done until Section 3 is complete.
 
-## 3. Before opening a Pull Request
-Before I say "create a PR" / "let's PR this", you must:
+## 3. Before asking to commit or push
+There is no pull request to catch mistakes, so these checks happen first:
 1. Check whether test cases exist for the feature/fix being touched, **and** for any existing related features that currently lack tests. If missing, write them.
-2. Run the full test suite locally and show me the results.
-3. GitHub Actions CI is configured at `.github/workflows/ci.yml` (runs `flutter analyze` + `flutter test` on every push/PR to `main`). Confirm it passes — check the workflow file and, if possible, the latest run status — before proceeding.
-4. Only after tests + build are green, open the PR.
-5. Do not silently skip any of steps 1–4. If something can't be run (e.g., no CI configured yet), tell me explicitly instead of assuming it's fine.
+2. Run `flutter analyze` and the full test suite locally and show me the results. For database changes, also run `supabase/tests/run_local.sh`.
+3. Fetch, and confirm local `main` isn't behind `origin/main`.
+4. Only then ask me to approve the commit, and separately the push.
+5. Do not silently skip any of these steps. If something can't be run, tell me explicitly instead of assuming it's fine.
 
-## 4. After PR approval & merge
-- Once a PR is approved and merged into `main`, **ask me for confirmation before deleting the feature branch** (both local and remote, if applicable). Never delete it automatically.
-- Wait for my explicit "yes, delete it" before running the delete.
+## 4. After a push
+- Check the GitHub Actions run for that commit (`.github/workflows/ci.yml`) and tell me the result.
+- If it fails, fixing `main` comes before any other work.
 
 ## 5. General rule of thumb
-- Test coverage first, PR second, merge third, branch cleanup last (with my confirmation).
-- If any step is ambiguous or CI/test setup is missing in a given repo, flag it and ask rather than guessing.
+- Tests first, commit second, push third, CI check last.
+- If any step is ambiguous or CI/test setup is missing, flag it and ask rather than guessing.
 
 ## 6. Documenting repeated workflows
 - If I do the same manual step twice in a session on this repo (e.g. a migration applied by hand, a recurring verification command, a recurring manual test-run), write it into a project doc as a documented, repeatable step instead of just repeating it silently a third time.
