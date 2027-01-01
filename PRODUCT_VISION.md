@@ -4,7 +4,7 @@
 
 Ceylon Review helps people review, discover, compare and remember the things they experience. What sets it apart is control: each experience is either shared to help others or kept as a private reminder.
 
-This evolves the existing app. It is not a rebuild. How and when: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). Work items: [TASK_BACKLOG.md](TASK_BACKLOG.md). Current state: [PROGRESS.md](PROGRESS.md).
+This evolves the existing app. It is not a rebuild. How and when: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). Work items: [TASK.md](TASK.md). Current state: [PROGRESS.md](PROGRESS.md).
 
 ## Who it's for
 

@@ -1,35 +1,155 @@
-# Task backlog and issue register
+# Task queue
 
-The single list of outstanding engineering work, from the audit of 2026-12-27 at commit `dbebf29`. Severity: **P0** critical security or data loss, **P1** major failure, **P2** important, **P3** minor, **P4** optional. Update the status here when an issue changes. Don't re-audit a verified item without new evidence.
+The single list of work for this project: features, fixes, improvements and technical debt. The rules for working through it are in [CLAUDE.md](CLAUDE.md). What is happening now is in [PROGRESS.md](PROGRESS.md).
 
-## Open: needs the owner
+- **IDs** are `CR-` numbers. They are unique and never reused or renumbered, because commits, tests and other docs refer to them. **Next free ID: CR-27.** CR-27 to CR-99 are for anything new; CR-100 onwards belongs to the roadmap, one block of ten per phase.
+- **Priority:** P0 critical, or blocks everything after it. P1 major, or needed for its milestone. P2 important. P3 minor or later. P4 optional.
+- **Status** is recorded only in the queue below:
 
-| ID | Sev | Module | Problem and evidence | Recommended solution | Tests |
+| Status | Meaning |
+|---|---|
+| BACKLOG | Waiting for another task to finish |
+| READY | Can start now |
+| IN_PROGRESS | Being worked on; never more than one |
+| BLOCKED | Needs something from outside the code; the reason follows the status |
+| DONE | Verified. The row moves to [Done](#done) |
+
+## Queue
+
+The next task is the first READY row from the top. Rows are ordered by [milestone](IMPLEMENTATION_PLAN.md), then priority, and a task never comes before one it depends on. When a task is done, change any BACKLOG row whose dependencies are now all DONE to READY. "Any" means housekeeping, for when its files are next changed.
+
+| ID | Task | Priority | Milestone | Depends on | Status |
 |---|---|---|---|---|---|
-| CR-01 to CR-03 | P0–P1 | Database | Access-control hardening. This repository is public, so the details stay with the owner until the fix is live. | Apply the reviewed migration the owner holds, before CR-04. | Included with the migration |
-| CR-04 | P1 | Moderation | Reporting a review can only fail in production: the `reports` table and `profiles.role` don't exist (API errors `PGRST205`, `42703`). No admin can exist either. | Apply CR-01 to CR-03 first, then the moderation migration the owner holds. Don't use the SQL in the 2026-07-22 plan as it stands. | Included with the migration |
-| CR-05 | P1 | Database | The core schema, policies, triggers and cron job are not in version control, so production can't be rebuilt or reviewed. | Run `supabase db pull` with the owner's login, and commit it as the baseline before applying anything else. | Run the baseline in `run_local.sh` |
-| CR-12 | P1 | Android | Build fixed 2027-01-01: Gradle 9.5.0, AGP 9.3.1, Kotlin 2.4.20, Java 17. Flutter 3.50.4 refused the old Gradle 8.9. Debug and release APKs (arm64) now build. Still open: a run on a real device, and no Android job in CI. | Install on a device; add an Android build job to CI. | CI Android build |
-| CR-13 | P1 | iOS | The deployment target is 12.0; Flutter 3.50.4's own template uses 15.0. No iOS build was run (needs macOS). | Raise the target, run `pod install`, build on a Mac. | CI iOS build |
-| CR-14 | P1 | Auth | The password-reset link can't open the mobile app. Neither `AndroidManifest.xml` nor `Info.plist` declares a link scheme, and `resetPasswordForEmail` sends no `redirectTo`, so the in-app reset screen is unreachable from the email on a phone. | Choose a scheme or domain, add it to both platforms and to Supabase's redirect allow-list, pass `redirectTo`. | Repository test, device check |
-| CR-16 | P1 | Release | Android release builds are signed with the debug key (`app/android/app/build.gradle`), so they can't be published. | Create an upload key; keep it out of the repo. | Signed build |
-| CR-17 | P1 | Account | There is no way to delete an account in the app. Apple and Google both require it for apps with sign-up. | Product decision, then a server-side function and a Profile action. | Database and widget tests |
-| CR-18 | P2 | Data | Sixteen of 21 seeded places showed sample ratings as if real (e.g. 4.7 from 3,100 reviews); recorded in `docs/redesign/phase-2/README.md`, not re-checked. | Recompute from real reviews. Changes production data, so needs approval. | Migration test |
-| CR-19 | P2 | Process | Owner chose `main` only on 2027-01-01; `CLAUDE.md` and `.claude/settings.json` now match. Still open: `main` requires the `Analyze & Test` check and applies this to admins too, so direct pushes are rejected. | Owner changes branch protection so admins can push directly; keep force-push and deletion blocked. | — |
+| CR-01 | Access-control hardening (CR-01 to CR-03) | P0 | M0 | — | BLOCKED: owner applies or confirms the fix |
+| CR-26 | Task queue, progress file, commands and wider CI | P1 | M0 | — | BLOCKED: first CI run on GitHub, after the owner pushes |
+| CR-100 | Align documentation and workflow | P1 | M0 | CR-19 | READY |
+| CR-05 | Put the production schema in version control | P1 | M0 | — | BLOCKED: owner exports the schema |
+| CR-101 | Separate test backend | P0 | M0 | CR-05 | BACKLOG |
+| CR-102 | Access-rule tests for every table | P0 | M0 | CR-01, CR-05 | BACKLOG |
+| CR-04 | Make reporting and moderation work in production | P1 | M0 | CR-01, CR-05 | BACKLOG |
+| CR-12 | Android: run on a real device, build in CI | P1 | M0 | — | BLOCKED: check on a phone |
+| CR-13 | iOS: raise the deployment target and build | P1 | M0 | — | READY |
+| CR-14 | Password-reset link opens the app | P1 | M0 | — | BLOCKED: owner approves the link approach |
+| CR-16 | Android release signing | P1 | M0 | — | BLOCKED: owner creates the upload key |
+| CR-150 | Map and geocoding provider | P1 | M0 | — | READY |
+| CR-201 | Navigation for a bigger app | P1 | M0 | — | READY |
+| CR-215 | Backup and recovery | P1 | M0 | CR-05, CR-101 | BACKLOG |
+| CR-18 | Replace sample ratings with real ones | P2 | M0 | — | BLOCKED: owner approves changing production data |
+| CR-20 | One review per person per place | P2 | M0 | — | BLOCKED: check on a phone |
+| CR-103 | Fix navigation, sign-in and location friction | P2 | M0 | — | READY |
+| CR-110 | Entity model | P0 | M1 | CR-101, CR-102 | BACKLOG |
+| CR-115 | Review visibility enforced by the database | P0 | M1 | CR-102, CR-110 | BACKLOG |
+| CR-130 | Media records and private storage | P0 | M1 | CR-102, CR-115 | BACKLOG |
+| CR-116 | Visibility controls in the app | P0 | M1 | CR-115, CR-130 | BACKLOG |
+| CR-190 | Report anything, block anyone | P0 | M1 | CR-04 | BACKLOG |
+| CR-17 | Delete an account in the app | P1 | M1 | — | BLOCKED: owner decides what happens to reviews |
+| CR-213 | Security review before launch | P0 | M1 | CR-04, CR-17, CR-102, CR-115, CR-130, CR-190 | BACKLOG |
+| CR-113 | Richer review content | P1 | M1 | CR-110 | BACKLOG |
+| CR-114 | Edit and delete your own review | P1 | M1 | CR-20, CR-102 | BACKLOG |
+| CR-160 | Private memory storage | P1 | M1 | CR-101, CR-102 | BACKLOG |
+| CR-161 | Quick capture | P1 | M1 | CR-160, CR-201 | BACKLOG |
+| CR-162 | Reminders | P1 | M1 | CR-161 | BACKLOG |
+| CR-192 | Rate limits and duplicate reviews | P1 | M1 | CR-20, CR-102 | BACKLOG |
+| CR-194 | Policies and copyright complaints | P1 | M1 | CR-190 | BACKLOG |
+| CR-200 | Review in seconds | P1 | M1 | CR-113, CR-116 | BACKLOG |
+| CR-202 | Accessibility | P1 | M1 | — | READY |
+| CR-203 | Sinhala and Tamil quality | P1 | M1 | — | READY |
+| CR-211 | Crash reports and basic usage figures | P1 | M1 | CR-194 | BACKLOG |
+| CR-214 | Store release | P1 | M1 | CR-12, CR-13, CR-14, CR-16, CR-17, CR-18, CR-190, CR-194, CR-211, CR-213 | BACKLOG |
+| CR-15 | On-device integration test | P2 | M1 | CR-12 | BACKLOG |
+| CR-22 | Keep a report after its review is deleted | P3 | M1 | CR-04 | BACKLOG |
+| CR-191 | Moderation queue and audit log | P1 | M1 | CR-22, CR-190 | BACKLOG |
+| CR-112 | App support for any entity | P1 | M2 | CR-110 | BACKLOG |
+| CR-120 | Category tables | P1 | M2 | CR-101, CR-110 | BACKLOG |
+| CR-111 | Product, service and experience details | P1 | M2 | CR-110, CR-120 | BACKLOG |
+| CR-121 | App reads categories from the backend | P1 | M2 | CR-120 | BACKLOG |
+| CR-122 | Category suggestions | P1 | M2 | CR-120 | BACKLOG |
+| CR-118 | Add anything, without duplicates | P1 | M2 | CR-111, CR-112, CR-122 | BACKLOG |
+| CR-123 | Category management for admins | P1 | M2 | CR-04, CR-121, CR-122 | BACKLOG |
+| CR-131 | Better photo upload | P1 | M2 | CR-130 | BACKLOG |
+| CR-140 | Full search on the server | P1 | M2 | CR-110, CR-120 | BACKLOG |
+| CR-142 | Filters, sorting and result cards | P1 | M2 | CR-112, CR-140 | BACKLOG |
+| CR-132 | Media gallery | P2 | M2 | CR-112, CR-130 | BACKLOG |
+| CR-135 | Media clean-up | P2 | M2 | CR-130 | BACKLOG |
+| CR-141 | Search suggestions and history | P2 | M2 | CR-140 | BACKLOG |
+| CR-151 | Nearby search | P2 | M2 | CR-110, CR-150 | BACKLOG |
+| CR-163 | Organise and search memories | P2 | M2 | CR-161 | BACKLOG |
+| CR-164 | Memory photos and files | P2 | M2 | CR-130, CR-131, CR-161 | BACKLOG |
+| CR-165 | Calendar view | P2 | M2 | CR-162 | BACKLOG |
+| CR-166 | Memories offline | P2 | M2 | CR-161 | BACKLOG |
+| CR-195 | Download my data | P2 | M2 | CR-17, CR-160 | BACKLOG |
+| CR-210 | Performance budgets | P2 | M2 | CR-12, CR-112 | BACKLOG |
+| CR-170 | Helpful votes | P1 | M3 | CR-102, CR-115 | BACKLOG |
+| CR-171 | Quality-based points | P1 | M3 | CR-20, CR-170, CR-192 | BACKLOG |
+| CR-117 | Share with selected people | P2 | M3 | CR-115, CR-116, CR-190 | BACKLOG |
+| CR-152 | Map at scale | P2 | M3 | CR-151 | BACKLOG |
+| CR-173 | Contributor profiles and badges | P2 | M3 | CR-171, CR-190 | BACKLOG |
+| CR-193 | Fake review signals | P2 | M3 | CR-171, CR-191 | BACKLOG |
+| CR-212 | Browse offline | P2 | M3 | CR-112, CR-166 | BACKLOG |
+| CR-21 | Load less data for the leaderboard | P3 | M3 | — | READY |
+| CR-172 | More leaderboards | P2 | M3 | CR-21, CR-120, CR-171 | BACKLOG |
+| CR-133 | Video cost and technology test | P2 | M4 | CR-130 | BACKLOG |
+| CR-180 | Business profiles | P2 | M4 | CR-112, CR-191 | BACKLOG |
+| CR-181 | Claims and verification | P2 | M4 | CR-180 | BACKLOG |
+| CR-182 | Listings and owner replies | P2 | M4 | CR-111, CR-181 | BACKLOG |
+| CR-119 | Category-specific ratings | P3 | M4 | CR-111, CR-113 | BACKLOG |
+| CR-134 | Video on reviews | P3 | M4 | CR-131, CR-133, CR-191 | BACKLOG |
+| CR-143 | Similar places and products | P3 | M4 | CR-140 | BACKLOG |
+| CR-144 | Compare products | P3 | M4 | CR-111, CR-119 | BACKLOG |
+| CR-145 | Real trending | P3 | M4 | CR-140, CR-170 | BACKLOG |
+| CR-167 | Location reminders | P3 | M4 | CR-162 | BACKLOG |
+| CR-174 | Verified visits | P3 | M4 | CR-151, CR-171 | BACKLOG |
+| CR-183 | Business insights | P3 | M4 | CR-181 | BACKLOG |
+| CR-184 | Labelled promotions | P3 | M4 | CR-181, CR-183, CR-193, CR-194 | BACKLOG |
+| CR-204 | Light theme | P3 | M4 | — | BLOCKED: owner decides: dark only, or add light |
+| CR-205 | Tablet and wide layouts | P3 | M4 | CR-112 | BACKLOG |
+| CR-23 | macOS release can reach the backend | P3 | Any | — | READY |
+| CR-24 | Clear lint notices and format the code | P3 | Any | — | READY |
+| CR-25 | Split the two largest screens | P4 | Any | — | BACKLOG |
 
-## Open: engineering
+## Done
 
-| ID | Sev | Module | Problem and evidence | Recommended solution |
-|---|---|---|---|---|
-| CR-15 | P2 | Tests | No on-device integration tests. Screens are tested as widgets with in-memory repositories. | Once CR-12 is done, one `integration_test` journey (sign in, review, save) against a local Supabase. |
-| CR-20 | P2 | Database | Nothing limits how many reviews one user posts for a place, and each earns 10 points (`recompute_profile_points`). | Product decision: one review per place, or points once per place. |
-| CR-21 | P3 | Leaderboard | Loads every profile and the whole snapshot history (366 rows on 2026-12-27), and does it twice when "my rank" is shown. | Filter snapshots to the latest date; derive my rank from the loaded list. |
-| CR-22 | P3 | Moderation | Deleting a reported review also deletes its report (`on delete cascade`), so "actioned" is never recorded. | Keep the report with `on delete set null` if an audit trail is wanted. |
-| CR-23 | P3 | macOS | The release entitlements lack `com.apple.security.network.client`, so the sandboxed app can't reach the backend. | Add it and check on a Mac. |
-| CR-24 | P3 | Lints | 61 deprecation notices (`material.dart` moving to `material_ui`) and 33 files not in `dart format` style. Neither fails CI. | One mechanical change each, when no other work is in flight. |
-| CR-25 | P4 | Maintainability | `place_detail_screen.dart` (1,174 lines) and `write_review_screen.dart` (1,018) are large but tested. | Split only when next changed. |
+| ID | Task | Verified |
+|---|---|---|
+| CR-06 to CR-11 | Six app bugs, listed [below](#fixed-and-verified-2026-12-27) | 2026-12-27 |
+| CR-19 | Move to a `main`-only workflow | 2027-01-01 |
 
-## Fixed and verified (2026-12-27)
+---
+
+# Task details
+
+## Issue register
+
+From the audit of 2026-12-27 at commit `dbebf29`. Don't re-audit a verified item without new evidence.
+
+### Needs the owner
+
+| ID | Sev | Module | Problem and evidence | Recommended solution | Tests | Done when |
+|---|---|---|---|---|---|---|
+| CR-01 to CR-03 | P0–P1 | Database | Access-control hardening. This repository is public, so the details stay with the owner until the fix is live. Some access changes were made directly in production on 2027-01-01; whether they cover all of CR-01 to CR-03 is for the owner to confirm. | Apply the reviewed migration the owner holds, before CR-04. | Included with the migration | The owner confirms the fix is live, and access tests cover it. |
+| CR-04 | P1 | Moderation | Reporting a review can only fail in production: the `reports` table and `profiles.role` don't exist (API errors `PGRST205`, `42703`). No admin can exist either. | Apply CR-01 to CR-03 first, then the moderation migration the owner holds. Don't use the SQL in the 2026-07-22 plan as it stands. | Included with the migration | In production a user can report a review, and an admin can see and resolve it. |
+| CR-05 | P1 | Database | The core schema, policies, triggers and cron job are not in version control, so production can't be rebuilt or reviewed. | Run `supabase db pull` with the owner's login, and commit it as the baseline before applying anything else. It must include the access changes made directly in production on 2027-01-01. | Run the baseline in `run_local.sh` | The full schema builds from an empty database using only this repository. |
+| CR-12 | P1 | Android | Build fixed 2027-01-01: Gradle 9.5.0, AGP 9.3.1, Kotlin 2.4.20, Java 17. Flutter 3.50.4 refused the old Gradle 8.9. Debug and release APKs (arm64) now build. CI now has an Android build job (CR-26), not yet run on GitHub. Still open: a run on a real device. | Install the APK from the CI run, or a local build, on a phone. | CI Android build | The app installs and runs on a real Android phone; the CI Android build passes. |
+| CR-13 | P1 | iOS | The deployment target is 12.0; Flutter 3.50.4's own template uses 15.0. No iOS build was run (needs macOS). | Raise the target, run `pod install`, build on a Mac. | CI iOS build | An iOS build completes and opens in the simulator. |
+| CR-14 | P1 | Auth | The password-reset link can't open the mobile app. Neither `AndroidManifest.xml` nor `Info.plist` declares a link scheme, and `resetPasswordForEmail` sends no `redirectTo`, so the in-app reset screen is unreachable from the email on a phone. | Choose a scheme or domain, add it to both platforms and to Supabase's redirect allow-list, pass `redirectTo`. | Repository test, device check | On a phone, the link in the reset email opens the reset screen. |
+| CR-16 | P1 | Release | Android release builds are signed with the debug key (`app/android/app/build.gradle`), so they can't be published. | Create an upload key; keep it out of the repo. | Signed build | A release build is signed with the upload key, and no key is in the repository. |
+| CR-17 | P1 | Account | There is no way to delete an account in the app. Apple and Google both require it for apps with sign-up. | Product decision, then a server-side function and a Profile action. | Database and widget tests | A user can delete their account, and its data is handled as decided. |
+| CR-18 | P2 | Data | Sixteen of 21 seeded places showed sample ratings as if real (e.g. 4.7 from 3,100 reviews); recorded in `docs/redesign/phase-2/README.md`, not re-checked. | Recompute from real reviews. Changes production data, so needs approval. | Migration test | Every rating and count matches the real reviews. |
+| CR-19 | P2 | Process | **Done 2027-01-01.** The owner chose `main` only. `CLAUDE.md` and `.claude/settings.json` match, and admins can push directly. The `Analyze & Test` check stays required for everyone else; force-push and deletion stay blocked. | None. | — | Direct pushes to `main` work for the owner. |
+
+### Engineering
+
+| ID | Sev | Module | Problem and evidence | Recommended solution | Done when |
+|---|---|---|---|---|---|
+| CR-15 | P2 | Tests | No on-device integration tests. Screens are tested as widgets with in-memory repositories. | Once CR-12 is done, one `integration_test` journey (sign in, review, save) against a local Supabase. | The journey passes on an emulator or phone. |
+| CR-20 | P2 | Database | **Decided 2027-01-01:** one review per person per place. The owner's QA notes record the database rule as live. The app now says the place is already reviewed instead of blaming the connection. Still open: a check on a phone. | Include the rule in the CR-05 baseline. Editing and an earlier notice are in CR-114. | On a phone, a second review of a place shows the "already reviewed" message. |
+| CR-21 | P3 | Leaderboard | Loads every profile and the whole snapshot history (366 rows on 2026-12-27), and does it twice when "my rank" is shown. | Filter snapshots to the latest date; derive my rank from the loaded list. | One query for the latest date only, and none repeated for my rank. |
+| CR-22 | P3 | Moderation | Deleting a reported review also deletes its report (`on delete cascade`), so "actioned" is never recorded. | Keep the report with `on delete set null` if an audit trail is wanted. | A report marked "actioned" still exists after its review is deleted. |
+| CR-23 | P3 | macOS | The release entitlements lack `com.apple.security.network.client`, so the sandboxed app can't reach the backend. | Add it and check on a Mac. | The macOS release build loads places. |
+| CR-24 | P3 | Lints | 61 deprecation notices (`material.dart` moving to `material_ui`) and 33 files not in `dart format` style. Neither fails CI. | One mechanical change each, when no other work is in flight. | No deprecation notices; the CI format check can fail the build. |
+| CR-25 | P4 | Maintainability | `place_detail_screen.dart` (1,174 lines) and `write_review_screen.dart` (1,018) are large but tested. | Split only when next changed. | Each screen is split into smaller files, with the tests unchanged and passing. |
+
+### Fixed and verified (2026-12-27)
 
 Each has a test that failed before the fix.
 
@@ -44,7 +164,7 @@ Each has a test that failed before the fix.
 
 Searching only for wildcard characters (`%`) also no longer sends a query.
 
-## Verified, no action needed
+### Verified, no action needed
 
 - Repositories, providers and screens are cleanly separated, with one injection point (`repository_providers.dart`).
 - No service-role key or other secret in the app; the publishable key is meant to be public.
@@ -53,22 +173,44 @@ Searching only for wildcard characters (`%`) also no longer sends a query.
 - The photo migrations, their rollbacks and their access rules pass locally. They are not applied to production.
 - CI has no deployment step and read-only repository permission.
 
-## Not investigated
+### Not investigated
 
 Production policies, grants and Supabase's own security advisor (no access in the audit session); performance on real devices; screen-reader behaviour; Windows and Linux builds.
 
 ---
 
-# Product roadmap tasks (CR-100 onwards)
+## New tasks (CR-26 onwards)
 
-Tasks for the expansion described in [PRODUCT_VISION.md](PRODUCT_VISION.md). Order, milestones and architecture decisions are in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). Every task below is **Not started**.
+Added by `/idea`, one block each:
 
-- **IDs:** each phase owns a block of ten (phase 1 is CR-100 to CR-109, phase 2 is CR-110 to CR-119, and so on). IDs are never reused or renumbered. CR-26 to CR-99 stay free for new issues in the register above.
-- **Priority:** P0 blocks everything after it; P1 is needed for the milestone; P2 is valuable but can follow; P3 is later.
+```
+#### CR-nn · Title
+**Priority · Size · Depends on:** IDs or none
+- **Description:**
+- **User benefit:**
+- **Technical:**
+- **Acceptance:**
+- **Tests:**
+```
+
+#### CR-26 · Task queue, progress file, commands and wider CI
+**P1 · M · Depends on:** none
+- **Description:** One queue, one progress file, `/idea` and `/continue`, so that any session or account can carry on the work.
+- **User benefit:** None directly; no work is lost or repeated between sessions.
+- **Technical:** Adds an Android build to CI, pins actions to commits, skips documentation-only pushes, and adds a weekly scan of the locked packages.
+- **Acceptance:** The files and commands exist and agree with each other; `ci.yml` and `dependency-scan.yml` both pass on GitHub.
+- **Tests:** The first GitHub run after the push.
+
+---
+
+## Product roadmap tasks (CR-100 onwards)
+
+Tasks for the expansion described in [PRODUCT_VISION.md](PRODUCT_VISION.md). Order, milestones and architecture decisions are in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
+
 - **Size:** S up to a day, M a few days, L one to two weeks, XL longer and must be split before starting. Rough guides, not commitments.
 - **Applies to every task, so not repeated:** new text in English, Sinhala and Tamil; loading, empty and error states; `flutter analyze` and `flutter test` pass; each database change has a migration, a rollback and access tests in `supabase/tests/`; nothing reaches production without the owner's approval.
 
-## Phase 1: audit and foundation
+### Phase 1: audit and foundation
 
 CR-01 to CR-05 and CR-12 to CR-19 in the register above belong to this phase and come first.
 
@@ -76,7 +218,7 @@ CR-01 to CR-05 and CR-12 to CR-19 in the register above belong to this phase and
 **P1 · S · Depends on:** CR-19
 - **Description:** Make the docs agree with each other and with the app.
 - **User benefit:** None directly; fewer mistakes during later work.
-- **Technical:** Update the root `README.md`, which still describes light mode and the old fonts.
+- **Technical:** Update the root `README.md`, which still describes light mode, the old fonts and a Ranks tab, and links to a different repository name (`ceylonreview.lk`).
 - **Database:** None.
 - **UI:** None.
 - **Backend:** None.
@@ -102,7 +244,7 @@ CR-01 to CR-05 and CR-12 to CR-19 in the register above belong to this phase and
 **P0 · M · Depends on:** CR-01, CR-02, CR-03, CR-05
 - **Description:** Extend the existing access tests, which cover only the photo tables, to every table and bucket.
 - **User benefit:** Privacy promises are checked on every change.
-- **Technical:** Replace the hand-written stub in `stub_supabase.sql` with the CR-05 baseline. Make `run_local.sh` work on macOS, where its default PostgreSQL path doesn't exist.
+- **Technical:** Replace the hand-written stub in `stub_supabase.sql` with the CR-05 baseline. Make `run_local.sh` work on macOS: its default PostgreSQL path doesn't exist there, and the system bash 3.2 stops on the empty `as_pg` array (`unbound variable`).
 - **Database:** None.
 - **UI:** None.
 - **Backend:** Test allowed and refused reads and writes as guest, user, other user and admin.
@@ -124,7 +266,7 @@ CR-01 to CR-05 and CR-12 to CR-19 in the register above belong to this phase and
 - **Automated tests:** One widget test per defect in `regression_test.dart`.
 - **Device tests:** Repeat audit steps T09 and T26; fresh install shows no location prompt before a location action.
 
-## Phase 2: universal entities and reviews
+### Phase 2: universal entities and reviews
 
 #### CR-110 · Entity model
 **P0 · L · Depends on:** CR-101, CR-102
@@ -184,11 +326,11 @@ CR-01 to CR-05 and CR-12 to CR-19 in the register above belong to this phase and
 - **User benefit:** People stay in control of what they said.
 - **Technical:** Reuse the write screen in edit mode. Deleting also removes its media.
 - **Database:** `updated_at` on reviews; an edit-history table readable by moderators.
-- **UI:** Menu on your own review; "Edited" label; delete confirmation.
+- **UI:** Menu on your own review; "Edited" label; delete confirmation. Choosing a place you've already reviewed offers "Edit your review" before any writing starts.
 - **Backend:** Owner-only update and delete; ratings and points recalculate.
 - **Security:** Author, entity and creation date can't be changed by an edit.
 - **Acceptance:** Another user can't edit or delete the review through the API.
-- **Automated tests:** Access tests; rating recalculation; edit flow.
+- **Automated tests:** Access tests; rating recalculation; edit flow; already-reviewed place opens the edit flow.
 - **Device tests:** Edit and delete with photos attached; check the place rating updates.
 
 #### CR-115 · Review visibility enforced by the database
@@ -256,7 +398,7 @@ CR-01 to CR-05 and CR-12 to CR-19 in the register above belong to this phase and
 - **Automated tests:** Aggregation; criteria changes don't break old reviews.
 - **Device tests:** Large text at 360 px.
 
-## Phase 3: dynamic categories
+### Phase 3: dynamic categories
 
 #### CR-120 · Category tables
 **P1 · L · Depends on:** CR-101, CR-110
@@ -310,7 +452,7 @@ CR-01 to CR-05 and CR-12 to CR-19 in the register above belong to this phase and
 - **Automated tests:** Merge with entities and children; refused for non-admins.
 - **Device tests:** Approve a proposal and see it in another account.
 
-## Phase 4: photos and video
+### Phase 4: photos and video
 
 #### CR-130 · Media records and private storage
 **P0 · L · Depends on:** CR-102, CR-115
@@ -390,7 +532,7 @@ CR-01 to CR-05 and CR-12 to CR-19 in the register above belong to this phase and
 - **Automated tests:** Orphan, in-progress and referenced files.
 - **Device tests:** None.
 
-## Phase 5: search and discovery
+### Phase 5: search and discovery
 
 #### CR-140 · Full search on the server
 **P1 · L · Depends on:** CR-110, CR-120
@@ -470,7 +612,7 @@ CR-01 to CR-05 and CR-12 to CR-19 in the register above belong to this phase and
 - **Automated tests:** Threshold, decay, abuse case.
 - **Device tests:** None.
 
-## Phase 6: map and nearby
+### Phase 6: map and nearby
 
 #### CR-150 · Map and geocoding provider
 **P1 · S · Depends on:** none
@@ -511,7 +653,7 @@ CR-01 to CR-05 and CR-12 to CR-19 in the register above belong to this phase and
 - **Automated tests:** Clustering; bounding-box edges.
 - **Device tests:** Pan and zoom in a profile build on a mid-range phone.
 
-## Phase 7: personal memory and reminders
+### Phase 7: personal memory and reminders
 
 #### CR-160 · Private memory storage
 **P1 · M · Depends on:** CR-101, CR-102
@@ -617,7 +759,7 @@ CR-01 to CR-05 and CR-12 to CR-19 in the register above belong to this phase and
 - **Automated tests:** Area selection when over the limit.
 - **Device tests:** Real walks on both platforms; battery use over a day.
 
-## Phase 8: community and leaderboards
+### Phase 8: community and leaderboards
 
 #### CR-170 · Helpful votes
 **P1 · M · Depends on:** CR-102, CR-115
@@ -684,7 +826,7 @@ CR-01 to CR-05 and CR-12 to CR-19 in the register above belong to this phase and
 - **Automated tests:** Distance limits; no coordinates stored.
 - **Device tests:** At a real place and away from it.
 
-## Phase 9: business profiles and monetisation
+### Phase 9: business profiles and monetisation
 
 #### CR-180 · Business profiles
 **P2 · L · Depends on:** CR-112, CR-191
@@ -751,7 +893,7 @@ CR-01 to CR-05 and CR-12 to CR-19 in the register above belong to this phase and
 - **Automated tests:** That comparison; label always present.
 - **Device tests:** Label readable at 360 px and by TalkBack.
 
-## Phase 10: trust, safety and moderation
+### Phase 10: trust, safety and moderation
 
 CR-04 (reporting doesn't work in production), CR-17 (account deletion) and CR-22 (report history) in the register belong here and aren't repeated.
 
@@ -833,7 +975,7 @@ CR-04 (reporting doesn't work in production), CR-17 (account deletion) and CR-22
 - **Automated tests:** Completeness; access; expiry.
 - **Device tests:** Save and open the file on both platforms.
 
-## Phase 11: experience, accessibility and languages
+### Phase 11: experience, accessibility and languages
 
 #### CR-200 · Review in seconds
 **P1 · M · Depends on:** CR-113, CR-116
@@ -913,7 +1055,7 @@ CR-04 (reporting doesn't work in production), CR-17 (account deletion) and CR-22
 - **Automated tests:** Add 768 and 1,280 px to the overflow tests.
 - **Device tests:** One tablet, both orientations.
 
-## Phase 12: performance, security and release
+### Phase 12: performance, security and release
 
 CR-12 to CR-16 in the register (Android and iOS builds, signing, integration tests) belong here too, but are scheduled early.
 

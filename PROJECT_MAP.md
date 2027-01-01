@@ -14,7 +14,10 @@ Where things are. Update only when the structure changes. Features and setup: [a
 | `docs/superpowers/specs/`, `docs/superpowers/plans/` | Past feature designs and plans (history; check the code before relying on them) |
 | `docs/redesign/`, `docs/photos/`, `docs/portfolio/`, `docs/design_handoff_ceylonreview_mobile/` | Redesign, photo sourcing, showcase and design handoff |
 | `tokens/`, `ui_kits/`, `styles.css`, `_ds_*`, `SKILL.md` | Web design-system reference, not used by the app |
-| `.github/workflows/ci.yml` | Checks, tests and web build; nothing deploys |
+| `.github/workflows/ci.yml` | Checks, tests, web and Android builds; nothing deploys |
+| `.github/workflows/dependency-scan.yml` | Weekly check of the locked packages for known vulnerabilities |
+| `.claude/commands/` | `/idea` (add to the queue), `/continue` and `/continue-task` (resume work) |
+| `CLAUDE.md`, `TASK.md`, `PROGRESS.md` | Working rules, task queue, current state |
 
 ## App layers (`app/lib/`)
 

@@ -1,18 +1,18 @@
 # Implementation plan
 
-How the app gets from today to the [product vision](PRODUCT_VISION.md). Task details are only in [TASK_BACKLOG.md](TASK_BACKLOG.md); current state is only in [PROGRESS.md](PROGRESS.md).
+How the app gets from today to the [product vision](PRODUCT_VISION.md). Task details are only in [TASK.md](TASK.md); current state is only in [PROGRESS.md](PROGRESS.md).
 
 ## Milestones
 
-Phases group tasks by subject. Milestones set the order, because some later-phase work (reporting, blocking, policies) must exist before the first public release.
+Phases group tasks by subject. Milestones set the order, because some later-phase work (reporting, blocking, policies) must exist before the first public release. Each task's milestone is in the queue in [TASK.md](TASK.md#queue).
 
-| Milestone | Result | Tasks |
-|---|---|---|
-| **M0 Safe base** | Production is secure, reproducible and separate from testing; both apps build | CR-01 to CR-05, CR-12, CR-13, CR-14, CR-16, CR-18, CR-19, CR-20, CR-100, CR-101, CR-102, CR-103, CR-150, CR-201, CR-215 |
-| **M1 Private by choice** | First public release: place reviews with public or private visibility, plus memories and reminders | CR-15, CR-17, CR-22, CR-110, CR-113, CR-114, CR-115, CR-116, CR-130, CR-160, CR-161, CR-162, CR-190, CR-191, CR-192, CR-194, CR-200, CR-202, CR-203, CR-211, CR-213, CR-214 |
-| **M2 Anything** | Products, services, managed categories, real search, better photos | CR-111, CR-112, CR-118, CR-120, CR-121, CR-122, CR-123, CR-131, CR-132, CR-135, CR-140, CR-141, CR-142, CR-151, CR-163, CR-164, CR-165, CR-166, CR-195, CR-210 |
-| **M3 Community** | Helpful votes, fair rankings, contributor profiles, sharing with selected people | CR-21, CR-117, CR-152, CR-170, CR-171, CR-172, CR-173, CR-193, CR-212 |
-| **M4 Business and extras** | Business pages, video, comparison, promotions | CR-119, CR-133, CR-134, CR-143, CR-144, CR-145, CR-167, CR-174, CR-180, CR-181, CR-182, CR-183, CR-184, CR-204, CR-205 |
+| Milestone | Result |
+|---|---|
+| **M0 Safe base** | Production is secure, reproducible and separate from testing; both apps build |
+| **M1 Private by choice** | First public release: place reviews with public or private visibility, plus memories and reminders |
+| **M2 Anything** | Products, services, managed categories, real search, better photos |
+| **M3 Community** | Helpful votes, fair rankings, contributor profiles, sharing with selected people |
+| **M4 Business and extras** | Business pages, video, comparison, promotions |
 
 CR-23, CR-24 and CR-25 are housekeeping, done when their files are next touched.
 
@@ -116,4 +116,4 @@ Photos suit the current design. Video would exhaust the free plan quickly, so it
 4. Apply database changes to the test backend, including the rollback.
 5. Run automated tests, then the task's device tests, and record the results.
 6. Ask the owner before any commit, push, production change or release.
-7. Update the task in `TASK_BACKLOG.md` and the state in `PROGRESS.md`.
+7. Update the task in `TASK.md` and the state in `PROGRESS.md`.

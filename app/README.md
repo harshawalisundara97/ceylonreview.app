@@ -16,7 +16,7 @@ Sri Lanka's all-in-one place review app — discover, rate and review restaurant
 - **Add a Place** — signed-in users add missing places with full details, a camera/gallery photo, and a map-pinned location (or their current position); community places are public instantly and badged "COMMUNITY"
 - **Leaderboard** — every review earns 10 points; reachable from the Profile ("You") tab, showing an animated podium for the top 3 and a live, all-time ranked list for everyone, with daily rank-change indicators
 - **3 languages** — English, Sinhala (සිංහල), Tamil (தமிழ்) — switchable in-app, persisted
-- **Content moderation** — users can report reviews (spam/inappropriate/fake/other); admins can delete any review or place and resolve reports from a dedicated Moderation screen. **Not working in production yet:** its database migration was never applied (CR-04 in [TASK_BACKLOG.md](../TASK_BACKLOG.md))
+- **Content moderation** — users can report reviews (spam/inappropriate/fake/other); admins can delete any review or place and resolve reports from a dedicated Moderation screen. **Not working in production yet:** its database migration was never applied (CR-04 in [TASK.md](../TASK.md))
 
 ## Tech Stack
 
@@ -91,7 +91,7 @@ python3 -m unittest discover -s tools/place_images -p 'test_*.py'
 supabase/tests/run_local.sh
 ```
 
-Every fixed bug gets a test in `app/test/regression_test.dart` that fails without the fix, labelled with its id from [TASK_BACKLOG.md](../TASK_BACKLOG.md). There are no on-device integration tests yet (CR-15).
+Every fixed bug gets a test in `app/test/regression_test.dart` that fails without the fix, labelled with its id from [TASK.md](../TASK.md). There are no on-device integration tests yet (CR-15).
 
 Tests live in `app/test/ceylon_review_test.dart` (features and business logic), `app/test/design_system_test.dart` (theme, shared UI components, and the en/si/ta × width × text-scale overflow matrix) and `app/test/discover_screens_test.dart` (the redesigned Home, Category and Search screens and their helpers). Run them with:
 
@@ -141,10 +141,33 @@ Test groups, by area:
 | `Overflow matrix (Discover screens)` *(discover_screens_test)* | Home, Category and Search — en/si/ta × 320/390/430 px × text scale 1.0/1.3 |
 | `supabase_repositories_test` | The Supabase repositories against a mocked HTTP layer: row mapping, query filters, ownership scoping, signed-out refusals, offline sign-out |
 | `session_test` | The app shell follows a session the backend ends |
-| `regression_test` | One group per fixed bug (distance, opening hours, saved places, moderation refresh, Add Place search) |
+| `regression_test` | One group per fixed bug (distance, opening hours, saved places, moderation refresh, second review of a place, Add Place search) |
 
 When adding a feature or fixing a bug, add or update the relevant group above — this table should stay in sync with the actual `group(...)` blocks in the test files.
 
 ## Continuous Integration
 
-GitHub Actions (`.github/workflows/ci.yml`) runs `flutter analyze --no-fatal-infos`, `flutter test`, a web release build, and the photo-pipeline and database tests on every push to `main` and every pull request targeting `main`. A PR cannot be merged with a red CI run — check the "Checks" tab on the PR before merging. The Flutter version is pinned in the workflow (`FLUTTER_VERSION`), and dependencies install exactly as locked. Android and iOS builds are not covered yet (CR-12, CR-13). Nothing deploys from CI.
+Work goes straight to `main`, so CI runs after a push and its result must be checked each time (GitHub, Actions tab). A failure on `main` is fixed before anything else.
+
+| Workflow | Runs on | Jobs |
+|---|---|---|
+| `ci.yml` | Pushes to `main` that change more than documentation, Dependabot's pull requests, or by hand | **Analyze & Test** (required check): locked dependencies, `flutter analyze --no-fatal-infos`, `flutter test`. Formatting is reported but not enforced yet (CR-24) |
+| | | **Release build (web)** |
+| | | **Debug build (Android)**: keeps the arm64 APK for 7 days, to install on a phone |
+| | | **Photo pipeline & migration tests**, on a temporary PostgreSQL |
+| `dependency-scan.yml` | Weekly, when `pubspec.lock` changes on `main`, or by hand | Checks the locked packages against the OSV vulnerability database |
+
+The Flutter version is pinned in `ci.yml` (`FLUTTER_VERSION`), and actions are pinned to commits that Dependabot updates. The workflows have read-only access and use no secrets. iOS builds are not covered yet (CR-13).
+
+## Deployment
+
+Nothing deploys from CI, and no deployment target or secret is set up. What each target still needs before a workflow can be added (every release also needs the owner's approval):
+
+| Target | Needed first |
+|---|---|
+| Google Play | A Play Console account, an upload key (CR-16) and a Play service account, with the key and account stored as GitHub Secrets |
+| App Store / TestFlight | An Apple Developer account, a working iOS build (CR-13), a signing certificate and an App Store Connect API key, stored as GitHub Secrets |
+| Web | A hosting choice and its access token. The CI web build is ready to publish |
+| Database | The production schema in version control (CR-05) and a separate test backend (CR-101). Until then, the owner applies changes by hand |
+
+Recovery: a bad web release is undone by publishing the previous build. Store releases can't be recalled, so they roll out in stages and are fixed by a newer version. Each database migration has an undo script in `supabase/rollback/`. Store release is CR-214; backups are CR-215.

@@ -1,46 +1,76 @@
 # Progress
 
-Current state only, not history. Tasks: [TASK_BACKLOG.md](TASK_BACKLOG.md). Order: [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
+Where work stands, for any new session. Keep it short: replace what is out of date. Tasks: [TASK.md](TASK.md). Rules: [CLAUDE.md](CLAUDE.md). To resume, run `/continue`, or `/continue-task` if that opens the session picker.
 
 **Updated:** 2027-01-01
 
-## Now
+## Resume here
 
-- **Stage:** planning. No roadmap task (CR-100 onwards) has started.
-- **Next milestone:** M0 Safe base.
-- **Next task:** the owner-held security items (CR-01 to CR-03), then CR-05.
+- **Current task:** none IN_PROGRESS. The last one was CR-26 (task queue, progress file, commands and wider CI).
+- **Milestone:** M0 Safe base. No roadmap task (CR-100 onwards) has started.
+- **Commits:** CR-20 (`a2459ca`) and CR-26 (the commit that added this file's current layout) are on local `main`. Check `git status` to see whether they have been pushed.
+- **Remaining on CR-26:** after the push, check the first GitHub run of `ci.yml` (new Android job) and `dependency-scan.yml`. If both pass, mark it DONE.
+- **Remaining on CR-20:** check on a phone that a second review of a place shows the "already reviewed" message, then mark it DONE.
+- **Next action:** start CR-100, the first READY task: correct the root `README.md`, as listed in the task.
 
 ## State
 
 | Area | State |
 |---|---|
 | App | Places, reviews with photos, search, map, saved, leaderboard and three languages work |
-| Public release | Not ready: see the P0 and P1 items in the register |
+| Public release | Not ready: see the P0 and P1 tasks in the queue |
 | Reporting and moderation | Built, but not working in production (CR-04) |
 | Password reset on phones | Open (CR-14); not fixed |
-| Android build | Fixed on `main`; a run on a real device and a CI build job are still to do (CR-12) |
+| Android build | Works; a run on a real device is still to do (CR-12) |
 | iOS build | Not verified (CR-13) |
 | Licensed photo tables | Tested locally, not in production |
-| CR-06 to CR-11 | Fixed on `main` |
+| Production database | Some access changes were made directly on 2027-01-01 and aren't in this repository (CR-05) |
+| Deployment | None set up; what it needs is in [app/README.md](app/README.md#deployment) |
 
 ## Waiting for the owner
 
 | Item | Needed |
 |---|---|
-| CR-01 to CR-03 | Apply the reviewed fix |
+| CR-20, CR-26 | Approve the push |
+| CR-01 to CR-03 | Apply the reviewed fix, or confirm that the changes made in production on 2027-01-01 cover it |
 | CR-05 | Export the production schema with the owner's login |
+| CR-12, CR-20 | A check on a phone |
 | CR-14 | Approve the link approach |
+| CR-16 | Create the upload key |
 | CR-17 | Decide what happens to reviews when an account is deleted |
 | CR-18 | Approve correcting sample ratings |
-| CR-19 | `main` only is decided; GitHub's protection must allow direct pushes |
-| CR-20 | One review per person per place, or several |
 | CR-204 | Keep dark only, or add light |
+
+## Decisions
+
+Architecture decisions are in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). Working decisions:
+
+- 2027-01-01: work on `main` only, without pull requests (CR-19).
+- 2027-01-01: one review per person per place (CR-20).
+- 2027-01-01: `TASK_BACKLOG.md` became `TASK.md`. Tasks keep their `CR-` IDs because commits, tests and docs use them (CR-26).
+- 2027-01-01: CI doesn't check that generated translations are current, because the generator's output differs between Flutter versions (CR-26).
 
 ## Last verified
 
 | Check | Result | When |
 |---|---|---|
+| Flutter analysis and tests (local, Flutter 3.50.1) | 230 passed; no errors or warnings, 62 info notices | 2027-01-01 |
+| Migration and access tests (local) | 55 checks passed, on a copy of the script patched for macOS (CR-102) | 2027-01-01 |
+| Photo pipeline tests (local) | 19 passed | 2027-01-01 |
+| Android debug build (arm64), from a clean copy | Built; not installed on a phone | 2027-01-01 |
+| Locked packages against the OSV database | 151 checked, none with a known vulnerability | 2027-01-01 |
+| `/idea` and `/continue`, tried in a throwaway copy | `/idea` added one valid task and changed only `TASK.md`; `/continue` found the right state and next task | 2027-01-01 |
+| New and changed workflows | Checked locally only; not yet run on GitHub | 2027-01-01 |
+| GitHub Actions on `05bf8d3` (before CR-20) | All three jobs passed | 2027-01-01 |
 | Device audit, Galaxy S21 Ultra, Android 15 | Main flows passed; defects recorded privately by the owner | 2027-01-01 |
-| Flutter tests and analysis (local, Flutter 3.50.1) | 223 passed; no errors or warnings, 62 info notices | 2027-01-01 |
-| Migration and access tests, photo pipeline tests (local) | 55 checks and 19 tests passed | 2027-01-01 |
-| Android debug build (arm64) | Built; not installed on a device | 2027-01-01 |
+
+## Milestones reached
+
+| Date | What | Commit |
+|---|---|---|
+| 2026-12-27 | Audit; six app bugs fixed with tests (CR-06 to CR-11); CI pinned, with a web build | `42d39b2`, `06dd3ff`, `8cd8cdb` |
+| 2027-01-01 | Android builds again after the Gradle, AGP and Kotlin upgrade (CR-12) | `54acde6` |
+| 2027-01-01 | Product vision, plan, project map and progress docs | `8a81cae` |
+| 2027-01-01 | `main`-only workflow (CR-19) | `05bf8d3` |
+| 2027-01-01 | Duplicate review message (CR-20) | `a2459ca` |
+| 2027-01-01 | Task queue, commands and wider CI (CR-26) | The commit after it |
