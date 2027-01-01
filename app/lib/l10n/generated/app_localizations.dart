@@ -1453,6 +1453,12 @@ abstract class AppLocalizations {
   /// **'Couldn\'t post your review. Check your connection and try again.'**
   String get couldNotPostReview;
 
+  /// No description provided for @alreadyReviewedPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve already reviewed this place.'**
+  String get alreadyReviewedPlace;
+
   /// No description provided for @writeAnother.
   ///
   /// In en, this message translates to:

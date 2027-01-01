@@ -784,6 +784,10 @@ class AppLocalizationsTa extends AppLocalizations {
       'உங்கள் மதிப்புரையை வெளியிட முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.';
 
   @override
+  String get alreadyReviewedPlace =>
+      'இந்த இடத்திற்கு நீங்கள் ஏற்கனவே மதிப்புரை எழுதியுள்ளீர்கள்.';
+
+  @override
   String get writeAnother => 'இன்னொன்றை எழுது';
 
   @override

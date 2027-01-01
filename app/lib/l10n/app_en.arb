@@ -246,6 +246,7 @@
   "@nMoreCharacters": {"placeholders": {"count": {"type": "int"}}},
   "readyToPost": "Ready to post.",
   "couldNotPostReview": "Couldn't post your review. Check your connection and try again.",
+  "alreadyReviewedPlace": "You've already reviewed this place.",
   "writeAnother": "Write another",
   "yourPointsAndRank": "You have {points} points and rank #{rank}.",
   "@yourPointsAndRank": {"placeholders": {"points": {"type": "int"}, "rank": {"type": "int"}}},

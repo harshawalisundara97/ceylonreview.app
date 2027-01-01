@@ -770,6 +770,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t post your review. Check your connection and try again.';
 
   @override
+  String get alreadyReviewedPlace => 'You\'ve already reviewed this place.';
+
+  @override
   String get writeAnother => 'Write another';
 
   @override

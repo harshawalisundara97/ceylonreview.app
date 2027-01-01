@@ -19,3 +19,9 @@ abstract interface class ReviewsRepository {
   /// role, enforced by RLS.
   Future<void> delete(String reviewId);
 }
+
+/// The signed-in user has already reviewed this place; the backend allows one
+/// review per person per place.
+class DuplicateReview implements Exception {
+  const DuplicateReview();
+}

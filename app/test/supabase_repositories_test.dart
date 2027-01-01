@@ -18,6 +18,7 @@ import 'package:ceylon_review/data/supabase/supabase_reviews_repository.dart';
 import 'package:ceylon_review/domain/models/category.dart';
 import 'package:ceylon_review/domain/models/report.dart';
 import 'package:ceylon_review/domain/repositories/auth_repository.dart';
+import 'package:ceylon_review/domain/repositories/reviews_repository.dart';
 
 const _userId = '00000000-0000-0000-0000-000000000001';
 
@@ -172,6 +173,33 @@ void main() {
           placeId: 'odel', authorName: 'Sanduni', rating: 5, text: 'Lovely.');
       expect(review.authorId, _userId);
       expect(review.createdAt.toUtc(), DateTime.utc(2026, 1, 2, 3, 4, 5));
+    });
+
+    test('a second review of the same place is reported as a duplicate',
+        () async {
+      final backend = _Backend((_) => http.Response(
+          jsonEncode({
+            'code': '23505',
+            'message': 'duplicate key value violates unique constraint '
+                '"reviews_one_per_user_place"',
+          }),
+          409));
+      await backend.signIn();
+      await expectLater(
+          SupabaseReviewsRepository(backend.client).add(
+              placeId: 'odel', authorName: 'S', rating: 5, text: 'Lovely.'),
+          throwsA(isA<DuplicateReview>()));
+    });
+
+    test('other review conflicts are not reported as duplicates', () async {
+      final backend = _Backend((_) => http.Response(
+          jsonEncode({'code': '23503', 'message': 'foreign key violation'}),
+          409));
+      await backend.signIn();
+      await expectLater(
+          SupabaseReviewsRepository(backend.client).add(
+              placeId: 'gone', authorName: 'S', rating: 5, text: 'Lovely.'),
+          throwsA(isA<PostgrestException>()));
     });
 
     test('my reviews and saved places are scoped to the session user',

@@ -44,19 +44,25 @@ class SupabaseReviewsRepository implements ReviewsRepository {
     if (userId == null) {
       throw StateError('You must be signed in to write a review.');
     }
-    final row = await _client
-        .from('reviews')
-        .insert({
-          'place_id': placeId,
-          'user_id': userId,
-          'author_name': authorName,
-          'rating': rating,
-          'text': text,
-          'photo_urls': photoUrls,
-        })
-        .select()
-        .single();
-    return _reviewFromRow(row);
+    try {
+      final row = await _client
+          .from('reviews')
+          .insert({
+            'place_id': placeId,
+            'user_id': userId,
+            'author_name': authorName,
+            'rating': rating,
+            'text': text,
+            'photo_urls': photoUrls,
+          })
+          .select()
+          .single();
+      return _reviewFromRow(row);
+    } on PostgrestException catch (e) {
+      // unique_violation: one review per person per place.
+      if (e.code == '23505') throw const DuplicateReview();
+      rethrow;
+    }
   }
 
   @override

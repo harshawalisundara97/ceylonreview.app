@@ -1,5 +1,5 @@
 // Regression tests: each one failed before the fix it protects. Issue ids
-// refer to TASK_BACKLOG.md.
+// refer to TASK.md.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -13,7 +13,6 @@ import 'package:ceylon_review/application/place_filters_provider.dart';
 import 'package:ceylon_review/application/reports_provider.dart';
 import 'package:ceylon_review/application/repository_providers.dart';
 import 'package:ceylon_review/application/reviews_provider.dart';
-import 'package:ceylon_review/core/l10n_ext.dart';
 import 'package:ceylon_review/core/theme/app_theme.dart';
 import 'package:ceylon_review/data/sample/sample_places_repository.dart';
 import 'package:ceylon_review/data/sample/sample_reports_repository.dart';
@@ -21,11 +20,15 @@ import 'package:ceylon_review/data/sample/sample_reviews_repository.dart';
 import 'package:ceylon_review/domain/models/category.dart';
 import 'package:ceylon_review/domain/models/place.dart';
 import 'package:ceylon_review/domain/models/report.dart';
+import 'package:ceylon_review/domain/models/review.dart';
 import 'package:ceylon_review/domain/models/user.dart';
 import 'package:ceylon_review/domain/repositories/favorites_repository.dart';
 import 'package:ceylon_review/domain/repositories/geocoding_repository.dart';
+import 'package:ceylon_review/domain/repositories/reviews_repository.dart';
+import 'package:ceylon_review/l10n/generated/app_localizations.dart';
 import 'package:ceylon_review/presentation/l10n/display_format.dart';
 import 'package:ceylon_review/presentation/screens/add_place/add_place_screen.dart';
+import 'package:ceylon_review/presentation/screens/write_review/write_review_screen.dart';
 
 class _SignedIn extends AuthNotifier {
   @override
@@ -48,6 +51,23 @@ class _ControlledFavorites implements FavoritesRepository {
   @override
   Future<void> remove(String placeId) =>
       (writes[placeId] = Completer<void>()).future;
+}
+
+/// Refuses every new review with [error].
+class _RefusingReviews extends SampleReviewsRepository {
+  _RefusingReviews(this.error) : super(seed: []);
+
+  final Object error;
+
+  @override
+  Future<Review> add({
+    required String placeId,
+    required String authorName,
+    required int rating,
+    required String text,
+    List<String> photoUrls = const [],
+  }) async =>
+      throw error;
 }
 
 class _SlowGeocoding implements GeocodingRepository {
@@ -189,6 +209,94 @@ void main() {
 
     expect(
         await container.read(reviewsForPlaceProvider('odel').future), isEmpty);
+  });
+
+  group('Posting a refused review', () {
+    Future<void> post(WidgetTester tester, Locale locale, Object error,
+        {bool pickPlace = false}) async {
+      tester.view.physicalSize = const Size(400, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          placesRepositoryProvider.overrideWithValue(SamplePlacesRepository()),
+          reviewsRepositoryProvider.overrideWithValue(_RefusingReviews(error)),
+          authProvider.overrideWith(_SignedIn.new),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.of(PlaceCategory.home),
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: WriteReviewScreen(initialPlaceId: pickPlace ? null : 'odel'),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      final l10n = lookupAppLocalizations(locale);
+      if (pickPlace) {
+        await tester.tap(find.text(l10n.chooseAPlace));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Odel'));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.byIcon(Icons.star_outline_rounded).at(4));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.next));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.skip));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Good shops, calm cafe.');
+      await tester.pump();
+      await tester.tap(find.text(l10n.postReview));
+      await tester.pumpAndSettle();
+    }
+
+    const messages = {
+      'en': "You've already reviewed this place.",
+      'si': 'ඔබ දැනටමත් මෙම ස්ථානය සමාලෝචනය කර ඇත.',
+      'ta': 'இந்த இடத்திற்கு நீங்கள் ஏற்கனவே மதிப்புரை எழுதியுள்ளீர்கள்.',
+    };
+    for (final MapEntry(key: code, value: message) in messages.entries) {
+      testWidgets('says the place is already reviewed ($code)', (tester) async {
+        final locale = Locale(code);
+        await post(tester, locale, const DuplicateReview());
+        expect(find.text(message), findsOneWidget);
+        expect(find.text(lookupAppLocalizations(locale).couldNotPostReview),
+            findsNothing);
+      });
+    }
+
+    testWidgets('choosing another place clears the message', (tester) async {
+      await post(tester, const Locale('en'), const DuplicateReview(),
+          pickPlace: true);
+      expect(find.text(messages['en']!), findsOneWidget);
+
+      await tester.tap(find.text('Back'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Back'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Change'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Pettah');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Pettah Market'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Skip'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsOneWidget);
+      expect(find.text(messages['en']!), findsNothing);
+    });
+
+    testWidgets('keeps the connection message for other failures',
+        (tester) async {
+      await post(tester, const Locale('en'), StateError('offline'));
+      expect(
+          find.text(
+              lookupAppLocalizations(const Locale('en')).couldNotPostReview),
+          findsOneWidget);
+    });
   });
 
   testWidgets('leaving Add Place during a location search is safe (CR-11)',

@@ -14,6 +14,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../domain/models/place.dart';
+import '../../../domain/repositories/reviews_repository.dart';
 import '../../l10n/category_labels.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/star_picker.dart';
@@ -55,6 +56,7 @@ class _WriteReviewScreenState extends ConsumerState<WriteReviewScreen> {
   _Step _step = _Step.rate;
   bool _posting = false;
   bool _failed = false;
+  bool _alreadyReviewed = false;
   String? _postedPlaceId;
 
   @override
@@ -94,6 +96,7 @@ class _WriteReviewScreenState extends ConsumerState<WriteReviewScreen> {
     setState(() {
       _posting = true;
       _failed = false;
+      _alreadyReviewed = false;
     });
     try {
       await ref.read(reviewSubmitterProvider).submit(
@@ -107,6 +110,8 @@ class _WriteReviewScreenState extends ConsumerState<WriteReviewScreen> {
         _postedPlaceId = _placeId;
         _step = _Step.done;
       });
+    } on DuplicateReview {
+      if (mounted) setState(() => _alreadyReviewed = true);
     } catch (_) {
       if (mounted) setState(() => _failed = true);
     } finally {
@@ -120,6 +125,7 @@ class _WriteReviewScreenState extends ConsumerState<WriteReviewScreen> {
       _text.clear();
       _photoBytes.clear();
       _failed = false;
+      _alreadyReviewed = false;
       _postedPlaceId = null;
       _placeId = widget.initialPlaceId;
       _step = _Step.rate;
@@ -187,7 +193,11 @@ class _WriteReviewScreenState extends ConsumerState<WriteReviewScreen> {
           canChangePlace: widget.initialPlaceId == null,
           onPickPlace: () async {
             final picked = await _showPlacePicker(context, ref);
-            if (picked != null) setState(() => _placeId = picked.id);
+            if (picked == null) return;
+            setState(() {
+              _placeId = picked.id;
+              _alreadyReviewed = false;
+            });
           },
           onRetryPlaces: () => ref.invalidate(allPlacesProvider),
           rating: _rating,
@@ -203,6 +213,7 @@ class _WriteReviewScreenState extends ConsumerState<WriteReviewScreen> {
           controller: _text,
           enabled: !_posting,
           failed: _failed,
+          alreadyReviewed: _alreadyReviewed,
         ),
       _Step.done => const SizedBox.shrink(),
     };
@@ -692,11 +703,13 @@ class _WordsStep extends StatelessWidget {
     required this.controller,
     required this.enabled,
     required this.failed,
+    required this.alreadyReviewed,
   });
 
   final TextEditingController controller;
   final bool enabled;
   final bool failed;
+  final bool alreadyReviewed;
 
   @override
   Widget build(BuildContext context) {
@@ -742,9 +755,11 @@ class _WordsStep extends StatelessWidget {
             ),
           ),
         ]),
-        if (failed) ...[
+        if (failed || alreadyReviewed) ...[
           const SizedBox(height: AppSpacing.lg),
-          InlineError(l10n.couldNotPostReview),
+          InlineError(alreadyReviewed
+              ? l10n.alreadyReviewedPlace
+              : l10n.couldNotPostReview),
         ],
       ],
     );

@@ -770,6 +770,9 @@ class AppLocalizationsSi extends AppLocalizations {
       'ඔබේ සමාලෝචනය පළ කළ නොහැකි විය. සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න.';
 
   @override
+  String get alreadyReviewedPlace => 'ඔබ දැනටමත් මෙම ස්ථානය සමාලෝචනය කර ඇත.';
+
+  @override
   String get writeAnother => 'තවත් එකක් ලියන්න';
 
   @override
