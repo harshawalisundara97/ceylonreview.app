@@ -6,6 +6,7 @@ Ceylon Review is a Flutter app (`app/`) with a Supabase backend, for reviewing p
 |---|---|
 | [TASK.md](TASK.md) | Every task, its status and the queue order |
 | [PROGRESS.md](PROGRESS.md) | Where work stands now, and the next action |
+| [AUDIT_LOG.md](AUDIT_LOG.md) | What has been audited and tested, the results, and what is unchecked |
 | [PROJECT_MAP.md](PROJECT_MAP.md) | Where things are |
 | [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) | Milestones, architecture decisions, risks |
 | [PRODUCT_VISION.md](PRODUCT_VISION.md) | What the product should become |
@@ -45,7 +46,7 @@ One fact, one place: link instead of copying.
 ## 4. Checks before a task is DONE, and before asking to commit or push
 There is no pull request to catch mistakes, so these come first:
 1. Check that tests exist for what was touched, and for related features that lack them. Write what is missing. A fixed bug gets a test in `app/test/regression_test.dart` that fails without the fix.
-2. In `app/`, run `flutter analyze --no-fatal-infos` and `flutter test`, and show the results. For database changes, also run `supabase/tests/run_local.sh`.
+2. In `app/`, run `flutter analyze --no-fatal-infos` and `flutter test`, and show the results. For database changes, also run `supabase/tests/run_local.sh`. Skip a suite only if its last result in `AUDIT_LOG.md` still counts (section 8), and say so.
 3. If features or the tech stack changed, update `app/README.md` and the Flutter section of the root `README.md`.
 4. Fetch, and confirm local `main` isn't behind `origin/main`.
 5. Only then ask for approval to commit, and separately to push.
@@ -59,11 +60,34 @@ Never claim a check passed without running it. If something can't be run, say so
 - Nothing deploys. Never add a live deployment, release or production change without the owner's approval.
 
 ## 6. Progress and handoff
-Update `PROGRESS.md` when a task changes status, a milestone is reached, a blocker appears or clears, a technical decision is made, a check result changes, or the session nears its limit. Before a session ends:
+Update `PROGRESS.md` when a task changes status, a milestone is reached, a blocker appears or clears, a technical decision is made, or the session nears its limit. Before a session ends:
 1. Stop starting new work, and finish the current step if that is safe.
-2. Bring `TASK.md` and `PROGRESS.md` up to date: done, remaining, files changed, decisions, check results and the exact next action.
+2. Bring `TASK.md`, `PROGRESS.md` and `AUDIT_LOG.md` up to date: done, remaining, files changed, decisions, check results and the exact next action.
 3. Make sure no decision exists only in the conversation.
 4. Give the **checkpoint**: recommended commit message, files changed, task status, whether checks passed, whether it is safe to commit, and remaining risks.
 
 ## 7. Repeated manual steps
 If the same manual step happens twice in a session, write it into the most relevant existing doc and say so in one line. This doesn't apply to one-off debugging or anything CI already covers.
+
+## 8. Audits, issues and tests
+[AUDIT_LOG.md](AUDIT_LOG.md) is the record of every audit, review and test run. Correctness and security come before saving effort.
+
+**Before auditing or testing**
+- Read the log, then the commits and uncommitted changes since the last relevant entry. Check only what those changes can affect, including the places where changed modules meet.
+- Skip an area that passed and whose files, dependencies, settings and environment are unchanged. A new session is not a reason to repeat an audit.
+- Recheck, and record why, after: a security problem or critical fix; a change to sign-in, access rules, the database schema, an API contract, dependencies or deployment settings; a failed test, regression or production incident; a major architecture change.
+- While working, run the tests for what changed. Run the full suites before a commit that changes code, and before any milestone, release or deployment.
+- An old result is evidence only for the source and tools it ran on. Never use it for changed code.
+
+**Every issue found becomes a task, without asking the owner.** This covers audits, tests, builds, CI, reviews and documentation checks, and low priorities too:
+1. Confirm it from evidence. If it can't be confirmed yet, register an investigation and say so.
+2. Look for it in `TASK.md` and `AUDIT_LOG.md`. Same root cause: add to that task. Different root causes: separate tasks.
+3. If it belongs to the current task, or affects its correctness or security, handle it there. Otherwise add a task in the issue format in `TASK.md`, place it in the queue, and carry on.
+4. Record it in `AUDIT_LOG.md` with its task ID.
+5. Unfixed security problem: this repository is public, so record only the task, without details, and tell the owner.
+
+**Recording**
+- An audit entry has: ID, date, category, scope (files and source state), checks, findings with task IDs, fixes and how they were verified, what remains, commit, and status. Update the coverage and test tables in the same change.
+- Never call an area audited when only part of it was inspected. List what was not.
+- A fix is verified by running its test or repeating the original steps. Until then the task isn't DONE and the log says UNVERIFIED.
+- Never delete history. Keep entries short, and link to evidence instead of copying it.

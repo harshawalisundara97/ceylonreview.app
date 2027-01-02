@@ -11,6 +11,7 @@ This repository holds the Flutter app, its database changes and an older web des
 | Setup, architecture, tests, CI and deployment | [app/README.md](app/README.md) |
 | Where things are | [PROJECT_MAP.md](PROJECT_MAP.md) |
 | Tasks and current state | [TASK.md](TASK.md), [PROGRESS.md](PROGRESS.md) |
+| What has been audited and tested | [AUDIT_LOG.md](AUDIT_LOG.md) |
 | Where the product is going | [PRODUCT_VISION.md](PRODUCT_VISION.md), [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) |
 | Working rules | [CLAUDE.md](CLAUDE.md) |
 

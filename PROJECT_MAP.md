@@ -17,7 +17,7 @@ Where things are. Update only when the structure changes. Features and setup: [a
 | `.github/workflows/ci.yml` | Checks, tests, web and Android builds; nothing deploys |
 | `.github/workflows/dependency-scan.yml` | Weekly check of the locked packages for known vulnerabilities |
 | `.claude/commands/` | `/idea` (add to the queue), `/continue` and `/continue-task` (resume work) |
-| `CLAUDE.md`, `TASK.md`, `PROGRESS.md` | Working rules, task queue, current state |
+| `CLAUDE.md`, `TASK.md`, `PROGRESS.md`, `AUDIT_LOG.md` | Working rules, task queue, current state, audit and test history |
 
 ## App layers (`app/lib/`)
 

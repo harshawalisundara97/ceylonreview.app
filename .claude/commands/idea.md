@@ -24,6 +24,6 @@ If the idea is empty, ask for it and stop.
    - Add one row to the queue at the end of its priority group within its milestone, but after every task it depends on. Its status is READY if all dependencies are DONE and nothing is needed from the owner, BLOCKED with a reason if the owner must act first, otherwise BACKLOG.
 4. Check that the ID appears once in the queue and that every dependency exists.
 
-Edit only `TASK.md`. Never change the IN_PROGRESS task's status, `PROGRESS.md` or any code, and don't commit. This repository is public: if the idea describes an unfixed security problem, record it without the details and tell the owner.
+Edit only `TASK.md`. An idea is not an audit finding, so `AUDIT_LOG.md` stays as it is. Never change the IN_PROGRESS task's status, `PROGRESS.md` or any code, and don't commit. This repository is public: if the idea describes an unfixed security problem, record it without the details and tell the owner.
 
 Reply with only: task ID, title, one-line description, priority, queue position (row number in the queue, and how many READY tasks come before it), and whether it is new, merged or already covered. If a task was being worked on in this conversation, then go back to it.

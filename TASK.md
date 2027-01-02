@@ -2,7 +2,7 @@
 
 The single list of work for this project: features, fixes, improvements and technical debt. The rules for working through it are in [CLAUDE.md](CLAUDE.md). What is happening now is in [PROGRESS.md](PROGRESS.md).
 
-- **IDs** are `CR-` numbers. They are unique and never reused or renumbered, because commits, tests and other docs refer to them. **Next free ID: CR-30.** CR-30 to CR-99 are for anything new; CR-100 onwards belongs to the roadmap, one block of ten per phase.
+- **IDs** are `CR-` numbers. They are unique and never reused or renumbered, because commits, tests and other docs refer to them. **Next free ID: CR-33.** CR-33 to CR-99 are for anything new; CR-100 onwards belongs to the roadmap, one block of ten per phase.
 - **Priority:** P0 critical, or blocks everything after it. P1 major, or needed for its milestone. P2 important. P3 minor or later. P4 optional.
 - **Status** is recorded only in the queue below:
 
@@ -34,6 +34,8 @@ The next task is the first READY row from the top. Rows are ordered by [mileston
 | CR-18 | Replace sample ratings with real ones | P2 | M0 | — | BLOCKED: owner approves changing production data |
 | CR-20 | One review per person per place | P2 | M0 | — | BLOCKED: check on a phone |
 | CR-103 | Fix navigation, sign-in and location friction | P2 | M0 | — | READY |
+| CR-32 | Put the licensed place photos live | P2 | M0 | CR-05 | BACKLOG |
+| CR-31 | Investigate: sign-in screen ignored taps once | P3 | M0 | — | BLOCKED: check on a phone |
 | CR-110 | Entity model | P0 | M1 | CR-101, CR-102 | BACKLOG |
 | CR-115 | Review visibility enforced by the database | P0 | M1 | CR-102, CR-110 | BACKLOG |
 | CR-130 | Media records and private storage | P0 | M1 | CR-102, CR-115 | BACKLOG |
@@ -100,9 +102,9 @@ The next task is the first READY row from the top. Rows are ordered by [mileston
 | CR-184 | Labelled promotions | P3 | M4 | CR-181, CR-183, CR-193, CR-194 | BACKLOG |
 | CR-204 | Light theme | P3 | M4 | — | BLOCKED: owner decides: dark only, or add light |
 | CR-205 | Tablet and wide layouts | P3 | M4 | CR-112 | BACKLOG |
-| CR-23 | macOS release can reach the backend | P3 | Any | — | READY |
 | CR-27 | Build iOS in CI | P2 | Any | — | READY |
 | CR-29 | Show "Ceylon Review" as the app name on iOS | P2 | Any | — | READY |
+| CR-23 | macOS release can reach the backend | P3 | Any | — | READY |
 | CR-24 | Clear lint notices and format the code | P3 | Any | — | READY |
 | CR-28 | Remove the leftover CocoaPods setup | P3 | Any | — | READY |
 | CR-25 | Split the two largest screens | P4 | Any | — | BACKLOG |
@@ -116,6 +118,7 @@ The next task is the first READY row from the top. Rows are ordered by [mileston
 | CR-26 | Task queue, progress file, commands and wider CI | 2027-01-01 |
 | CR-100 | Align documentation and workflow | 2027-01-01 |
 | CR-13 | iOS: raise the deployment target and build | 2027-01-02 |
+| CR-30 | Audit log and automatic issue registration | 2027-01-02 |
 
 ---
 
@@ -123,7 +126,7 @@ The next task is the first READY row from the top. Rows are ordered by [mileston
 
 ## Issue register
 
-From the audit of 2026-12-27 at commit `dbebf29`. Don't re-audit a verified item without new evidence.
+From [AUD-001](AUDIT_LOG.md#aud-001--code-and-backend-audit), 2026-12-27, at commit `dbebf29`. What has been checked since is in the [audit log](AUDIT_LOG.md). Don't re-audit a verified item without new evidence.
 
 ### Needs the owner
 
@@ -136,7 +139,7 @@ From the audit of 2026-12-27 at commit `dbebf29`. Don't re-audit a verified item
 | CR-13 | P1 | iOS | Fixed 2027-01-02: the deployment target is 15.0, the minimum in Flutter's own template (it was 12.0). Flutter's build also moved the plugins to Swift Package Manager and the app to the scene lifecycle. Not checked: signed-in screens, and a real iPhone. | Done. CI build moved to CR-27. | Simulator and unsigned release builds on a Mac | An iOS build completes and opens in the simulator. |
 | CR-14 | P1 | Auth | The password-reset link can't open the mobile app. Neither `AndroidManifest.xml` nor `Info.plist` declares a link scheme, and `resetPasswordForEmail` sends no `redirectTo`, so the in-app reset screen is unreachable from the email on a phone. | Choose a scheme or domain, add it to both platforms and to Supabase's redirect allow-list, pass `redirectTo`. | Repository test, device check | On a phone, the link in the reset email opens the reset screen. |
 | CR-16 | P1 | Release | Android release builds are signed with the debug key (`app/android/app/build.gradle`), so they can't be published. | Create an upload key; keep it out of the repo. | Signed build | A release build is signed with the upload key, and no key is in the repository. |
-| CR-17 | P1 | Account | There is no way to delete an account in the app. Apple and Google both require it for apps with sign-up. | Product decision, then a server-side function and a Profile action. | Database and widget tests | A user can delete their account, and its data is handled as decided. |
+| CR-17 | P1 | Account | There is no way to delete an account in the app. Apple and Google both require it for apps with sign-up. Also, a user who added a place can't be deleted at all: the backend answers "Database error deleting user", because `places.added_by` still refers to them (AUD-003). | Product decision, then a server-side function and a Profile action. | Database and widget tests | A user can delete their account, including one who added a place, and its data is handled as decided. |
 | CR-18 | P2 | Data | Sixteen of 21 seeded places showed sample ratings as if real (e.g. 4.7 from 3,100 reviews); recorded in `docs/redesign/phase-2/README.md`, not re-checked. | Recompute from real reviews. Changes production data, so needs approval. | Migration test | Every rating and count matches the real reviews. |
 | CR-19 | P2 | Process | **Done 2027-01-01.** The owner chose `main` only. `CLAUDE.md` and `.claude/settings.json` match, and admins can push directly. The `Analyze & Test` check stays required for everyone else; force-push and deletion stay blocked. | None. | — | Direct pushes to `main` work for the owner. |
 
@@ -178,19 +181,33 @@ Searching only for wildcard characters (`%`) also no longer sends a query.
 
 ### Not investigated
 
-Production policies, grants and Supabase's own security advisor (no access in the audit session); performance on real devices; screen-reader behaviour; Windows and Linux builds.
+Listed by area in the [audit log](AUDIT_LOG.md#coverage-now).
 
 ---
 
 ## New tasks (CR-26 onwards)
 
-Added by `/idea`, one block each:
+Ideas, added by `/idea`, one block each:
 
 ```
 #### CR-nn · Title
 **Priority · Size · Depends on:** IDs or none
 - **Description:**
 - **User benefit:**
+- **Technical:**
+- **Acceptance:**
+- **Tests:**
+```
+
+Issues found while working are added the same way, without asking the owner, with these lines (rules in [CLAUDE.md](CLAUDE.md#8-audits-issues-and-tests)):
+
+```
+#### CR-nn · Title
+**Priority · Size · Depends on:** IDs or none
+- **Found in:** AUD-nnn. Severity: critical, high, medium or low
+- **Evidence:** how it was seen, or the steps to repeat it
+- **Expected / actual:**
+- **Affected:** files or modules, if known
 - **Technical:**
 - **Acceptance:**
 - **Tests:**
@@ -206,27 +223,59 @@ Added by `/idea`, one block each:
 
 #### CR-27 · Build iOS in CI
 **P2 · S · Depends on:** none
-- **Description:** Build the iOS app on a macOS runner, so a change can't break it unnoticed. Found in CR-13.
-- **User benefit:** None directly; iOS stays releasable.
-- **Technical:** An unsigned build job in `ci.yml`, with actions pinned like the others. No signing secrets.
+- **Found in:** AUD-005. Severity: medium.
+- **Evidence:** `ci.yml` has web and Android builds only.
+- **Expected / actual:** Each platform that will be released is built on every push / a change can break iOS unnoticed.
+- **Affected:** `.github/workflows/ci.yml`.
+- **Technical:** An unsigned build job on a macOS runner, with actions pinned like the others. No signing secrets.
 - **Acceptance:** The iOS job passes on GitHub.
 - **Tests:** The job itself.
 
 #### CR-28 · Remove the leftover CocoaPods setup
 **P3 · S · Depends on:** none
-- **Description:** Since CR-13 every iOS plugin comes through Swift Package Manager, so CocoaPods supplies only an empty Flutter pod. Flutter warns about it on each build.
-- **User benefit:** None directly; builds are simpler and faster.
-- **Technical:** In `app/ios/`, run `pod deintegrate`, then remove the Podfile, its lock file and the Pods includes in `Debug.xcconfig` and `Release.xcconfig`.
-- **Acceptance:** Simulator and release builds pass without the CocoaPods warning.
+- **Found in:** AUD-005. Severity: low.
+- **Evidence:** Each iOS build prints Flutter's warning that the project still has CocoaPods integration.
+- **Expected / actual:** One package system / every plugin now comes through Swift Package Manager, and CocoaPods supplies only an empty Flutter pod.
+- **Affected:** `app/ios/`.
+- **Technical:** Run `pod deintegrate`, then remove the Podfile, its lock file and the Pods includes in `Debug.xcconfig` and `Release.xcconfig`. Update the setup note in `app/README.md`.
+- **Acceptance:** Simulator and release builds pass without the warning.
 - **Tests:** Both builds, and opening the app in the simulator.
 
 #### CR-29 · Show "Ceylon Review" as the app name on iOS
 **P2 · S · Depends on:** none
-- **Description:** The iOS app is named `ceylonreview.lk` on the home screen; Android shows "Ceylon Review". Found in CR-13.
-- **User benefit:** The same name on every phone.
-- **Technical:** `CFBundleDisplayName` and `CFBundleName` in `app/ios/Runner/Info.plist`.
+- **Found in:** AUD-005. Severity: medium.
+- **Evidence:** `CFBundleDisplayName` and `CFBundleName` in `app/ios/Runner/Info.plist`.
+- **Expected / actual:** "Ceylon Review", as on Android / `ceylonreview.lk`.
+- **Affected:** `app/ios/Runner/Info.plist`.
 - **Acceptance:** The iOS home screen shows "Ceylon Review".
 - **Tests:** Check in the simulator.
+
+#### CR-30 · Audit log and automatic issue registration
+**P1 · M · Depends on:** none
+- **Description:** `AUDIT_LOG.md` records what was inspected and tested, so that no session repeats it, and every issue found becomes a task without the owner asking.
+- **User benefit:** None directly; less repeated work and no lost findings.
+- **Technical:** The log, a baseline from the existing records, rules in `CLAUDE.md` section 8, and an audit step in `/continue`.
+- **Acceptance:** Every recorded finding has a task, every audit has a stated scope, unchecked areas are listed, and the files agree with each other.
+- **Tests:** IDs, dependencies and links checked by script.
+
+#### CR-31 · Investigate: sign-in screen ignored taps once
+**P3 · S · Depends on:** none
+- **Found in:** AUD-003. Severity: unknown, because it is **not confirmed**.
+- **Evidence:** After a long background period and a USB reconnect, the sign-in screen ignored three taps. A restart fixed it. Shorter retests passed, and the test tools may have caused it.
+- **Expected / actual:** Taps work after any time in the background / ignored once.
+- **Affected:** Unknown; seen on the sign-in screen on Android 15.
+- **Acceptance:** Either it is reproduced and the cause is recorded, or three tries by hand after 30 minutes in the background all pass and this is closed as not reproduced.
+- **Tests:** By hand on a phone; a regression test if a cause is found.
+
+#### CR-32 · Put the licensed place photos live
+**P2 · M · Depends on:** CR-05
+- **Found in:** AUD-001 and AUD-003. Severity: medium.
+- **Evidence:** The production API returns `PGRST205` for `place_images`. Ella Rock Lookout's photo link points to a file that is no longer in storage.
+- **Expected / actual:** Places show licensed photos with credits / the credits page is empty, and Ella Rock Lookout shows "Photo coming soon".
+- **Affected:** `supabase/migrations/` and production data. The app already copes when the table is missing.
+- **Technical:** Follow `docs/photos/PROPOSAL.md`. Ella Rock Lookout was added by a user, so replacing its photo needs its own approval.
+- **Acceptance:** In production the chosen places show their licensed photo and credit, and no place has a broken link.
+- **Tests:** `supabase/tests/run_local.sh` first; then the live app.
 
 ---
 
