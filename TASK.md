@@ -2,7 +2,7 @@
 
 The single list of work for this project: features, fixes, improvements and technical debt. The rules for working through it are in [CLAUDE.md](CLAUDE.md). What is happening now is in [PROGRESS.md](PROGRESS.md).
 
-- **IDs** are `CR-` numbers. They are unique and never reused or renumbered, because commits, tests and other docs refer to them. **Next free ID: CR-27.** CR-27 to CR-99 are for anything new; CR-100 onwards belongs to the roadmap, one block of ten per phase.
+- **IDs** are `CR-` numbers. They are unique and never reused or renumbered, because commits, tests and other docs refer to them. **Next free ID: CR-30.** CR-30 to CR-99 are for anything new; CR-100 onwards belongs to the roadmap, one block of ten per phase.
 - **Priority:** P0 critical, or blocks everything after it. P1 major, or needed for its milestone. P2 important. P3 minor or later. P4 optional.
 - **Status** is recorded only in the queue below:
 
@@ -26,7 +26,6 @@ The next task is the first READY row from the top. Rows are ordered by [mileston
 | CR-102 | Access-rule tests for every table | P0 | M0 | CR-01, CR-05 | BACKLOG |
 | CR-04 | Make reporting and moderation work in production | P1 | M0 | CR-01, CR-05 | BACKLOG |
 | CR-12 | Android: run on a real device, build in CI | P1 | M0 | — | BLOCKED: check on a phone |
-| CR-13 | iOS: raise the deployment target and build | P1 | M0 | — | READY |
 | CR-14 | Password-reset link opens the app | P1 | M0 | — | BLOCKED: owner approves the link approach |
 | CR-16 | Android release signing | P1 | M0 | — | BLOCKED: owner creates the upload key |
 | CR-150 | Map and geocoding provider | P1 | M0 | — | READY |
@@ -102,7 +101,10 @@ The next task is the first READY row from the top. Rows are ordered by [mileston
 | CR-204 | Light theme | P3 | M4 | — | BLOCKED: owner decides: dark only, or add light |
 | CR-205 | Tablet and wide layouts | P3 | M4 | CR-112 | BACKLOG |
 | CR-23 | macOS release can reach the backend | P3 | Any | — | READY |
+| CR-27 | Build iOS in CI | P2 | Any | — | READY |
+| CR-29 | Show "Ceylon Review" as the app name on iOS | P2 | Any | — | READY |
 | CR-24 | Clear lint notices and format the code | P3 | Any | — | READY |
+| CR-28 | Remove the leftover CocoaPods setup | P3 | Any | — | READY |
 | CR-25 | Split the two largest screens | P4 | Any | — | BACKLOG |
 
 ## Done
@@ -113,6 +115,7 @@ The next task is the first READY row from the top. Rows are ordered by [mileston
 | CR-19 | Move to a `main`-only workflow | 2027-01-01 |
 | CR-26 | Task queue, progress file, commands and wider CI | 2027-01-01 |
 | CR-100 | Align documentation and workflow | 2027-01-01 |
+| CR-13 | iOS: raise the deployment target and build | 2027-01-02 |
 
 ---
 
@@ -130,7 +133,7 @@ From the audit of 2026-12-27 at commit `dbebf29`. Don't re-audit a verified item
 | CR-04 | P1 | Moderation | Reporting a review can only fail in production: the `reports` table and `profiles.role` don't exist (API errors `PGRST205`, `42703`). No admin can exist either. | Apply CR-01 to CR-03 first, then the moderation migration the owner holds. Don't use the SQL in the 2026-07-22 plan as it stands. | Included with the migration | In production a user can report a review, and an admin can see and resolve it. |
 | CR-05 | P1 | Database | The core schema, policies, triggers and cron job are not in version control, so production can't be rebuilt or reviewed. | Run `supabase db pull` with the owner's login, and commit it as the baseline before applying anything else. It must include the access changes made directly in production on 2027-01-01. | Run the baseline in `run_local.sh` | The full schema builds from an empty database using only this repository. |
 | CR-12 | P1 | Android | Build fixed 2027-01-01: Gradle 9.5.0, AGP 9.3.1, Kotlin 2.4.20, Java 17. Flutter 3.50.4 refused the old Gradle 8.9. Debug and release APKs (arm64) now build. The CI Android build passes (CR-26). Still open: a run on a real device. | Install the APK from the CI run, or a local build, on a phone. | CI Android build | The app installs and runs on a real Android phone; the CI Android build passes. |
-| CR-13 | P1 | iOS | The deployment target is 12.0; Flutter 3.50.4's own template uses 15.0. No iOS build was run (needs macOS). | Raise the target, run `pod install`, build on a Mac. | CI iOS build | An iOS build completes and opens in the simulator. |
+| CR-13 | P1 | iOS | Fixed 2027-01-02: the deployment target is 15.0, the minimum in Flutter's own template (it was 12.0). Flutter's build also moved the plugins to Swift Package Manager and the app to the scene lifecycle. Not checked: signed-in screens, and a real iPhone. | Done. CI build moved to CR-27. | Simulator and unsigned release builds on a Mac | An iOS build completes and opens in the simulator. |
 | CR-14 | P1 | Auth | The password-reset link can't open the mobile app. Neither `AndroidManifest.xml` nor `Info.plist` declares a link scheme, and `resetPasswordForEmail` sends no `redirectTo`, so the in-app reset screen is unreachable from the email on a phone. | Choose a scheme or domain, add it to both platforms and to Supabase's redirect allow-list, pass `redirectTo`. | Repository test, device check | On a phone, the link in the reset email opens the reset screen. |
 | CR-16 | P1 | Release | Android release builds are signed with the debug key (`app/android/app/build.gradle`), so they can't be published. | Create an upload key; keep it out of the repo. | Signed build | A release build is signed with the upload key, and no key is in the repository. |
 | CR-17 | P1 | Account | There is no way to delete an account in the app. Apple and Google both require it for apps with sign-up. | Product decision, then a server-side function and a Profile action. | Database and widget tests | A user can delete their account, and its data is handled as decided. |
@@ -200,6 +203,30 @@ Added by `/idea`, one block each:
 - **Technical:** Adds an Android build to CI, pins actions to commits, skips documentation-only pushes, and adds a weekly scan of the locked packages.
 - **Acceptance:** The files and commands exist and agree with each other; `ci.yml` and `dependency-scan.yml` both pass on GitHub.
 - **Tests:** The first GitHub run after the push.
+
+#### CR-27 · Build iOS in CI
+**P2 · S · Depends on:** none
+- **Description:** Build the iOS app on a macOS runner, so a change can't break it unnoticed. Found in CR-13.
+- **User benefit:** None directly; iOS stays releasable.
+- **Technical:** An unsigned build job in `ci.yml`, with actions pinned like the others. No signing secrets.
+- **Acceptance:** The iOS job passes on GitHub.
+- **Tests:** The job itself.
+
+#### CR-28 · Remove the leftover CocoaPods setup
+**P3 · S · Depends on:** none
+- **Description:** Since CR-13 every iOS plugin comes through Swift Package Manager, so CocoaPods supplies only an empty Flutter pod. Flutter warns about it on each build.
+- **User benefit:** None directly; builds are simpler and faster.
+- **Technical:** In `app/ios/`, run `pod deintegrate`, then remove the Podfile, its lock file and the Pods includes in `Debug.xcconfig` and `Release.xcconfig`.
+- **Acceptance:** Simulator and release builds pass without the CocoaPods warning.
+- **Tests:** Both builds, and opening the app in the simulator.
+
+#### CR-29 · Show "Ceylon Review" as the app name on iOS
+**P2 · S · Depends on:** none
+- **Description:** The iOS app is named `ceylonreview.lk` on the home screen; Android shows "Ceylon Review". Found in CR-13.
+- **User benefit:** The same name on every phone.
+- **Technical:** `CFBundleDisplayName` and `CFBundleName` in `app/ios/Runner/Info.plist`.
+- **Acceptance:** The iOS home screen shows "Ceylon Review".
+- **Tests:** Check in the simulator.
 
 ---
 

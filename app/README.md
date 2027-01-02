@@ -70,6 +70,8 @@ flutter run
 
 Use `flutter devices` to list available targets and `flutter run -d <device-id>` to pick one.
 
+The iOS app needs iOS 15 or later, and building it needs a Mac with Xcode and CocoaPods. To check a build without signing, run `flutter build ios --simulator` or `flutter build ios --release --no-codesign`.
+
 ### Design-system gallery (developer only)
 
 `lib/main_gallery.dart` is a separate entry point that renders the design-system v2 components with live data from the same Supabase repositories (no sign-in). It is not part of the shipped app.
@@ -157,7 +159,7 @@ Work goes straight to `main`, so CI runs after a push and its result must be che
 | | | **Photo pipeline & migration tests**, on a temporary PostgreSQL |
 | `dependency-scan.yml` | Weekly, when `pubspec.lock` changes on `main`, or by hand | Checks the locked packages against the OSV vulnerability database |
 
-The Flutter version is pinned in `ci.yml` (`FLUTTER_VERSION`), and actions are pinned to commits that Dependabot updates. The workflows have read-only access and use no secrets. iOS builds are not covered yet (CR-13).
+The Flutter version is pinned in `ci.yml` (`FLUTTER_VERSION`), and actions are pinned to commits that Dependabot updates. The workflows have read-only access and use no secrets. iOS builds are not covered yet (CR-27).
 
 ## Deployment
 
@@ -166,7 +168,7 @@ Nothing deploys from CI, and no deployment target or secret is set up. What each
 | Target | Needed first |
 |---|---|
 | Google Play | A Play Console account, an upload key (CR-16) and a Play service account, with the key and account stored as GitHub Secrets |
-| App Store / TestFlight | An Apple Developer account, a working iOS build (CR-13), a signing certificate and an App Store Connect API key, stored as GitHub Secrets |
+| App Store / TestFlight | An Apple Developer account, a signing certificate and an App Store Connect API key, stored as GitHub Secrets |
 | Web | A hosting choice and its access token. The CI web build is ready to publish |
 | Database | The production schema in version control (CR-05) and a separate test backend (CR-101). Until then, the owner applies changes by hand |
 
