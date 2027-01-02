@@ -34,7 +34,7 @@ The app has a cinematic dark design. Each category has its own colour, and the i
 - **Add a Place:** signed-in users can add missing places with a camera or gallery photo and a map-pinned location. Community-added places go public right away and carry a "Community" badge.
 - **Leaderboard:** each review earns 10 points. An animated podium shows the top 3, and a ranked list shows daily rank changes.
 - **Three languages:** English, Sinhala (සිංහල) and Tamil (தமிழ்). Users switch in-app and the choice is remembered.
-- **Content moderation:** users can report reviews as spam, inappropriate or fake. Admins can remove content and resolve reports from a dedicated moderation screen.
+- **Content moderation:** users can report reviews as spam, inappropriate or fake. Admins can remove content and resolve reports from a dedicated moderation screen. (Built, but not live yet: CR-04 in [TASK.md](TASK.md).)
 - **Accounts:** email and password sign-up, sign-in, and password reset. Sessions persist across app restarts.
 
 ---
@@ -61,7 +61,7 @@ The app has a cinematic dark design. Each category has its own colour, and the i
 | Location | geolocator (distance sorting, "near me") |
 | Media | image_picker, cached_network_image |
 | Localisation | Flutter gen-l10n (English, Sinhala, Tamil) |
-| CI | GitHub Actions: static analysis and the automated test suite on every pull request |
+| CI | GitHub Actions: static analysis and the automated test suite on every code change |
 
 ---
 
@@ -85,7 +85,7 @@ presentation  →  screens, navigation shell, shared widgets
 ## Quality
 
 - 180+ automated widget and unit tests covering every screen and core flow.
-- Every pull request runs static analysis and the full test suite in GitHub Actions; a change can't be merged until both pass.
+- Every code change pushed to `main` runs static analysis and the full test suite in GitHub Actions.
 - Layout is checked across all three languages, at several phone widths and with enlarged system text.
 
 ---

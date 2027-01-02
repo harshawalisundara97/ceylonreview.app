@@ -130,7 +130,7 @@ Plus:
 ## Implementation steps
 
 ### Phase 0 — housekeeping
-1. New daily branch: `2026-06-11-supabase-backend` (per user's branch convention).
+1. New daily branch: `2026-06-11-supabase-backend` (per user's branch convention at the time; work is now on `main` only, see [CLAUDE.md](../CLAUDE.md)).
 
 ### Phase 1 — Supabase project (via MCP)
 2. Create Supabase project (confirm cost — free tier), get project URL + publishable (anon) key.

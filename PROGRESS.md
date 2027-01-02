@@ -6,11 +6,12 @@ Where work stands, for any new session. Keep it short: replace what is out of da
 
 ## Resume here
 
-- **Current task:** none IN_PROGRESS. The last one, CR-26 (task queue, progress file, commands and wider CI), is DONE.
-- **Milestone:** M0 Safe base. No roadmap task (CR-100 onwards) has started.
-- **On GitHub:** everything up to `44edeff`, which includes CR-20 and CR-26.
+- **Current task:** none IN_PROGRESS. The last one, CR-100 (align documentation), is DONE.
+- **Uncommitted work on `main`:** none.
+- **Milestone:** M0 Safe base. Of the roadmap tasks, only CR-100 is done.
+- **On GitHub:** everything up to `44edeff`, which includes CR-20 and CR-26. Later commits, including CR-100, are local until the owner approves a push.
 - **Remaining on CR-20:** check on a phone that a second review of a place shows the "already reviewed" message, then mark it DONE.
-- **Next action:** start CR-100, the first READY task: correct the root `README.md`, as listed in the task.
+- **Next action:** start CR-13, the first READY task: raise the iOS deployment target and build.
 
 ## State
 
@@ -71,3 +72,4 @@ Architecture decisions are in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). 
 | 2027-01-01 | `main`-only workflow (CR-19) | `05bf8d3` |
 | 2027-01-01 | Duplicate review message (CR-20) | `a2459ca` |
 | 2027-01-01 | Task queue, commands and wider CI (CR-26) | `44edeff` |
+| 2027-01-01 | Docs match the app on theme, fonts, branching and backend state (CR-100) | `docs: align the README and related docs with the app (CR-100)` |

@@ -12,8 +12,8 @@ Where things are. Update only when the structure changes. Features and setup: [a
 | `tools/place_images/` | Pipeline for licensed place photos |
 | `docs/BACKEND_PLAN.md` | Backend design and observed production state |
 | `docs/superpowers/specs/`, `docs/superpowers/plans/` | Past feature designs and plans (history; check the code before relying on them) |
-| `docs/redesign/`, `docs/photos/`, `docs/portfolio/`, `docs/design_handoff_ceylonreview_mobile/` | Redesign, photo sourcing, showcase and design handoff |
-| `tokens/`, `ui_kits/`, `styles.css`, `_ds_*`, `SKILL.md` | Web design-system reference, not used by the app |
+| `docs/redesign/`, `docs/photos/`, `docs/portfolio/`, `docs/design_handoff_ceylonreview_mobile/` | Redesign, photo sourcing, showcase and design handoff. Records of past work: their branches, pull requests and statuses are as they were then |
+| `tokens/`, `ui_kits/`, `styles.css`, `_ds_*`, `SKILL.md` | First web design (version 1), not followed by the app; explained in [README.md](README.md#web-design-reference-version-1) |
 | `.github/workflows/ci.yml` | Checks, tests, web and Android builds; nothing deploys |
 | `.github/workflows/dependency-scan.yml` | Weekly check of the locked packages for known vulnerabilities |
 | `.claude/commands/` | `/idea` (add to the queue), `/continue` and `/continue-task` (resume work) |

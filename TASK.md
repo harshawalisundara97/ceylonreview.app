@@ -21,7 +21,6 @@ The next task is the first READY row from the top. Rows are ordered by [mileston
 | ID | Task | Priority | Milestone | Depends on | Status |
 |---|---|---|---|---|---|
 | CR-01 | Access-control hardening (CR-01 to CR-03) | P0 | M0 | — | BLOCKED: owner applies or confirms the fix |
-| CR-100 | Align documentation and workflow | P1 | M0 | CR-19 | READY |
 | CR-05 | Put the production schema in version control | P1 | M0 | — | BLOCKED: owner exports the schema |
 | CR-101 | Separate test backend | P0 | M0 | CR-05 | BACKLOG |
 | CR-102 | Access-rule tests for every table | P0 | M0 | CR-01, CR-05 | BACKLOG |
@@ -113,6 +112,7 @@ The next task is the first READY row from the top. Rows are ordered by [mileston
 | CR-06 to CR-11 | Six app bugs, listed [below](#fixed-and-verified-2026-12-27) | 2026-12-27 |
 | CR-19 | Move to a `main`-only workflow | 2027-01-01 |
 | CR-26 | Task queue, progress file, commands and wider CI | 2027-01-01 |
+| CR-100 | Align documentation and workflow | 2027-01-01 |
 
 ---
 
@@ -218,7 +218,7 @@ CR-01 to CR-05 and CR-12 to CR-19 in the register above belong to this phase and
 **P1 · S · Depends on:** CR-19
 - **Description:** Make the docs agree with each other and with the app.
 - **User benefit:** None directly; fewer mistakes during later work.
-- **Technical:** Update the root `README.md`, which still describes light mode, the old fonts and a Ranks tab, and links to a different repository name (`ceylonreview.lk`).
+- **Technical:** Update the root `README.md`, which described light mode, the old fonts and a Ranks tab, and linked to a different repository name (`ceylonreview.lk`).
 - **Database:** None.
 - **UI:** None.
 - **Backend:** None.
