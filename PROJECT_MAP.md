@@ -11,6 +11,7 @@ Where things are. Update only when the structure changes. Features and setup: [a
 | `supabase/tests/` | Migration and access tests on a temporary PostgreSQL: `run_local.sh` |
 | `tools/place_images/` | Pipeline for licensed place photos |
 | `docs/BACKEND_PLAN.md` | Backend design and observed production state |
+| `docs/MAP_PROVIDERS.md` | Map and address-search providers compared (CR-150) |
 | `docs/superpowers/specs/`, `docs/superpowers/plans/` | Past feature designs and plans (history; check the code before relying on them) |
 | `docs/redesign/`, `docs/photos/`, `docs/portfolio/`, `docs/design_handoff_ceylonreview_mobile/` | Redesign, photo sourcing, showcase and design handoff. Records of past work: their branches, pull requests and statuses are as they were then |
 | `tokens/`, `ui_kits/`, `styles.css`, `_ds_*`, `SKILL.md` | First web design (version 1), not followed by the app; explained in [README.md](README.md#web-design-reference-version-1) |

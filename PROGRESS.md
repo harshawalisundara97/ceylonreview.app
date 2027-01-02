@@ -6,12 +6,12 @@ Where work stands, for any new session. Keep it short: replace what is out of da
 
 ## Resume here
 
-- **Current task:** none IN_PROGRESS. The last two, CR-13 (iOS build) and CR-30 (audit log), are DONE.
-- **Uncommitted work on `main`:** none.
+- **Current task:** CR-103 (navigation, sign-in and location friction), IN_PROGRESS. Taken before CR-201 because CR-201 needs five testers, who would run into the Back problem. CR-150 is BLOCKED: the owner chooses the map provider.
+- **Uncommitted work on `main`:** CR-150: `docs/MAP_PROVIDERS.md`, `PROJECT_MAP.md`, `AUDIT_LOG.md`, `TASK.md`, `PROGRESS.md`.
 - **Milestone:** M0 Safe base. Of the roadmap tasks, only CR-100 is done.
 - **On GitHub:** everything up to `44edeff`, which includes CR-20 and CR-26. Later commits (CR-100, CR-13, CR-30) are local until the owner approves a push.
 - **Remaining on CR-20:** check on a phone that a second review of a place shows the "already reviewed" message, then mark it DONE.
-- **Next action:** start CR-150 (map and geocoding provider), the first READY task.
+- **Next action:** once the owner has chosen, build the provider switch in CR-150. Otherwise start CR-201, the first READY task.
 
 ## State
 
@@ -38,6 +38,7 @@ Where work stands, for any new session. Keep it short: replace what is out of da
 | CR-16 | Create the upload key |
 | CR-17 | Decide what happens to reviews when an account is deleted |
 | CR-18 | Approve correcting sample ratings |
+| CR-150 | Choose the map provider, confirm its free-plan terms, and create the account |
 | CR-204 | Keep dark only, or add light |
 
 ## Decisions

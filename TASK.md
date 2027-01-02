@@ -28,12 +28,12 @@ The next task is the first READY row from the top. Rows are ordered by [mileston
 | CR-12 | Android: run on a real device, build in CI | P1 | M0 | — | BLOCKED: check on a phone |
 | CR-14 | Password-reset link opens the app | P1 | M0 | — | BLOCKED: owner approves the link approach |
 | CR-16 | Android release signing | P1 | M0 | — | BLOCKED: owner creates the upload key |
-| CR-150 | Map and geocoding provider | P1 | M0 | — | READY |
+| CR-150 | Map and geocoding provider | P1 | M0 | — | BLOCKED: owner chooses the provider |
 | CR-201 | Navigation for a bigger app | P1 | M0 | — | READY |
 | CR-215 | Backup and recovery | P1 | M0 | CR-05, CR-101 | BACKLOG |
 | CR-18 | Replace sample ratings with real ones | P2 | M0 | — | BLOCKED: owner approves changing production data |
 | CR-20 | One review per person per place | P2 | M0 | — | BLOCKED: check on a phone |
-| CR-103 | Fix navigation, sign-in and location friction | P2 | M0 | — | READY |
+| CR-103 | Fix navigation, sign-in and location friction | P2 | M0 | — | IN_PROGRESS |
 | CR-32 | Put the licensed place photos live | P2 | M0 | CR-05 | BACKLOG |
 | CR-31 | Investigate: sign-in screen ignored taps once | P3 | M0 | — | BLOCKED: check on a phone |
 | CR-110 | Entity model | P0 | M1 | CR-101, CR-102 | BACKLOG |
@@ -695,7 +695,8 @@ CR-01 to CR-05 and CR-12 to CR-19 in the register above belong to this phase and
 - **Description:** Choose services that permit the expected traffic. The app uses OpenStreetMap's public tile and geocoding servers.
 - **User benefit:** Maps don't suddenly stop.
 - **Technical:** The geocoding policy forbids autocomplete, caps use at one request a second, discourages app traffic, and asks that apps can switch service without an update. Compare providers on terms, price and Sri Lanka coverage.
-- **Database:** None.
+- **Progress:** Providers compared 2027-01-02 in [docs/MAP_PROVIDERS.md](docs/MAP_PROVIDERS.md); Geoapify is recommended. Not built yet: the remote setting, the search proxy, and replacing the personal contact address. The app searches only on request, so it doesn't break the autocomplete rule.
+- **Database:** One public-read settings table, which needs approval to apply.
 - **UI:** Attribution per provider.
 - **Backend:** Remote setting for the provider; a caching proxy for geocoding.
 - **Security:** Keep paid keys on the server; replace the personal contact address in the request header with a role address.

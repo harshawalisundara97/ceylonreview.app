@@ -2,7 +2,7 @@
 
 What has been inspected and tested, what was found, and what is still unchecked. Read this before any audit or test run, and don't repeat work that is still valid. The rules are in [CLAUDE.md](CLAUDE.md#8-audits-issues-and-tests); findings are fixed through [TASK.md](TASK.md).
 
-**Next free audit ID: AUD-006.** Entries are never deleted; when something changes, add to the entry or write a new one.
+**Next free audit ID: AUD-007.** Entries are never deleted; when something changes, add to the entry or write a new one.
 
 **This repository is public.** Unfixed security findings appear here only as a task ID. The owner keeps the details.
 
@@ -42,6 +42,7 @@ The project as a whole has **not** been fully audited. This table is the baselin
 | Documentation against the app | FIXED | Theme, fonts, branching, backend state, links | AUD-004 | Features, theme, backend state |
 | Writing data in production (review, place, photo, save) | NOT INSPECTED | Needs a test backend (CR-101) | AUD-003 | |
 | Location allowed, offline, sign-out, wrong password, photo picking, on a phone | NOT INSPECTED | | AUD-003 | |
+| Use of public map services | OPEN | Code compared with OpenStreetMap's two policies: the service can't be changed without an app update (CR-150) | AUD-006 | Map or search code; the policies |
 | Accessibility | NOT INSPECTED | Contrast and overflow have tests; screen readers and large text on a phone don't (CR-202) | AUD-003 | |
 | Visual quality on a phone | NOT INSPECTED | Layout was checked from element positions, not by eye | AUD-003 | |
 | Performance | NOT INSPECTED | One cold-start and one memory reading only (CR-210) | AUD-003 | |
@@ -129,3 +130,11 @@ Statuses: COMPLETED, PARTIALLY_COMPLETED, BLOCKED, NEEDS_REVIEW. The status is a
 - **Fixed and verified:** the deployment target, now 15.0 (CR-13).
 - **Found:** no iOS build in CI (CR-27), leftover CocoaPods setup (CR-28), wrong app name on iOS (CR-29).
 - **Not inspected:** signed-in screens, a real iPhone, and any iOS version other than 26.0.
+
+### AUD-006 · Use of public map services
+**2027-01-02 · External services · COMPLETED**
+- **Scope:** the tile layer, its credit and the address search in `app/lib/`, at `1e048d9`, against OpenStreetMap's tile and Nominatim policies as published that day.
+- **Checks:** app identification, credit, tile caching, autocomplete, request limits, ability to switch. Read from the code; the requests themselves were not captured.
+- **Passed:** identification, credit, tile caching, no autocomplete.
+- **Found:** both service addresses are fixed in the app, the search limit isn't enforced across users, and the search header holds a personal contact address. All are in CR-150.
+- **Remaining:** CR-150.
